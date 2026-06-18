@@ -70,9 +70,10 @@ export async function POST(req: Request) {
 
     // MOCK: Sending WhatsApp
     console.log(`[MOCK] Sending WhatsApp to ${phone} with digital card for ${name}`);
-    
+    const publicUrl = `${baseUrl}/p/${id}`;
+
     // AUTOMATED EMAIL: Send Digital Card
-    await sendDigitalPassEmail(email, name, scanUrl, qrCodeUrl);
+    await sendDigitalPassEmail(email, name, publicUrl, qrCodeUrl);
 
     return NextResponse.json({ success: true, pass });
   } catch (error) {

@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@prisma/client": "^5.0.0",
+    "html2canvas": "^1.4.1",
     "jose": "^6.2.3",
     "next": "16.2.9",
     "nodemailer": "^9.0.1",
