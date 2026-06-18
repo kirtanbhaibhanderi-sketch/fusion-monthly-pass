@@ -47,6 +47,10 @@ export async function POST(req: Request) {
       }
     }
 
+    // Calculate expiration date (30 days from now)
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 30);
+
     // Create the pass in database
     const pass = await prisma.pass.create({
       data: {
@@ -61,7 +65,8 @@ export async function POST(req: Request) {
         isPaid: true, // Mark paid since we simulate successful payment before calling this
         pricePaid: pricePaid ? Number(pricePaid) : (settings?.price || 449),
         cashierId: session ? session.userId : null,
-        cinemaId: finalCinemaId
+        cinemaId: finalCinemaId,
+        expiresAt
       },
       include: {
         cinema: true
@@ -73,7 +78,7 @@ export async function POST(req: Request) {
     const publicUrl = `${baseUrl}/p/${id}`;
 
     // AUTOMATED EMAIL: Send Digital Card
-    await sendDigitalPassEmail(email, name, publicUrl, qrCodeUrl);
+    await sendDigitalPassEmail(email, name, publicUrl, qrCodeUrl, expiresAt);
 
     return NextResponse.json({ success: true, pass });
   } catch (error) {

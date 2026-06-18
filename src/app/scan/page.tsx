@@ -63,6 +63,10 @@ export default async function ScanPage({
           <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{pass.name}</h2>
           <p style={{ color: '#9ca3af' }}>{pass.email}</p>
           <p style={{ color: '#9ca3af' }}>Phone: {pass.phone}</p>
+          <div style={{ marginTop: '1rem', padding: '0.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', display: 'inline-block' }}>
+            <span style={{ color: '#fbbf24', fontWeight: 'bold' }}>Valid Thru: </span>
+            {pass.expiresAt ? new Date(pass.expiresAt).toLocaleDateString() : 'N/A'}
+          </div>
         </div>
 
         <div className="pass-stats">
@@ -79,7 +83,11 @@ export default async function ScanPage({
         </div>
 
         <div style={{ marginTop: '2rem' }}>
-          {isExhausted ? (
+          {(pass.expiresAt && new Date() > pass.expiresAt) ? (
+            <div style={{ padding: '1rem', background: 'rgba(239, 68, 68, 0.2)', color: '#f87171', borderRadius: '8px', fontWeight: 'bold', border: '1px solid #ef4444' }}>
+              🚨 PASS EXPIRED
+            </div>
+          ) : isExhausted ? (
             <div style={{ padding: '1rem', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--danger)', borderRadius: '8px', fontWeight: 'bold' }}>
               Pass limit exhausted. Cannot mark as used.
             </div>

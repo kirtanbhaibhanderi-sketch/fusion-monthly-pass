@@ -63,10 +63,17 @@ export default function PassViewer({ pass }: { pass: any }) {
             Monthly Pass
           </h2>
           
-          <div style={{ padding: '0.5rem 1rem', background: 'rgba(251, 191, 36, 0.1)', border: '1px solid rgba(251, 191, 36, 0.3)', borderRadius: '20px', display: 'inline-block', marginBottom: '2rem' }}>
-            <span style={{ color: '#fbbf24', fontWeight: '600', fontSize: '0.9rem' }}>
-              📍 Valid at: {pass.cinema?.name || 'Fusion Cinemas'}
-            </span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'center', marginBottom: '2rem' }}>
+            <div style={{ padding: '0.5rem 1rem', background: 'rgba(251, 191, 36, 0.1)', border: '1px solid rgba(251, 191, 36, 0.3)', borderRadius: '20px', display: 'inline-block' }}>
+              <span style={{ color: '#fbbf24', fontWeight: '600', fontSize: '0.9rem' }}>
+                📍 Valid at: {pass.cinema?.name || 'Fusion Cinemas'}
+              </span>
+            </div>
+            {pass.expiresAt && (
+              <div style={{ fontSize: '0.85rem', color: '#9ca3af', fontWeight: '600', letterSpacing: '1px' }}>
+                VALID THRU: <span style={{ color: '#ffffff' }}>{new Date(pass.expiresAt).toLocaleDateString()}</span>
+              </div>
+            )}
           </div>
           
           <div style={{ background: '#ffffff', padding: '1rem', borderRadius: '16px', display: 'inline-block', marginBottom: '2rem', boxShadow: '0 10px 25px rgba(0,0,0,0.5)' }}>
