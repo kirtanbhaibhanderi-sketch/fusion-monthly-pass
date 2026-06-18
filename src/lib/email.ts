@@ -36,9 +36,7 @@ export const sendDigitalPassEmail = async (
       });
     }
 
-    const expiryText = expiresAt 
-      ? `<p style="margin: 5px 0 0 0; color: #fbbf24; font-size: 14px; font-weight: bold;">Valid Thru: ${new Date(expiresAt).toLocaleDateString()}</p>` 
-      : '';
+    // Email content construction removed expiryText
 
     const htmlContent = `
       <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #0f1115; padding: 2rem; border-radius: 12px; color: #ffffff;">
@@ -62,7 +60,6 @@ export const sendDigitalPassEmail = async (
           
           <h3 style="margin: 0; font-size: 22px; color: #ffffff;">${customerName}</h3>
           <p style="margin: 5px 0 0 0; color: #9ca3af; font-size: 14px;">Present this card at the entrance.</p>
-          ${expiryText}
         </div>
 
         <!-- The Action Buttons -->

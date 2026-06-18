@@ -69,11 +69,6 @@ export default function PassViewer({ pass }: { pass: any }) {
                 📍 Valid at: {pass.cinema?.name || 'Fusion Cinemas'}
               </span>
             </div>
-            {pass.expiresAt && (
-              <div style={{ fontSize: '0.85rem', color: '#9ca3af', fontWeight: '600', letterSpacing: '1px' }}>
-                VALID THRU: <span style={{ color: '#ffffff' }}>{new Date(pass.expiresAt).toLocaleDateString()}</span>
-              </div>
-            )}
           </div>
           
           <div style={{ background: '#ffffff', padding: '1rem', borderRadius: '16px', display: 'inline-block', marginBottom: '2rem', boxShadow: '0 10px 25px rgba(0,0,0,0.5)' }}>
