@@ -15,8 +15,10 @@ export async function POST(req: Request) {
 
     const id = uuidv4();
     
-    // In production, BASE_URL should be set in .env
-    const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+    // Dynamically get the base URL from the incoming request so the QR code works in production
+    const host = req.headers.get('host') || 'localhost:3000';
+    const protocol = req.headers.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
+    const baseUrl = process.env.BASE_URL || `${protocol}://${host}`;
     const scanUrl = `${baseUrl}/scan?id=${id}`;
     
     // Generate QR code as Data URI

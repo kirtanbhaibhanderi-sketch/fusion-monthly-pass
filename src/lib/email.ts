@@ -45,10 +45,6 @@ export const sendDigitalPassEmail = async (
           <img src="${qrCodeDataUrl}" alt="Your Digital Pass QR Code" style="background: white; padding: 10px; border-radius: 8px; max-width: 250px;" />
           <p style="margin-top: 1rem; color: #9ca3af; font-size: 14px;">Present this QR code at the cinema entrance.</p>
         </div>
-
-        <div style="text-align: center; margin-top: 2rem;">
-          <a href="${passUrl}" style="background: #6366f1; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; display: inline-block;">View Live Pass</a>
-        </div>
         
         <p style="text-align: center; color: #9ca3af; font-size: 12px; margin-top: 3rem;">
           Thank you for choosing our cinema! Enjoy your movies.
