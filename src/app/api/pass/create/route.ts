@@ -1,0 +1,80 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import QRCode from 'qrcode';
+import { v4 as uuidv4 } from 'uuid';
+import { sendDigitalPassEmail } from '@/lib/email';
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const { name, dob, phone, email, pricePaid, cinemaId } = body;
+
+    if (!name || !dob || !phone || !email) {
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    const id = uuidv4();
+    
+    // In production, BASE_URL should be set in .env
+    const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+    const scanUrl = `${baseUrl}/scan?id=${id}`;
+    
+    // Generate QR code as Data URI
+    const qrCodeUrl = await QRCode.toDataURL(scanUrl, {
+      color: {
+        dark: '#0f1115',  // Dark background for QR
+        light: '#ffffff' // White dots
+      },
+      width: 300,
+      margin: 2
+    });
+
+    // Fetch the system settings just to be safe if pricePaid isn't sent properly
+    const settings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
+
+    // Get the logged in cashier if this is being generated from the portal
+    const { getSession } = await import('@/lib/auth');
+    const session = await getSession();
+
+    // Determine the actual cinemaId to use. If cashier generated, use their cinema. Else use the URL one.
+    let finalCinemaId = cinemaId || null;
+    if (session && session.userId) {
+      const user = await prisma.user.findUnique({ where: { id: session.userId } });
+      if (user && user.cinemaId) {
+        finalCinemaId = user.cinemaId;
+      }
+    }
+
+    // Create the pass in database
+    const pass = await prisma.pass.create({
+      data: {
+        id,
+        name,
+        dob: new Date(dob),
+        phone,
+        email,
+        qrCodeUrl,
+        totalLimit: 4,
+        usesLeft: 4,
+        isPaid: true, // Mark paid since we simulate successful payment before calling this
+        pricePaid: pricePaid ? Number(pricePaid) : (settings?.price || 449),
+        cashierId: session ? session.userId : null,
+        cinemaId: finalCinemaId
+      },
+      include: {
+        cinema: true
+      }
+    });
+
+    // MOCK: Sending WhatsApp
+    console.log(`[MOCK] Sending WhatsApp to ${phone} with digital card for ${name}`);
+    
+    // AUTOMATED EMAIL: Send Digital Card
+    await sendDigitalPassEmail(email, name, scanUrl, qrCodeUrl);
+
+    return NextResponse.json({ success: true, pass });
+  } catch (error) {
+    console.error('Error creating pass:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}

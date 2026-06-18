@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Cinema {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  users     User[]
+  passes    Pass[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  role         String   @default("CASHIER") // "ADMIN" or "CASHIER"
+  cinemaId     String?  // If they are a cashier, they are assigned to a cinema
+  createdAt    DateTime @default(now())
+  
+  cinema       Cinema?  @relation(fields: [cinemaId], references: [id])
+  passes       Pass[]   @relation("CashierPasses")
+}
+
+model Pass {
+  id          String   @id @default(uuid())
+  name        String
+  dob         DateTime
+  phone       String
+  email       String
+  qrCodeUrl   String?
+  totalLimit  Int      @default(4)
+  usesLeft    Int      @default(4)
+  isPaid      Boolean  @default(false)
+  pricePaid   Float    @default(0)
+  cashierId   String?  // The ID of the cashier who generated this pass
+  cinemaId    String?  // The ID of the cinema this pass was generated for
+  
+  cashier     User?    @relation("CashierPasses", fields: [cashierId], references: [id])
+  cinema      Cinema?  @relation(fields: [cinemaId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  usageLogs   UsageLog[]
+}
+
+model UsageLog {
+  id        String   @id @default(uuid())
+  passId    String
+  pass      Pass     @relation(fields: [passId], references: [id])
+  usedAt    DateTime @default(now())
+}
+
+model SystemSettings {
+  id        String   @id @default("global")
+  price     Float    @default(449)
+  currency  String   @default("INR")
+  upiId     String   @default("samparkpandya@okaxis")
+  adminPin  String   @default("1234")
+  updatedAt DateTime @updatedAt
+}
