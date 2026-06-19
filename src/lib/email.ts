@@ -80,17 +80,17 @@ export const sendDigitalPassEmail = async (
     `;
 
     const info = await transporter.sendMail({
-      from: \`"Fusion Cinemas VIP" <\${process.env.EMAIL_USER || 'no-reply@cinema.com'}>\`,
+      from: `"Fusion Cinemas VIP" <${process.env.EMAIL_USER || 'no-reply@cinema.com'}>`,
       to: toEmail,
       subject: '🎟️ Your VIP Monthly Pass',
       html: htmlContent,
     });
 
-    console.log(\`[Email] Message sent to \${toEmail}: \${info.messageId}\`);
+    console.log(`[Email] Message sent to ${toEmail}: ${info.messageId}`);
     
     // Log ethereal test link if using fallback
     if (!process.env.EMAIL_USER) {
-      console.log(\`[Email] Preview Test URL: \${nodemailer.getTestMessageUrl(info)}\`);
+      console.log(`[Email] Preview Test URL: ${nodemailer.getTestMessageUrl(info)}`);
     }
 
     return true;
