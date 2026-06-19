@@ -29,11 +29,11 @@ export default function LoginPage() {
       if (res.ok) {
         // Redirect based on query parameter or role
         if (redirectUrl) {
-          router.push(redirectUrl);
+          window.location.href = redirectUrl;
         } else if (data.role === 'ADMIN') {
-          router.push('/admin');
+          window.location.href = '/admin';
         } else {
-          router.push('/cashier');
+          window.location.href = '/cashier';
         }
       } else {
         setError(data.error || 'Invalid credentials');
