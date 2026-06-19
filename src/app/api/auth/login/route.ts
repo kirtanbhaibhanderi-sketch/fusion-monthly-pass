@@ -15,11 +15,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Username and password required' }, { status: 400 });
     }
 
+    const cleanUsername = username.trim();
+    const cleanPassword = password.trim();
+
     const user = await prisma.user.findUnique({
-      where: { username }
+      where: { username: cleanUsername }
     });
 
-    if (!user || user.passwordHash !== hashPassword(password)) {
+    if (!user || user.passwordHash !== hashPassword(cleanPassword)) {
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
     }
 
