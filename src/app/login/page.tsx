@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -9,6 +9,8 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get('redirect');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,8 +27,10 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (res.ok) {
-        // Redirect based on role
-        if (data.role === 'ADMIN') {
+        // Redirect based on query parameter or role
+        if (redirectUrl) {
+          router.push(redirectUrl);
+        } else if (data.role === 'ADMIN') {
           router.push('/admin');
         } else {
           router.push('/cashier');

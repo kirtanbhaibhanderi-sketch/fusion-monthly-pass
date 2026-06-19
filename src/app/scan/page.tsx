@@ -8,17 +8,18 @@ export default async function ScanPage({
   searchParams: { id?: string };
 }) {
   const session = await getSession();
+  const { id } = await searchParams;
+
   if (!session) {
     return (
       <div className="container" style={{ textAlign: 'center', marginTop: '4rem' }}>
         <h1 className="title" style={{ color: 'var(--danger)' }}>Unauthorized Access</h1>
         <p style={{ marginBottom: '2rem' }}>You must be logged in as Staff to validate passes.</p>
-        <a href="/login" className="btn btn-secondary">Go to Login</a>
+        <a href={`/login?redirect=${encodeURIComponent(`/scan?id=${id || ''}`)}`} className="btn btn-secondary">Go to Login</a>
       </div>
     );
   }
 
-  const { id } = await searchParams;
 
   if (!id) {
     return (
