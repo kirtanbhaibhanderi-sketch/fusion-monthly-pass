@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Scanner from './Scanner';
 
 export default function CashierPage() {
   const [formData, setFormData] = useState({
@@ -14,6 +15,7 @@ export default function CashierPage() {
   const [passData, setPassData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showScanner, setShowScanner] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -62,6 +64,9 @@ export default function CashierPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <h1 className="title" style={{ textAlign: 'left', marginBottom: '0' }}>Cashier Portal</h1>
         <div style={{ display: 'flex', gap: '1rem' }}>
+          <button className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => setShowScanner(!showScanner)}>
+            {showScanner ? 'Close Scanner' : '📷 Scan VIP Card'}
+          </button>
           <button className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => window.location.href = '/admin'}>
             ⚙️ Admin Dashboard
           </button>
@@ -70,8 +75,14 @@ export default function CashierPage() {
           </button>
         </div>
       </div>
-      
-      {!passData ? (
+
+      {showScanner ? (
+        <div className="card animate-fade-in" style={{ marginBottom: '2rem' }}>
+          <h2 style={{ textAlign: 'center', marginBottom: '1rem' }}>Scan VIP Pass</h2>
+          <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '2rem' }}>Point your camera at the customer's QR Code.</p>
+          <Scanner />
+        </div>
+      ) : !passData ? (
         <div className="responsive-grid">
           {/* Form Side */}
           <div className="card animate-fade-in">

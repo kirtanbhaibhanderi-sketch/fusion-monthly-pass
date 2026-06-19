@@ -46,20 +46,16 @@ export const sendDigitalPassEmail = async (
         
         <!-- The Premium Ticket Design -->
         <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 2px solid #fbbf24; border-radius: 20px; padding: 2rem; text-align: center; max-width: 400px; margin: 0 auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
-          
-          <div style="color: #fbbf24; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; font-weight: bold; margin-bottom: 5px;">
-            VIP Member
-          </div>
-          <h2 style="margin: 0; color: #ffffff; font-size: 28px; text-transform: uppercase; letter-spacing: 2px;">MONTHLY PASS</h2>
-          
-          <div style="margin: 20px 0;">
-            <div style="background: #ffffff; padding: 15px; border-radius: 16px; display: inline-block;">
-              <img src="${qrCodeDataUrl}" alt="Your Digital Pass QR Code" style="width: 220px; height: 220px; display: block;" />
+          <div style="background-color: #ffffff; border-radius: 16px; padding: 30px; text-align: center; margin-bottom: 30px; border: 1px solid #e5e7eb;">
+              <h2 style="color: #111827; margin-top: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">Your VIP Pass is Ready!</h2>
+              <p style="color: #4b5563; font-size: 16px; line-height: 1.5; margin-bottom: 30px;">
+                We are thrilled to welcome you. You can now access your digital pass at any time from your phone.
+              </p>
+              
+              <a href="${publicPassUrl}" style="display: inline-block; background: linear-gradient(135deg, #fbbf24, #d97706); color: #000000; text-decoration: none; padding: 16px 32px; border-radius: 30px; font-weight: bold; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);">
+                View Digital VIP Card
+              </a>
             </div>
-          </div>
-          
-          <h3 style="margin: 0; font-size: 22px; color: #ffffff;">${customerName}</h3>
-          <p style="margin: 5px 0 0 0; color: #9ca3af; font-size: 14px;">Present this card at the entrance.</p>
         </div>
 
         <!-- The Action Buttons -->
