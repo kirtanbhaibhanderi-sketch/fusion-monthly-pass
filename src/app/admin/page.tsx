@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 export default function AdminDashboard() {
   const [loading, setLoading] = useState(false);
@@ -9,6 +10,7 @@ export default function AdminDashboard() {
 
   // Dashboard Data
   const [stats, setStats] = useState({ totalCards: 0, totalRevenue: 0, totalUses: 0 });
+  const [chartData, setChartData] = useState<any[]>([]);
   const [recentPasses, setRecentPasses] = useState<any[]>([]);
   const [cinemas, setCinemas] = useState<any[]>([]);
   const [newCinemaName, setNewCinemaName] = useState('');
@@ -31,6 +33,7 @@ export default function AdminDashboard() {
         const data = await res.json();
         if (res.ok) {
           setStats(data.stats);
+          setChartData(data.chartData || []);
           setRecentPasses(data.recentPasses);
         } else {
           window.location.href = '/login';
@@ -158,6 +161,7 @@ export default function AdminDashboard() {
           <p className="subtitle">Monitor revenue and manage pricing</p>
         </div>
         <div style={{ display: 'flex', gap: '1rem' }}>
+          <a href="/api/admin/export" download className="btn btn-success" style={{ background: '#10b981', borderColor: '#10b981' }}>⬇️ Export Data (CSV)</a>
           <button className="btn btn-secondary" onClick={() => window.location.href = '/cashier'}>Go to Cashier</button>
           <button className="btn btn-secondary" onClick={handleLogout}>Logout</button>
         </div>
@@ -185,6 +189,25 @@ export default function AdminDashboard() {
                 <div className="stat-value">{stats.totalUses}</div>
                 <div className="stat-label">Movies Watched</div>
               </div>
+            </div>
+          </div>
+
+          <div className="glass-panel" style={{ padding: '2rem' }}>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem' }}>7-Day Revenue Trend</h3>
+            <div style={{ width: '100%', height: '300px' }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartData} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" vertical={false} />
+                  <XAxis dataKey="date" stroke="#9ca3af" axisLine={false} tickLine={false} />
+                  <YAxis stroke="#9ca3af" axisLine={false} tickLine={false} tickFormatter={(value) => `${settings.currency === 'INR' ? '₹' : '$'}${value}`} />
+                  <Tooltip 
+                    contentStyle={{ backgroundColor: '#1e293b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }}
+                    itemStyle={{ color: '#fbbf24' }}
+                    labelStyle={{ color: '#9ca3af', marginBottom: '0.5rem' }}
+                  />
+                  <Line type="monotone" dataKey="revenue" stroke="#fbbf24" strokeWidth={3} dot={{ fill: '#fbbf24', r: 4 }} activeDot={{ r: 6 }} name="Revenue" />
+                </LineChart>
+              </ResponsiveContainer>
             </div>
           </div>
 

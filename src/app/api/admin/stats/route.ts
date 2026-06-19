@@ -31,6 +31,27 @@ export async function GET() {
       }
     });
 
+    // Calculate Trailing 7-Day Revenue Trend
+    const chartData = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toISOString().split('T')[0]; // YYYY-MM-DD
+      
+      const dayPasses = recentPasses.filter(p => p.createdAt.toISOString().split('T')[0] === dateStr);
+      const dayRevenue = dayPasses.reduce((sum, p) => sum + p.pricePaid, 0);
+      
+      // Format as "Mon", "Tue" etc for the chart x-axis
+      const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+      
+      chartData.push({
+        date: dayName,
+        fullDate: dateStr,
+        revenue: dayRevenue,
+        passes: dayPasses.length
+      });
+    }
+
     return NextResponse.json({
       success: true,
       stats: {
@@ -38,6 +59,7 @@ export async function GET() {
         totalRevenue,
         totalUses,
       },
+      chartData,
       recentPasses,
     });
   } catch (error) {
