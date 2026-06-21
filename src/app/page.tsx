@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Script from 'next/script';
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
@@ -57,33 +58,85 @@ function CheckoutContent() {
     setStep(2);
   };
 
-  const handlePayment = async () => {
+  const handleRazorpayPayment = async () => {
     setLoading(true);
     setError('');
+
     try {
-      // Include the dynamic price and cinemaId in the payload
-      const payload = { ...formData, pricePaid: systemSettings.price, cinemaId };
-      const res = await fetch('/api/pass/create', {
+      // 1. Create order on our backend
+      const orderRes = await fetch('/api/razorpay/order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ amount: systemSettings.price, currency: systemSettings.currency }),
       });
-      const data = await res.json();
+      const orderData = await orderRes.json();
 
-      if (res.ok) {
-        setPassData(data);
-        setStep(3);
-      } else {
-        setError(data.error || 'Failed to generate pass');
+      if (!orderRes.ok) {
+        throw new Error(orderData.error || 'Failed to create payment order');
       }
-    } catch (err) {
-      setError('An error occurred during payment');
+
+      // 2. Initialize Razorpay Checkout
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_T4HCrpy9Ma1eKg', // Fallback to test key if env not loaded on client
+        amount: orderData.order.amount,
+        currency: orderData.order.currency,
+        name: "Fusion Cinemas",
+        description: "VIP Monthly Pass",
+        order_id: orderData.order.id,
+        handler: async function (response: any) {
+          // 3. On successful payment, create the pass
+          try {
+            const payload = { 
+              ...formData, 
+              pricePaid: systemSettings.price, 
+              cinemaId,
+              isCashier: false,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
+            };
+
+            const passRes = await fetch('/api/pass/create', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+            
+            const passData = await passRes.json();
+            
+            if (passRes.ok) {
+              setPassData(passData);
+              setStep(3);
+            } else {
+              setError(passData.error || 'Payment successful, but failed to generate pass. Contact support.');
+            }
+          } catch (err) {
+            setError('An error occurred during pass generation. Contact support.');
+          }
+        },
+        prefill: {
+          name: formData.name,
+          email: formData.email,
+          contact: formData.phone
+        },
+        theme: {
+          color: "#fbbf24" // Gold Premium Color
+        }
+      };
+
+      const rzp = new (window as any).Razorpay(options);
+      
+      rzp.on('payment.failed', function (response: any) {
+        setError(`Payment failed: ${response.error.description}`);
+      });
+      
+      rzp.open();
+
+    } catch (err: any) {
+      setError(err.message || 'Payment initiation failed');
     }
     setLoading(false);
   };
-
-  const upiUrl = `upi://pay?pa=${systemSettings.upiId}&pn=FusionCinema&am=${systemSettings.price}&cu=${systemSettings.currency}`;
-  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
 
   return (
     <div className="container" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center' }}>
@@ -153,36 +206,36 @@ function CheckoutContent() {
 
             {step === 2 && (
               <div style={{ textAlign: 'center' }}>
-                <h2 className="title">Payment Checkout</h2>
-                <p className="subtitle" style={{ marginBottom: '1.5rem' }}>Scan the QR Code or pay directly</p>
+                <h2 className="title">Secure Checkout</h2>
+                <p className="subtitle" style={{ marginBottom: '1.5rem' }}>Complete your purchase to get your VIP Pass</p>
                 
-                <div style={{ fontSize: '2.5rem', fontWeight: '800', color: 'var(--success)', marginBottom: '0.5rem' }}>
+                <div style={{ fontSize: '3rem', fontWeight: '800', color: 'var(--gold-primary)', marginBottom: '0.5rem' }}>
                   {systemSettings.currency === 'INR' ? '₹' : '$'}{systemSettings.price}<span style={{ fontSize: '1rem', color: '#9ca3af', fontWeight: 'normal' }}> / month</span>
                 </div>
 
-                <div style={{ background: 'white', padding: '1.5rem', borderRadius: '16px', display: 'inline-block', marginBottom: '1rem', boxShadow: '0 10px 25px rgba(0,0,0,0.5)' }}>
-                  <img src={qrImageUrl} alt="Payment QR Code" width="180" height="180" style={{ borderRadius: '8px' }} />
-                  <p style={{ color: '#000', fontWeight: 'bold', marginTop: '1rem', fontSize: '0.9rem' }}>Scan with any Payment App</p>
-                </div>
-
-                {/* Mobile Direct Pay Buttons */}
-                <div style={{ marginBottom: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  <p style={{ fontSize: '0.8rem', color: '#9ca3af', marginBottom: '0.25rem' }}>Or pay directly on your phone:</p>
-                  <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
-                    <a href={upiUrl} className="btn" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem', background: '#fff', color: '#000' }}>GPay</a>
-                    <a href={upiUrl} className="btn" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem', background: '#5f259f', color: '#fff' }}>PhonePe</a>
-                    <a href={upiUrl} className="btn" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem', background: '#00baf2', color: '#fff' }}>Paytm</a>
+                <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1.5rem', borderRadius: '16px', display: 'inline-block', marginBottom: '2rem', width: '100%' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                    <span style={{ color: '#9ca3af' }}>Plan</span>
+                    <span style={{ fontWeight: 'bold' }}>VIP Unlimited</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                    <span style={{ color: '#9ca3af' }}>Valid At</span>
+                    <span style={{ fontWeight: 'bold' }}>{cinemaName || 'All Fusion Cinemas'}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                    <span style={{ color: '#9ca3af' }}>Total</span>
+                    <span style={{ fontWeight: 'bold', color: 'var(--gold-primary)' }}>{systemSettings.currency === 'INR' ? '₹' : '$'}{systemSettings.price}</span>
                   </div>
                 </div>
                 
-                {error && <div style={{ color: 'var(--danger)', marginBottom: '1.5rem' }}>{error}</div>}
+                {error && <div style={{ color: 'var(--danger)', marginBottom: '1.5rem', padding: '1rem', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '8px' }}>{error}</div>}
 
                 <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
                   <button className="btn btn-secondary" onClick={() => setStep(1)} style={{ flex: 1 }}>
                     Back
                   </button>
-                  <button className="btn btn-success" onClick={handlePayment} disabled={loading} style={{ flex: 2 }}>
-                    {loading ? 'Verifying...' : 'I Have Paid'}
+                  <button className="btn btn-gold" onClick={handleRazorpayPayment} disabled={loading} style={{ flex: 2, padding: '1rem', fontSize: '1.1rem' }}>
+                    {loading ? 'Opening Secure Payment...' : 'Pay with Razorpay 🔒'}
                   </button>
                 </div>
               </div>
@@ -236,8 +289,11 @@ function CheckoutContent() {
 
 export default function Home() {
   return (
-    <Suspense fallback={<div style={{ color: 'white', padding: '2rem' }}>Loading...</div>}>
-      <CheckoutContent />
-    </Suspense>
+    <>
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+      <Suspense fallback={<div style={{ color: 'white', padding: '2rem' }}>Loading...</div>}>
+        <CheckoutContent />
+      </Suspense>
+    </>
   );
 }

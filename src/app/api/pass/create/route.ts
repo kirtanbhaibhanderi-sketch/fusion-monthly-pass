@@ -3,14 +3,36 @@ import { prisma } from '@/lib/prisma';
 import QRCode from 'qrcode';
 import { v4 as uuidv4 } from 'uuid';
 import { sendDigitalPassEmail } from '@/lib/email';
+import crypto from 'crypto';
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { name, dob, phone, email, pricePaid, cinemaId } = body;
+    const { name, dob, phone, email, pricePaid, cinemaId, isCashier, razorpay_order_id, razorpay_payment_id, razorpay_signature } = body;
 
     if (!name || !dob || !phone || !email) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    // Security: Verify Razorpay Signature if not created manually by a Cashier
+    if (!isCashier) {
+      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return NextResponse.json({ error: 'Payment verification failed: Missing parameters' }, { status: 400 });
+      }
+      
+      const secret = process.env.RAZORPAY_KEY_SECRET;
+      if (!secret) {
+        return NextResponse.json({ error: 'Payment gateway configuration error' }, { status: 500 });
+      }
+
+      const generated_signature = crypto
+        .createHmac('sha256', secret)
+        .update(razorpay_order_id + "|" + razorpay_payment_id)
+        .digest('hex');
+
+      if (generated_signature !== razorpay_signature) {
+        return NextResponse.json({ error: 'Payment verification failed: Invalid signature' }, { status: 400 });
+      }
     }
 
     const id = uuidv4();
