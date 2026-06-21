@@ -78,8 +78,6 @@ function CheckoutContent() {
       // 2. Initialize Razorpay Checkout
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_T4HCrpy9Ma1eKg', // Fallback to test key if env not loaded on client
-        amount: orderData.order.amount,
-        currency: orderData.order.currency,
         name: "Fusion Cinemas",
         description: "VIP Monthly Pass",
         order_id: orderData.order.id,
@@ -116,8 +114,8 @@ function CheckoutContent() {
         },
         prefill: {
           name: formData.name,
-          email: formData.email,
-          contact: formData.phone
+          email: formData.email
+          // Removed contact to prevent strict validation crashes if user typed a short string
         },
         theme: {
           color: "#fbbf24" // Gold Premium Color
@@ -127,7 +125,8 @@ function CheckoutContent() {
       const rzp = new (window as any).Razorpay(options);
       
       rzp.on('payment.failed', function (response: any) {
-        setError(`Payment failed: ${response.error.description}`);
+        console.error("Razorpay Error:", response.error);
+        setError(`Payment failed: ${response.error.description || response.error.reason || 'Unknown error'}`);
       });
       
       rzp.open();
