@@ -77,7 +77,9 @@ function CheckoutContent() {
 
       // 2. Initialize Razorpay Checkout
       const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_T4HCrpy9Ma1eKg', // Fallback to test key if env not loaded on client
+        key: 'rzp_test_T4HCrpy9Ma1eKg', // HARDCODED TO PREVENT VERCEL ENV TYPOS
+        amount: orderData.order.amount,
+        currency: orderData.order.currency,
         name: "Fusion Cinemas",
         description: "VIP Monthly Pass",
         order_id: orderData.order.id,
@@ -113,9 +115,9 @@ function CheckoutContent() {
           }
         },
         prefill: {
-          name: formData.name,
-          email: formData.email
-          // Removed contact to prevent strict validation crashes if user typed a short string
+          name: formData.name || "Test User",
+          email: formData.email || "test@example.com",
+          contact: "9999999999" // Hardcode a valid fake phone number to completely prevent strict validation crashes
         },
         theme: {
           color: "#fbbf24" // Gold Premium Color
