@@ -86,13 +86,16 @@ function LoginForm() {
     return <div style={{ color: 'white' }}>Loading Login Portal...</div>;
   }
 
+  const displayLogoUrl = settings.customLogoUrl || (settings.cinemaName ? `https://ui-avatars.com/api/?name=${encodeURIComponent(settings.cinemaName)}&background=${settings.themeColor.replace('#', '')}&color=fff&bold=true&size=128` : null);
+
   return (
-    <div style={{ ...themeStyles, backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', minHeight: '100vh', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.3s' }}>
+    <div className="container" style={{ ...themeStyles, backgroundColor: 'var(--bg-color)', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div className="glass-panel animate-fade-in" style={{ maxWidth: '400px', width: '100%', textAlign: 'center', background: 'var(--card-bg)' }}>
         
-        {settings.customLogoUrl ? (
+        {displayLogoUrl ? (
           <div style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '1.5rem' }}>
-            <img src={settings.customLogoUrl} alt={settings.cinemaName} style={{ height: '40px', objectFit: 'contain' }} />
+            <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '40px', borderRadius: settings.customLogoUrl ? '0' : '20px', objectFit: 'contain' }} />
+            {!settings.customLogoUrl && <span style={{ marginLeft: '0.75rem', fontWeight: '800', fontSize: '1.1rem', color: '#111827', letterSpacing: '-0.5px' }}>{settings.cinemaName}</span>}
           </div>
         ) : (
           <h2 className="title" style={{ color: 'var(--text-color)' }}>{settings.cinemaName ? `${settings.cinemaName} Staff` : 'Staff Login'}</h2>

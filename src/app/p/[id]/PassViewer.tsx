@@ -17,6 +17,8 @@ export default function PassViewer({ pass }: { pass: any }) {
     '--card-bg': isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.05)',
   } as React.CSSProperties;
 
+  const displayLogoUrl = pass.cinema?.customLogoUrl || (pass.cinema?.name ? `https://ui-avatars.com/api/?name=${encodeURIComponent(pass.cinema.name)}&background=${themeColor.replace('#', '')}&color=fff&bold=true&size=128` : null);
+
   const handleDownload = async () => {
     if (!cardRef.current) return;
     try {
@@ -49,9 +51,10 @@ export default function PassViewer({ pass }: { pass: any }) {
   return (
     <div className="container" style={{ ...themeStyles, backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem 1rem' }}>
       
-      {pass.cinema?.customLogoUrl && (
+      {displayLogoUrl && (
         <div style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '2rem' }}>
-          <img src={pass.cinema.customLogoUrl} alt="Cinema Logo" style={{ height: '40px', objectFit: 'contain' }} />
+          <img src={displayLogoUrl} alt="Cinema Logo" style={{ height: '40px', borderRadius: pass.cinema?.customLogoUrl ? '0' : '20px', objectFit: 'contain' }} />
+          {!pass.cinema?.customLogoUrl && pass.cinema?.name && <span style={{ marginLeft: '0.75rem', fontWeight: '800', fontSize: '1.1rem', color: '#111827', letterSpacing: '-0.5px' }}>{pass.cinema.name}</span>}
         </div>
       )}
 
