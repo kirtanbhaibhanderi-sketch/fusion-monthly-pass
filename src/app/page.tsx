@@ -8,7 +8,16 @@ function CheckoutContent() {
   const searchParams = useSearchParams();
   const cinemaId = searchParams.get('cinemaId');
   const [cinemaName, setCinemaName] = useState('');
-  const [customBranding, setCustomBranding] = useState({ bannerUrl: '', logoUrl: '' });
+  const [settings, setSettings] = useState({
+    price: 449,
+    currency: 'INR',
+    customBannerUrl: '',
+    customLogoUrl: '',
+    themeColor: '#fbbf24',
+    themeStyle: 'DARK',
+    cinemaName: 'Fusion Cinemas',
+    upiId: 'samparkpandya@okaxis'
+  });
 
   const [formData, setFormData] = useState({
     name: '',
@@ -26,31 +35,29 @@ function CheckoutContent() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const [systemSettings, setSystemSettings] = useState({ price: 449, currency: 'INR', upiId: 'samparkpandya@okaxis' });
-
-  // Fetch settings and cinema info on load
   useEffect(() => {
-    // Fetch global settings
     fetch('/api/admin/settings')
       .then(res => res.json())
       .then(data => {
-        if (!data.error) setSystemSettings({ price: data.price, currency: data.currency, upiId: data.upiId || 'samparkpandya@okaxis' });
+        if (!data.error) setSettings(prev => ({ ...prev, price: data.price, currency: data.currency, upiId: data.upiId || prev.upiId }));
       })
       .catch(console.error);
 
     if (cinemaId) {
-      // Fetch specific cinema settings
       fetch(`/api/cinema/${cinemaId}/settings`)
         .then(res => res.json())
         .then(data => {
           if (data.success && data.cinema) {
-            setCinemaName(data.cinema.name);
-            setCustomBranding({ bannerUrl: data.cinema.customBannerUrl || '', logoUrl: data.cinema.customLogoUrl || '' });
-            
-            // Override global price with custom price if set
-            if (data.cinema.price) {
-              setSystemSettings(prev => ({ ...prev, price: data.cinema.price, currency: data.cinema.currency || prev.currency }));
-            }
+            setSettings({
+              price: data.cinema.price || 449,
+              currency: data.cinema.currency || 'INR',
+              customBannerUrl: data.cinema.customBannerUrl || '',
+              customLogoUrl: data.cinema.customLogoUrl || '',
+              themeColor: data.cinema.themeColor || '#fbbf24',
+              themeStyle: data.cinema.themeStyle || 'DARK',
+              cinemaName: data.cinema.name,
+              upiId: data.cinema.upiId || 'samparkpandya@okaxis'
+            });
           }
         })
         .catch(console.error);
@@ -71,32 +78,27 @@ function CheckoutContent() {
     setError('');
 
     try {
-      // 1. Create order on our backend
       const orderRes = await fetch('/api/razorpay/order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: systemSettings.price, currency: systemSettings.currency }),
+        body: JSON.stringify({ amount: settings.price, currency: settings.currency }),
       });
       const orderData = await orderRes.json();
 
-      if (!orderRes.ok) {
-        throw new Error(orderData.error || 'Failed to create payment order');
-      }
+      if (!orderRes.ok) throw new Error(orderData.error || 'Failed to create payment order');
 
-      // 2. Initialize Razorpay Checkout
       const options = {
-        key: 'rzp_test_T4HCrpy9Ma1eKg', // HARDCODED TO PREVENT VERCEL ENV TYPOS
+        key: 'rzp_test_T4HCrpy9Ma1eKg',
         amount: orderData.order.amount,
         currency: orderData.order.currency,
-        name: "Fusion Cinemas",
+        name: settings.cinemaName,
         description: "VIP Monthly Pass",
         order_id: orderData.order.id,
         handler: async function (response: any) {
-          // 3. On successful payment, create the pass
           try {
             const payload = { 
               ...formData, 
-              pricePaid: systemSettings.price, 
+              pricePaid: settings.price, 
               cinemaId,
               isCashier: false,
               razorpay_order_id: response.razorpay_order_id,
@@ -111,53 +113,53 @@ function CheckoutContent() {
             });
             
             const passData = await passRes.json();
-            
             if (passRes.ok) {
               setPassData(passData);
               setStep(3);
             } else {
-              setError(passData.error || 'Payment successful, but failed to generate pass. Contact support.');
+              setError(passData.error || 'Payment successful, but failed to generate pass.');
             }
           } catch (err) {
-            setError('An error occurred during pass generation. Contact support.');
+            setError('An error occurred during pass generation.');
           }
         },
-        prefill: {
-          name: formData.name || "Test User",
-          email: formData.email || "test@example.com",
-          contact: "9999999999" // Hardcode a valid fake phone number to completely prevent strict validation crashes
-        },
-        theme: {
-          color: "#fbbf24" // Gold Premium Color
-        }
+        prefill: { name: formData.name, email: formData.email, contact: formData.phone },
+        theme: { color: settings.themeColor }
       };
 
       const rzp = new (window as any).Razorpay(options);
-      
-      rzp.on('payment.failed', function (response: any) {
-        console.error("Razorpay Error:", response.error);
-        setError(`Payment failed: ${response.error.description || response.error.reason || 'Unknown error'}`);
-      });
-      
+      rzp.on('payment.failed', (response: any) => setError(`Payment failed: ${response.error.description}`));
       rzp.open();
-
     } catch (err: any) {
       setError(err.message || 'Payment initiation failed');
     }
     setLoading(false);
   };
 
+  // Define theme-specific styles
+  const isLight = settings.themeStyle === 'LIGHT';
+  const themeStyles = {
+    '--primary-color': settings.themeColor,
+    '--bg-color': isLight ? '#f3f4f6' : '#0a0a0a',
+    '--text-color': isLight ? '#111827' : '#ffffff',
+    '--card-bg': isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.05)',
+  } as React.CSSProperties;
+
   return (
     <div 
       className="container relative" 
       style={{ 
+        ...themeStyles,
+        backgroundColor: 'var(--bg-color)',
+        color: 'var(--text-color)',
         minHeight: '100vh', 
         paddingTop: '2rem', 
         paddingBottom: '2rem',
-        backgroundImage: customBranding.bannerUrl ? `linear-gradient(rgba(15, 23, 42, 0.8), rgba(30, 27, 75, 0.9)), url(${customBranding.bannerUrl})` : 'none',
+        backgroundImage: settings.customBannerUrl ? `linear-gradient(rgba(15, 23, 42, 0.8), rgba(30, 27, 75, 0.9)), url(${settings.customBannerUrl})` : 'none',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
-        backgroundAttachment: 'fixed'
+        backgroundAttachment: 'fixed',
+        transition: 'all 0.3s'
       }}
     >
       
@@ -166,12 +168,12 @@ function CheckoutContent() {
           {error && <div style={{ color: '#ef4444', marginBottom: '1rem' }}>{error}</div>}
           {/* Left Column: Hero Info */}
           <div className="hero-section animate-fade-in" style={{ animationDelay: '0.1s' }}>
-            {cinemaName && <div style={{ background: 'rgba(255,255,255,0.1)', padding: '0.5rem 1rem', borderRadius: '20px', display: 'inline-block', marginBottom: '1rem', color: '#fbbf24', fontWeight: 'bold' }}>📍 Welcome to {cinemaName}</div>}
+            {settings.cinemaName && <div style={{ background: 'rgba(255,255,255,0.1)', padding: '0.5rem 1rem', borderRadius: '20px', display: 'inline-block', marginBottom: '1rem', color: settings.themeColor, fontWeight: 'bold' }}>📍 Welcome to {settings.cinemaName}</div>}
             
-            {customBranding.logoUrl ? (
-              <img src={customBranding.logoUrl} alt={cinemaName} style={{ height: '80px', marginBottom: '1.5rem', objectFit: 'contain' }} />
+            {settings.customLogoUrl ? (
+              <img src={settings.customLogoUrl} alt={settings.cinemaName} style={{ height: '80px', marginBottom: '1.5rem', objectFit: 'contain' }} />
             ) : (
-              <h1 className="hero-title">Unlimited Cinema.<br/>One Monthly Pass.</h1>
+              <h1 className="hero-title" style={{ color: 'var(--text-color)' }}>Unlimited Cinema.<br/>One Monthly Pass.</h1>
             )}
             
             <p className="hero-subtitle">
@@ -180,48 +182,48 @@ function CheckoutContent() {
             
             <ul className="hero-feature-list">
               <li className="hero-feature-item">
-                <div className="hero-feature-icon">✓</div>
-                <span>Watch up to 4 premium movies a month</span>
+                <div className="hero-feature-icon" style={{ color: settings.themeColor }}>✓</div>
+                <span style={{ color: 'var(--text-color)' }}>Watch up to 4 premium movies a month</span>
               </li>
               <li className="hero-feature-item">
-                <div className="hero-feature-icon">✓</div>
-                <span>Instant Digital QR Code access</span>
+                <div className="hero-feature-icon" style={{ color: settings.themeColor }}>✓</div>
+                <span style={{ color: 'var(--text-color)' }}>Instant Digital QR Code access</span>
               </li>
               <li className="hero-feature-item">
-                <div className="hero-feature-icon">✓</div>
-                <span>Exclusive premiere invites</span>
+                <div className="hero-feature-icon" style={{ color: settings.themeColor }}>✓</div>
+                <span style={{ color: 'var(--text-color)' }}>Exclusive premiere invites</span>
               </li>
             </ul>
           </div>
 
           {/* Right Column: Checkout Form */}
-          <div className="glass-panel animate-fade-in" style={{ animationDelay: '0.2s' }}>
+          <div className="glass-panel animate-fade-in" style={{ animationDelay: '0.2s', background: 'var(--card-bg)' }}>
             
             {step === 1 && (
               <div>
-                <h2 className="title">Get Your Pass</h2>
+                <h2 className="title" style={{ color: 'var(--text-color)' }}>Get Your Pass</h2>
                 <p className="subtitle" style={{ marginBottom: '1.5rem', fontSize: '0.95rem' }}>Create your account to continue</p>
 
                 {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem', fontSize: '0.9rem' }}>{error}</div>}
 
                 <div className="input-group">
-                  <label>Full Name</label>
-                  <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="John Doe" />
+                  <label style={{ color: 'var(--text-color)' }}>Full Name</label>
+                  <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="John Doe" style={{ color: 'white' }} />
                 </div>
                 <div className="input-group">
-                  <label>Date of Birth</label>
-                  <input type="date" name="dob" value={formData.dob} onChange={handleChange} />
+                  <label style={{ color: 'var(--text-color)' }}>Date of Birth</label>
+                  <input type="date" name="dob" value={formData.dob} onChange={handleChange} style={{ color: 'white' }} />
                 </div>
                 <div className="input-group">
-                  <label>Phone Number</label>
-                  <input type="tel" name="phone" value={formData.phone} onChange={handleChange} placeholder="+1 234 567 8900" />
+                  <label style={{ color: 'var(--text-color)' }}>Phone Number</label>
+                  <input type="tel" name="phone" value={formData.phone} onChange={handleChange} placeholder="+1 234 567 8900" style={{ color: 'white' }} />
                 </div>
                 <div className="input-group">
-                  <label>Email Address</label>
-                  <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" />
+                  <label style={{ color: 'var(--text-color)' }}>Email Address</label>
+                  <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" style={{ color: 'white' }} />
                 </div>
 
-                <button type="button" className="btn" style={{ width: '100%', marginTop: '0.5rem' }} onClick={() => handleNext()}>
+                <button type="button" className="btn" style={{ width: '100%', marginTop: '0.5rem', background: settings.themeColor, color: '#000' }} onClick={() => handleNext()}>
                   Continue to Checkout
                 </button>
               </div>
@@ -229,25 +231,25 @@ function CheckoutContent() {
 
             {step === 2 && (
               <div style={{ textAlign: 'center' }}>
-                <h2 className="title">Secure Checkout</h2>
+                <h2 className="title" style={{ color: 'var(--text-color)' }}>Secure Checkout</h2>
                 <p className="subtitle" style={{ marginBottom: '1.5rem' }}>Complete your purchase to get your VIP Pass</p>
                 
-                <div style={{ fontSize: '3rem', fontWeight: '800', color: 'var(--gold-primary)', marginBottom: '0.5rem' }}>
-                  {systemSettings.currency === 'INR' ? '₹' : '$'}{systemSettings.price}<span style={{ fontSize: '1rem', color: '#9ca3af', fontWeight: 'normal' }}> / month</span>
+                <div style={{ fontSize: '3rem', fontWeight: '800', color: settings.themeColor, marginBottom: '0.5rem' }}>
+                  {settings.currency === 'INR' ? '₹' : '$'}{settings.price}<span style={{ fontSize: '1rem', color: '#9ca3af', fontWeight: 'normal' }}> / month</span>
                 </div>
 
                 <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1.5rem', borderRadius: '16px', display: 'inline-block', marginBottom: '2rem', width: '100%' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                     <span style={{ color: '#9ca3af' }}>Plan</span>
-                    <span style={{ fontWeight: 'bold' }}>VIP Unlimited</span>
+                    <span style={{ fontWeight: 'bold', color: 'var(--text-color)' }}>VIP Unlimited</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                     <span style={{ color: '#9ca3af' }}>Valid At</span>
-                    <span style={{ fontWeight: 'bold' }}>{cinemaName || 'All Fusion Cinemas'}</span>
+                    <span style={{ fontWeight: 'bold', color: 'var(--text-color)' }}>{settings.cinemaName || 'All Fusion Cinemas'}</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
                     <span style={{ color: '#9ca3af' }}>Total</span>
-                    <span style={{ fontWeight: 'bold', color: 'var(--gold-primary)' }}>{systemSettings.currency === 'INR' ? '₹' : '$'}{systemSettings.price}</span>
+                    <span style={{ fontWeight: 'bold', color: settings.themeColor }}>{settings.currency === 'INR' ? '₹' : '$'}{settings.price}</span>
                   </div>
                 </div>
                 
@@ -257,7 +259,7 @@ function CheckoutContent() {
                   <button className="btn btn-secondary" onClick={() => setStep(1)} style={{ flex: 1 }}>
                     Back
                   </button>
-                  <button className="btn btn-gold" onClick={handleRazorpayPayment} disabled={loading} style={{ flex: 2, padding: '1rem', fontSize: '1.1rem' }}>
+                  <button className="btn btn-gold" onClick={handleRazorpayPayment} disabled={loading} style={{ flex: 2, padding: '1rem', fontSize: '1.1rem', background: settings.themeColor, color: '#000' }}>
                     {loading ? 'Opening Secure Payment...' : 'Pay with Razorpay 🔒'}
                   </button>
                 </div>
@@ -267,7 +269,7 @@ function CheckoutContent() {
         </div>
       ) : (
         /* Step 3: Success Screen */
-        <div className="glass-panel animate-fade-in" style={{ textAlign: 'center', maxWidth: '500px', margin: '0 auto', width: '100%' }}>
+        <div className="glass-panel animate-fade-in" style={{ textAlign: 'center', maxWidth: '500px', margin: '0 auto', width: '100%', background: 'var(--card-bg)' }}>
           <div style={{ width: '60px', height: '60px', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--success)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '30px', margin: '0 auto 1.5rem' }}>
             ✓
           </div>
@@ -276,13 +278,13 @@ function CheckoutContent() {
           
           <div className="pass-card" style={{ margin: '2rem auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-              <div style={{ width: '40px', height: '30px', background: 'linear-gradient(135deg, #fbbf24, #d97706)', borderRadius: '6px', opacity: 0.8 }}></div>
-              <div style={{ color: '#fbbf24', fontSize: '0.8rem', fontWeight: 'bold', letterSpacing: '2px' }}>VIP MEMBER</div>
+              <div style={{ width: '40px', height: '30px', background: `linear-gradient(135deg, ${settings.themeColor}, #d97706)`, borderRadius: '6px', opacity: 0.8 }}></div>
+              <div style={{ color: settings.themeColor, fontSize: '0.8rem', fontWeight: 'bold', letterSpacing: '2px' }}>VIP MEMBER</div>
             </div>
             
             <h3 style={{ fontSize: '1.5rem', fontWeight: '700', marginBottom: '0.25rem', textAlign: 'left', color: '#fff' }}>{passData.pass.name}</h3>
             <div style={{ color: '#9ca3af', fontSize: '0.85rem', textAlign: 'left', marginBottom: '0.5rem', fontWeight: '600' }}>MONTHLY PASS</div>
-            <p style={{ color: '#fbbf24', fontSize: '0.75rem', textAlign: 'left' }}>Valid at: {cinemaName || 'Fusion Cinemas'}</p>
+            <p style={{ color: settings.themeColor, fontSize: '0.75rem', textAlign: 'left' }}>Valid at: {settings.cinemaName || 'Fusion Cinemas'}</p>
             
             <div className="pass-qr">
               <img src={passData.pass.qrCodeUrl} alt="QR Code" width="120" height="120" />
@@ -301,7 +303,7 @@ function CheckoutContent() {
             </div>
           </div>
 
-          <button className="btn" style={{ width: '100%' }} onClick={() => window.location.reload()}>
+          <button className="btn" style={{ width: '100%', background: settings.themeColor, color: '#000' }} onClick={() => window.location.reload()}>
             Return to Home
           </button>
         </div>

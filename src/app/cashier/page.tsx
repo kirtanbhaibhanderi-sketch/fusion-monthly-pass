@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Scanner from './Scanner';
 
 export default function CashierPage() {
@@ -24,13 +24,17 @@ export default function CashierPage() {
     price: 449,
     currency: 'INR',
     customBannerUrl: '',
-    customLogoUrl: ''
+    customLogoUrl: '',
+    themeColor: '#fbbf24',
+    themeStyle: 'DARK'
   });
   const [settingsSuccess, setSettingsSuccess] = useState('');
   const [settingsError, setSettingsError] = useState('');
+  
+  // Analytics State
+  const [stats, setStats] = useState<any>(null);
 
   // Fetch role and settings on mount
-  import { useEffect } from 'react';
   useEffect(() => {
     fetch('/api/auth/me')
       .then(res => res.json())
@@ -39,6 +43,7 @@ export default function CashierPage() {
           setUserRole(data.role);
           setCinemaId(data.cinemaId);
           if (data.role === 'OWNER' && data.cinemaId) {
+            // Fetch Settings
             fetch(`/api/cinema/${data.cinemaId}/settings`)
               .then(r => r.json())
               .then(sData => {
@@ -47,8 +52,19 @@ export default function CashierPage() {
                     price: sData.cinema.price || 449,
                     currency: sData.cinema.currency || 'INR',
                     customBannerUrl: sData.cinema.customBannerUrl || '',
-                    customLogoUrl: sData.cinema.customLogoUrl || ''
+                    customLogoUrl: sData.cinema.customLogoUrl || '',
+                    themeColor: sData.cinema.themeColor || '#fbbf24',
+                    themeStyle: sData.cinema.themeStyle || 'DARK'
                   });
+                }
+              });
+
+            // Fetch Analytics
+            fetch('/api/admin/stats')
+              .then(r => r.json())
+              .then(statData => {
+                if (statData.success) {
+                  setStats(statData);
                 }
               });
           }
@@ -229,9 +245,37 @@ export default function CashierPage() {
         </div>
       )}
 
+      {userRole === 'OWNER' && stats && (
+        <div className="card animate-fade-in" style={{ marginTop: '2rem' }}>
+          <h2 style={{ marginBottom: '1.5rem' }}>Detailed Analytics</h2>
+          <div className="responsive-grid" style={{ marginBottom: '2rem' }}>
+            <div className="stat-card" style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+              <div style={{ color: '#9ca3af', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Total Active Cards</div>
+              <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>{stats.stats.totalCards}</div>
+            </div>
+            <div className="stat-card" style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+              <div style={{ color: '#9ca3af', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Total Scans / Uses</div>
+              <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>{stats.stats.totalUses}</div>
+            </div>
+            <div className="stat-card" style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+              <div style={{ color: '#9ca3af', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Total Revenue</div>
+              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--success)' }}>
+                {settings.currency === 'INR' ? '₹' : '$'}{stats.stats.totalRevenue.toLocaleString()}
+              </div>
+            </div>
+            <div className="stat-card" style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+              <div style={{ color: '#9ca3af', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Remaining Passes</div>
+              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#fbbf24' }}>
+                {(stats.stats.totalCards * 4) - stats.stats.totalUses}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {userRole === 'OWNER' && (
         <div className="card animate-fade-in" style={{ marginTop: '2rem' }}>
-          <h2 style={{ marginBottom: '1.5rem' }}>My Cinema Branding</h2>
+          <h2 style={{ marginBottom: '1.5rem' }}>My Cinema Branding & Theme</h2>
           <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>Customize your specific cinema's landing page and pass price.</p>
           
           {settingsSuccess && <div style={{ color: 'var(--success)', marginBottom: '1rem', padding: '0.5rem', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '8px' }}>{settingsSuccess}</div>}
@@ -280,8 +324,41 @@ export default function CashierPage() {
               />
             </div>
 
+            <div className="responsive-grid">
+              <div className="input-group">
+                <label>Theme Primary Color</label>
+                <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                  <input 
+                    type="color" 
+                    value={settings.themeColor} 
+                    onChange={(e) => setSettings({...settings, themeColor: e.target.value})} 
+                    style={{ width: '50px', height: '50px', padding: '0', background: 'transparent', border: 'none', cursor: 'pointer' }}
+                  />
+                  <input 
+                    type="text" 
+                    value={settings.themeColor} 
+                    onChange={(e) => setSettings({...settings, themeColor: e.target.value})} 
+                    placeholder="#fbbf24" 
+                    style={{ flex: 1 }}
+                  />
+                </div>
+              </div>
+
+              <div className="input-group">
+                <label>Landing Page Theme Style</label>
+                <select 
+                  value={settings.themeStyle} 
+                  onChange={(e) => setSettings({...settings, themeStyle: e.target.value})}
+                  style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
+                >
+                  <option value="DARK">Dark Mode (Default)</option>
+                  <option value="LIGHT">Light Mode (Clean)</option>
+                </select>
+              </div>
+            </div>
+
             <button type="submit" className="btn btn-success" style={{ width: '100%', marginTop: '1rem' }}>
-              Save Settings
+              Save Theme & Settings
             </button>
           </form>
         </div>
