@@ -36,7 +36,7 @@ export default function CashierPage() {
 
   // Fetch role and settings on mount
   useEffect(() => {
-    fetch('/api/auth/me')
+    fetch(`/api/auth/me?t=${Date.now()}`)
       .then(res => res.json())
       .then(data => {
         if (data.role) {
@@ -44,7 +44,7 @@ export default function CashierPage() {
           setCinemaId(data.cinemaId);
           if (data.role === 'OWNER' && data.cinemaId) {
             // Fetch Settings
-            fetch(`/api/cinema/${data.cinemaId}/settings`)
+            fetch(`/api/cinema/${data.cinemaId}/settings?t=${Date.now()}`)
               .then(r => r.json())
               .then(sData => {
                 if (sData.success) {
@@ -60,7 +60,7 @@ export default function CashierPage() {
               });
 
             // Fetch Analytics
-            fetch('/api/admin/stats')
+            fetch(`/api/admin/stats?t=${Date.now()}`)
               .then(r => r.json())
               .then(statData => {
                 if (statData.success) {
