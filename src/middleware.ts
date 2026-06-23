@@ -39,7 +39,7 @@ export async function middleware(request: NextRequest) {
     if (sessionCookie) {
       try {
         const { payload } = await jwtVerify(sessionCookie.value, SECRET_KEY);
-        if (payload.role === 'ADMIN' || payload.role === 'OWNER') {
+        if (payload.role === 'ADMIN') {
           return NextResponse.redirect(new URL('/admin', request.url));
         } else {
           return NextResponse.redirect(new URL('/cashier', request.url));

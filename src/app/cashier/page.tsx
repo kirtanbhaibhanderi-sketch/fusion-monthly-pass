@@ -16,6 +16,46 @@ export default function CashierPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showScanner, setShowScanner] = useState(false);
+  const [userRole, setUserRole] = useState('CASHIER');
+  const [cinemaId, setCinemaId] = useState('');
+  
+  // Owner Settings
+  const [settings, setSettings] = useState({
+    price: 449,
+    currency: 'INR',
+    customBannerUrl: '',
+    customLogoUrl: ''
+  });
+  const [settingsSuccess, setSettingsSuccess] = useState('');
+  const [settingsError, setSettingsError] = useState('');
+
+  // Fetch role and settings on mount
+  import { useEffect } from 'react';
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then(res => res.json())
+      .then(data => {
+        if (data.role) {
+          setUserRole(data.role);
+          setCinemaId(data.cinemaId);
+          if (data.role === 'OWNER' && data.cinemaId) {
+            fetch(`/api/cinema/${data.cinemaId}/settings`)
+              .then(r => r.json())
+              .then(sData => {
+                if (sData.success) {
+                  setSettings({
+                    price: sData.cinema.price || 449,
+                    currency: sData.cinema.currency || 'INR',
+                    customBannerUrl: sData.cinema.customBannerUrl || '',
+                    customLogoUrl: sData.cinema.customLogoUrl || ''
+                  });
+                }
+              });
+          }
+        }
+      })
+      .catch(console.error);
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -59,17 +99,40 @@ export default function CashierPage() {
     window.location.href = '/login';
   };
 
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSettingsError('');
+    setSettingsSuccess('');
+    try {
+      const res = await fetch(`/api/cinema/${cinemaId}/settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settings)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSettingsSuccess('Cinema settings updated successfully!');
+      } else {
+        setSettingsError(data.error || 'Failed to update settings');
+      }
+    } catch (err) {
+      setSettingsError('Connection error');
+    }
+  };
+
   return (
     <div className="container" style={{ maxWidth: '800px', margin: '2rem auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-        <h1 className="title" style={{ textAlign: 'left', marginBottom: '0' }}>Cashier Portal</h1>
+        <h1 className="title" style={{ textAlign: 'left', marginBottom: '0' }}>{userRole === 'OWNER' ? 'Owner Portal' : 'Cashier Portal'}</h1>
         <div style={{ display: 'flex', gap: '1rem' }}>
           <button className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => setShowScanner(!showScanner)}>
             {showScanner ? 'Close Scanner' : '📷 Scan VIP Card'}
           </button>
-          <button className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => window.location.href = '/admin'}>
-            ⚙️ Admin Dashboard
-          </button>
+          {userRole === 'ADMIN' && (
+            <button className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => window.location.href = '/admin'}>
+              ⚙️ Admin Dashboard
+            </button>
+          )}
           <button className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={handleLogout}>
             Logout
           </button>
@@ -163,6 +226,64 @@ export default function CashierPage() {
               Create Next Pass
             </button>
           </div>
+        </div>
+      )}
+
+      {userRole === 'OWNER' && (
+        <div className="card animate-fade-in" style={{ marginTop: '2rem' }}>
+          <h2 style={{ marginBottom: '1.5rem' }}>My Cinema Branding</h2>
+          <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>Customize your specific cinema's landing page and pass price.</p>
+          
+          {settingsSuccess && <div style={{ color: 'var(--success)', marginBottom: '1rem', padding: '0.5rem', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '8px' }}>{settingsSuccess}</div>}
+          {settingsError && <div style={{ color: 'var(--danger)', marginBottom: '1rem' }}>{settingsError}</div>}
+
+          <form onSubmit={handleSaveSettings}>
+            <div className="input-group">
+              <label>Custom Pass Price</label>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <select 
+                  value={settings.currency} 
+                  onChange={(e) => setSettings({...settings, currency: e.target.value})}
+                  style={{ width: '100px', padding: '1rem', borderRadius: '12px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
+                >
+                  <option value="INR">INR (₹)</option>
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                </select>
+                <input 
+                  type="number" 
+                  step="0.01"
+                  value={settings.price} 
+                  onChange={(e) => setSettings({...settings, price: parseFloat(e.target.value)})} 
+                  style={{ flex: 1 }}
+                />
+              </div>
+            </div>
+
+            <div className="input-group">
+              <label>Custom Banner Image URL</label>
+              <input 
+                type="text" 
+                value={settings.customBannerUrl} 
+                onChange={(e) => setSettings({...settings, customBannerUrl: e.target.value})} 
+                placeholder="https://example.com/banner.jpg" 
+              />
+            </div>
+            
+            <div className="input-group">
+              <label>Custom Logo Image URL</label>
+              <input 
+                type="text" 
+                value={settings.customLogoUrl} 
+                onChange={(e) => setSettings({...settings, customLogoUrl: e.target.value})} 
+                placeholder="https://example.com/logo.png" 
+              />
+            </div>
+
+            <button type="submit" className="btn btn-success" style={{ width: '100%', marginTop: '1rem' }}>
+              Save Settings
+            </button>
+          </form>
         </div>
       )}
     </div>

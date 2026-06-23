@@ -30,9 +30,10 @@ function LoginForm() {
         // Redirect based on query parameter or role
         if (redirectUrl) {
           window.location.href = redirectUrl;
-        } else if (data.role === 'ADMIN' || data.role === 'OWNER') {
+        } else if (data.role === 'ADMIN') {
           window.location.href = '/admin';
         } else {
+          // Both CASHIER and OWNER go to the cashier portal (Owner portal has extra settings)
           window.location.href = '/cashier';
         }
       } else {
