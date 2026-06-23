@@ -14,16 +14,20 @@ export default function AdminDashboard() {
   const [recentPasses, setRecentPasses] = useState<any[]>([]);
   const [cinemas, setCinemas] = useState<any[]>([]);
   const [newCinemaName, setNewCinemaName] = useState('');
+  const [userRole, setUserRole] = useState('ADMIN');
+  const [userCinemaId, setUserCinemaId] = useState('');
   
   const [staff, setStaff] = useState<any[]>([]);
-  const [newStaff, setNewStaff] = useState({ username: '', password: '', cinemaId: '' });
+  const [newStaff, setNewStaff] = useState({ username: '', password: '', cinemaId: '', role: 'CASHIER' });
 
-  // Settings Form
+  // Settings Form (Global & Cinema Specific)
   const [settings, setSettings] = useState({
     price: 449,
     currency: 'INR',
     upiId: '',
-    newPin: ''
+    newPin: '',
+    customBannerUrl: '',
+    customLogoUrl: ''
   });
 
   useEffect(() => {
@@ -35,6 +39,8 @@ export default function AdminDashboard() {
           setStats(data.stats);
           setChartData(data.chartData || []);
           setRecentPasses(data.recentPasses);
+          if (data.role) setUserRole(data.role);
+          if (data.cinemaId) setUserCinemaId(data.cinemaId);
         } else {
           window.location.href = '/login';
         }
@@ -43,7 +49,24 @@ export default function AdminDashboard() {
         const cinemasData = await cinemasRes.json();
         if (cinemasRes.ok) {
           setCinemas(cinemasData.cinemas);
-          if (cinemasData.cinemas.length > 0) {
+          if (data.role === 'OWNER') {
+             // For owners, auto-select their cinema
+             setNewStaff(prev => ({ ...prev, cinemaId: data.cinemaId, role: 'CASHIER' }));
+             // Fetch their specific cinema settings
+             if (data.cinemaId) {
+               const cinemaSettingsRes = await fetch(`/api/cinema/${data.cinemaId}/settings`);
+               const cinemaSettingsData = await cinemaSettingsRes.json();
+               if (cinemaSettingsData.success) {
+                 setSettings(prev => ({
+                   ...prev,
+                   price: cinemaSettingsData.cinema.price || 449,
+                   currency: cinemaSettingsData.cinema.currency || 'INR',
+                   customBannerUrl: cinemaSettingsData.cinema.customBannerUrl || '',
+                   customLogoUrl: cinemaSettingsData.cinema.customLogoUrl || ''
+                 }));
+               }
+             }
+          } else if (cinemasData.cinemas.length > 0) {
             setNewStaff(prev => ({ ...prev, cinemaId: cinemasData.cinemas[0].id }));
           }
         }
@@ -69,21 +92,42 @@ export default function AdminDashboard() {
     setError('');
 
     try {
-      const res = await fetch('/api/admin/settings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          newPrice: settings.price,
-          newCurrency: settings.currency,
-          newUpiId: settings.upiId,
-        })
-      });
-      const data = await res.json();
-
-      if (res.ok) {
-        setSuccess('Settings updated successfully!');
+      if (userRole === 'OWNER') {
+        // Update Owner Settings
+        const res = await fetch(`/api/cinema/${userCinemaId}/settings`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            price: settings.price,
+            currency: settings.currency,
+            customBannerUrl: settings.customBannerUrl,
+            customLogoUrl: settings.customLogoUrl
+          })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          setSuccess('Cinema settings updated successfully!');
+        } else {
+          setError(data.error || 'Failed to update settings');
+        }
       } else {
-        setError(data.error || 'Failed to update settings');
+        // Update Global Settings
+        const res = await fetch('/api/admin/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            newPrice: settings.price,
+            newCurrency: settings.currency,
+            newUpiId: settings.upiId,
+          })
+        });
+        const data = await res.json();
+  
+        if (res.ok) {
+          setSuccess('Settings updated successfully!');
+        } else {
+          setError(data.error || 'Failed to update settings');
+        }
       }
     } catch (err) {
       setError('Connection error');
@@ -131,8 +175,8 @@ export default function AdminDashboard() {
         // Optimistically add to staff list, we need to find the cinema name to display it
         const assignedCinema = cinemas.find(c => c.id === newStaff.cinemaId);
         setStaff([{ ...data.user, cinema: assignedCinema }, ...staff]);
-        setNewStaff({ username: '', password: '', cinemaId: cinemas[0]?.id || '' });
-        setSuccess('Cashier added successfully!');
+        setNewStaff({ username: '', password: '', cinemaId: userRole === 'OWNER' ? userCinemaId : (cinemas[0]?.id || ''), role: 'CASHIER' });
+        setSuccess('Account added successfully!');
       } else {
         setError(data.error || 'Failed to add cashier');
       }
@@ -157,8 +201,8 @@ export default function AdminDashboard() {
     <div className="container" style={{ paddingTop: '4rem', paddingBottom: '4rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <div>
-          <h1 className="title">Admin Control Center</h1>
-          <p className="subtitle">Monitor revenue and manage pricing</p>
+          <h1 className="title">{userRole === 'OWNER' ? 'Cinema Owner Dashboard' : 'Admin Control Center'}</h1>
+          <p className="subtitle">Monitor revenue and manage your location</p>
         </div>
         <div style={{ display: 'flex', gap: '1rem' }}>
           <a href="/api/admin/export" download className="btn btn-success" style={{ background: '#10b981', borderColor: '#10b981' }}>⬇️ Export Data (CSV)</a>
@@ -247,22 +291,24 @@ export default function AdminDashboard() {
           <div className="glass-panel" style={{ padding: '2rem' }}>
             <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem' }}>Cinema Locations</h3>
             
-            <form onSubmit={handleAddCinema} style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
-              <input 
-                type="text" 
-                value={newCinemaName} 
-                onChange={(e) => setNewCinemaName(e.target.value)} 
-                placeholder="New Cinema Name" 
-                style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
-              />
-              <button type="submit" className="btn btn-secondary" disabled={loading}>Add</button>
-            </form>
+            {userRole === 'ADMIN' && (
+              <form onSubmit={handleAddCinema} style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
+                <input 
+                  type="text" 
+                  value={newCinemaName} 
+                  onChange={(e) => setNewCinemaName(e.target.value)} 
+                  placeholder="New Cinema Name" 
+                  style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
+                />
+                <button type="submit" className="btn btn-secondary" disabled={loading}>Add</button>
+              </form>
+            )}
 
-            {cinemas.length === 0 ? (
-              <p style={{ color: '#9ca3af', fontSize: '0.9rem' }}>No cinemas added yet.</p>
+            {cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).length === 0 ? (
+              <p style={{ color: '#9ca3af', fontSize: '0.9rem' }}>No cinemas available.</p>
             ) : (
               <ul style={{ listStyle: 'none', padding: 0 }}>
-                {cinemas.map(cinema => (
+                {cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).map(cinema => (
                   <li key={cinema.id} style={{ padding: '1rem', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', marginBottom: '1rem', background: 'rgba(0,0,0,0.2)' }}>
                     <div style={{ fontWeight: '600', marginBottom: '0.5rem' }}>{cinema.name}</div>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -282,14 +328,14 @@ export default function AdminDashboard() {
             )}
           </div>
         <div className="glass-panel" style={{ padding: '2rem' }}>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem' }}>System Settings</h3>
+          <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem' }}>{userRole === 'OWNER' ? 'My Cinema Branding' : 'Global Settings'}</h3>
           
           {success && <div style={{ color: 'var(--success)', marginBottom: '1rem', padding: '0.5rem', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '8px' }}>{success}</div>}
           {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem' }}>{error}</div>}
 
           <form onSubmit={handleUpdateSettings}>
             <div className="input-group">
-              <label>Monthly Pass Price</label>
+              <label>{userRole === 'OWNER' ? 'Custom Pass Price' : 'Global Monthly Pass Price'}</label>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <select 
                   value={settings.currency} 
@@ -310,27 +356,54 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            <div className="input-group">
-              <label>Receiving UPI ID / Bank Tag</label>
-              <input 
-                type="text" 
-                value={settings.upiId} 
-                onChange={(e) => setSettings({...settings, upiId: e.target.value})} 
-                placeholder="samparkpandya@okaxis" 
-              />
-              <p style={{ fontSize: '0.8rem', color: '#9ca3af', marginTop: '0.5rem' }}>This updates the checkout QR code instantly.</p>
-            </div>
+            {userRole === 'ADMIN' && (
+              <>
+                <div className="input-group">
+                  <label>Receiving UPI ID / Bank Tag</label>
+                  <input 
+                    type="text" 
+                    value={settings.upiId} 
+                    onChange={(e) => setSettings({...settings, upiId: e.target.value})} 
+                    placeholder="samparkpandya@okaxis" 
+                  />
+                  <p style={{ fontSize: '0.8rem', color: '#9ca3af', marginTop: '0.5rem' }}>This updates the checkout QR code instantly.</p>
+                </div>
 
-            <div className="input-group">
-              <label>Update Password</label>
-              <input 
-                type="password" 
-                value={settings.newPin} 
-                onChange={(e) => setSettings({...settings, newPin: e.target.value})} 
-                placeholder="Database password mgmt not implemented in this demo" 
-                disabled
-              />
-            </div>
+                <div className="input-group">
+                  <label>Update Password</label>
+                  <input 
+                    type="password" 
+                    value={settings.newPin} 
+                    onChange={(e) => setSettings({...settings, newPin: e.target.value})} 
+                    placeholder="Database password mgmt not implemented in this demo" 
+                    disabled
+                  />
+                </div>
+              </>
+            )}
+
+            {userRole === 'OWNER' && (
+              <>
+                <div className="input-group">
+                  <label>Custom Banner Image URL</label>
+                  <input 
+                    type="text" 
+                    value={settings.customBannerUrl} 
+                    onChange={(e) => setSettings({...settings, customBannerUrl: e.target.value})} 
+                    placeholder="https://example.com/banner.jpg" 
+                  />
+                </div>
+                <div className="input-group">
+                  <label>Custom Logo Image URL</label>
+                  <input 
+                    type="text" 
+                    value={settings.customLogoUrl} 
+                    onChange={(e) => setSettings({...settings, customLogoUrl: e.target.value})} 
+                    placeholder="https://example.com/logo.png" 
+                  />
+                </div>
+              </>
+            )}
 
             <button type="submit" className="btn btn-success" style={{ width: '100%', marginTop: '1rem' }} disabled={loading}>
               {loading ? 'Saving...' : 'Save Settings'}
@@ -361,20 +434,29 @@ export default function AdminDashboard() {
               style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
             />
             <select 
+              value={newStaff.role} 
+              onChange={(e) => setNewStaff({...newStaff, role: e.target.value})}
+              style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
+            >
+              <option value="CASHIER">Cashier Role</option>
+              {userRole === 'ADMIN' && <option value="OWNER">Owner Role</option>}
+            </select>
+            <select 
               value={newStaff.cinemaId} 
               onChange={(e) => setNewStaff({...newStaff, cinemaId: e.target.value})}
               style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
+              disabled={userRole === 'OWNER'}
             >
-              {cinemas.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-            <button type="submit" className="btn btn-secondary" disabled={loading || cinemas.length === 0}>Add Cashier</button>
+            <button type="submit" className="btn btn-secondary" disabled={loading || cinemas.length === 0}>Add Account</button>
           </form>
 
           <ul style={{ listStyle: 'none', padding: 0 }}>
             {staff.map((member: any) => (
               <li key={member.id} style={{ padding: '1rem', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', marginBottom: '1rem', background: 'rgba(0,0,0,0.2)', display: 'flex', justifyContent: 'space-between' }}>
                 <div>
-                  <div style={{ fontWeight: '600' }}>{member.username}</div>
+                  <div style={{ fontWeight: '600' }}>{member.username} <span style={{fontSize: '0.7rem', background: member.role === 'OWNER' ? '#3b82f6' : '#10b981', padding: '2px 6px', borderRadius: '4px', marginLeft: '0.5rem'}}>{member.role}</span></div>
                   <div style={{ fontSize: '0.8rem', color: '#fbbf24' }}>📍 {member.cinema?.name || 'Unassigned'}</div>
                 </div>
               </li>

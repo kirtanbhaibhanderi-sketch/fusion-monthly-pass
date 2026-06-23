@@ -13,6 +13,11 @@ model Cinema {
   name      String   @unique
   createdAt DateTime @default(now())
 
+  price           Float?
+  currency        String?
+  customBannerUrl String?
+  customLogoUrl   String?
+
   users     User[]
   passes    Pass[]
 }
@@ -21,8 +26,8 @@ model User {
   id           String   @id @default(uuid())
   username     String   @unique
   passwordHash String
-  role         String   @default("CASHIER") // "ADMIN" or "CASHIER"
-  cinemaId     String?  // If they are a cashier, they are assigned to a cinema
+  role         String   @default("CASHIER") // "ADMIN", "OWNER", or "CASHIER"
+  cinemaId     String?  // If they are an OWNER or CASHIER, they are assigned to a cinema
   createdAt    DateTime @default(now())
   
   cinema       Cinema?  @relation(fields: [cinemaId], references: [id])

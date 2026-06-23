@@ -30,7 +30,7 @@ function LoginForm() {
         // Redirect based on query parameter or role
         if (redirectUrl) {
           window.location.href = redirectUrl;
-        } else if (data.role === 'ADMIN') {
+        } else if (data.role === 'ADMIN' || data.role === 'OWNER') {
           window.location.href = '/admin';
         } else {
           window.location.href = '/cashier';

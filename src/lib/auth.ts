@@ -30,7 +30,7 @@ export async function getSession() {
 
   try {
     const { payload } = await jwtVerify(sessionCookie.value, SECRET_KEY);
-    return payload as { userId: string; username: string; role: string };
+    return payload as { userId: string; username: string; role: string; cinemaId?: string };
   } catch (err) {
     return null;
   }

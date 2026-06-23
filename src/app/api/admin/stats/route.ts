@@ -7,22 +7,37 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const session = await getSession();
-    if (!session || session.role !== 'ADMIN') {
+    if (!session || (session.role !== 'ADMIN' && session.role !== 'OWNER')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const isOwner = session.role === 'OWNER';
+    const cinemaId = session.cinemaId;
+
+    if (isOwner && !cinemaId) {
+      return NextResponse.json({ error: 'Owner not assigned to a cinema' }, { status: 403 });
+    }
+
+    const passWhere = isOwner ? { cinemaId: cinemaId } : {};
+
     // Aggregate statistics
-    const totalCards = await prisma.pass.count();
+    const totalCards = await prisma.pass.count({ where: passWhere });
     
     // Sum revenue
-    const passes = await prisma.pass.findMany({ select: { pricePaid: true } });
+    const passes = await prisma.pass.findMany({ where: passWhere, select: { pricePaid: true } });
     const totalRevenue = passes.reduce((sum, pass) => sum + pass.pricePaid, 0);
 
     // Total Uses
-    const totalUses = await prisma.usageLog.count();
+    // For OWNER, we need to count uses ONLY for passes belonging to their cinema
+    const totalUses = await prisma.usageLog.count({
+      where: isOwner ? {
+        pass: { cinemaId: cinemaId }
+      } : {}
+    });
 
     // Fetch a full ledger of passes (up to 500 for performance)
     const recentPasses = await prisma.pass.findMany({
+      where: passWhere,
       take: 500,
       orderBy: { createdAt: 'desc' },
       include: {
@@ -61,6 +76,8 @@ export async function GET() {
       },
       chartData,
       recentPasses,
+      role: session.role,
+      cinemaId: session.cinemaId,
     });
   } catch (error) {
     console.error('Error fetching stats:', error);

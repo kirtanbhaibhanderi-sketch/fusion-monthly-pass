@@ -30,7 +30,8 @@ export async function POST(req: Request) {
     await createSession({
       userId: user.id,
       username: user.username,
-      role: user.role
+      role: user.role,
+      cinemaId: user.cinemaId
     });
 
     return NextResponse.json({ success: true, role: user.role });

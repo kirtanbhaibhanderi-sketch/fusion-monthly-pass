@@ -1,0 +1,46 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { getSession } from '@/lib/auth';
+
+export async function GET(req: Request, { params }: { params: { id: string } }) {
+  try {
+    const cinema = await prisma.cinema.findUnique({
+      where: { id: params.id }
+    });
+    if (!cinema) return NextResponse.json({ error: 'Cinema not found' }, { status: 404 });
+    return NextResponse.json({ success: true, cinema });
+  } catch (error) {
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}
+
+export async function POST(req: Request, { params }: { params: { id: string } }) {
+  try {
+    const session = await getSession();
+    if (!session || (session.role !== 'ADMIN' && session.role !== 'OWNER')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    // If they are an OWNER, ensure they only edit their own cinema
+    if (session.role === 'OWNER' && session.cinemaId !== params.id) {
+      return NextResponse.json({ error: 'Forbidden. You can only edit your own cinema.' }, { status: 403 });
+    }
+
+    const { price, currency, customBannerUrl, customLogoUrl } = await req.json();
+
+    const updatedCinema = await prisma.cinema.update({
+      where: { id: params.id },
+      data: {
+        price: price !== undefined ? parseFloat(price) : null,
+        currency: currency || null,
+        customBannerUrl: customBannerUrl || null,
+        customLogoUrl: customLogoUrl || null
+      }
+    });
+
+    return NextResponse.json({ success: true, cinema: updatedCinema });
+  } catch (error) {
+    console.error('Error updating cinema settings:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}

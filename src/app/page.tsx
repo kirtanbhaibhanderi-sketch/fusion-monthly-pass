@@ -7,7 +7,8 @@ import Script from 'next/script';
 function CheckoutContent() {
   const searchParams = useSearchParams();
   const cinemaId = searchParams.get('cinemaId');
-  const [cinemaName, setCinemaName] = useState<string | null>(null);
+  const [cinemaName, setCinemaName] = useState('');
+  const [customBranding, setCustomBranding] = useState({ bannerUrl: '', logoUrl: '' });
 
   const [formData, setFormData] = useState({
     name: '',
@@ -29,20 +30,27 @@ function CheckoutContent() {
 
   // Fetch settings and cinema info on load
   useEffect(() => {
+    // Fetch global settings
     fetch('/api/admin/settings')
       .then(res => res.json())
       .then(data => {
-        if (!data.error) setSystemSettings(data);
+        if (!data.error) setSystemSettings({ price: data.price, currency: data.currency, upiId: data.upiId || 'samparkpandya@okaxis' });
       })
       .catch(console.error);
 
     if (cinemaId) {
-      fetch('/api/admin/cinemas')
+      // Fetch specific cinema settings
+      fetch(`/api/cinema/${cinemaId}/settings`)
         .then(res => res.json())
         .then(data => {
-          if (data.success) {
-            const cinema = data.cinemas.find((c: any) => c.id === cinemaId);
-            if (cinema) setCinemaName(cinema.name);
+          if (data.success && data.cinema) {
+            setCinemaName(data.cinema.name);
+            setCustomBranding({ bannerUrl: data.cinema.customBannerUrl || '', logoUrl: data.cinema.customLogoUrl || '' });
+            
+            // Override global price with custom price if set
+            if (data.cinema.price) {
+              setSystemSettings(prev => ({ ...prev, price: data.cinema.price, currency: data.cinema.currency || prev.currency }));
+            }
           }
         })
         .catch(console.error);
@@ -140,14 +148,32 @@ function CheckoutContent() {
   };
 
   return (
-    <div className="container" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center' }}>
+    <div 
+      className="container relative" 
+      style={{ 
+        minHeight: '100vh', 
+        paddingTop: '2rem', 
+        paddingBottom: '2rem',
+        backgroundImage: customBranding.bannerUrl ? `linear-gradient(rgba(15, 23, 42, 0.8), rgba(30, 27, 75, 0.9)), url(${customBranding.bannerUrl})` : 'none',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed'
+      }}
+    >
       
       {step < 3 ? (
         <div className="responsive-grid w-full">
+          {error && <div style={{ color: '#ef4444', marginBottom: '1rem' }}>{error}</div>}
           {/* Left Column: Hero Info */}
           <div className="hero-section animate-fade-in" style={{ animationDelay: '0.1s' }}>
             {cinemaName && <div style={{ background: 'rgba(255,255,255,0.1)', padding: '0.5rem 1rem', borderRadius: '20px', display: 'inline-block', marginBottom: '1rem', color: '#fbbf24', fontWeight: 'bold' }}>📍 Welcome to {cinemaName}</div>}
-            <h1 className="hero-title">Unlimited Cinema.<br/>One Monthly Pass.</h1>
+            
+            {customBranding.logoUrl ? (
+              <img src={customBranding.logoUrl} alt={cinemaName} style={{ height: '80px', marginBottom: '1.5rem', objectFit: 'contain' }} />
+            ) : (
+              <h1 className="hero-title">Unlimited Cinema.<br/>One Monthly Pass.</h1>
+            )}
+            
             <p className="hero-subtitle">
               Experience the magic of the movies without limits. Secure your digital pass today and skip the ticket lines forever.
             </p>
