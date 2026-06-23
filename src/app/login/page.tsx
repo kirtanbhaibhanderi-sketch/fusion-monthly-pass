@@ -86,21 +86,21 @@ function LoginForm() {
     return <div style={{ color: 'white' }}>Loading Login Portal...</div>;
   }
 
-  const displayLogoUrl = settings.customLogoUrl || (settings.cinemaName ? `https://ui-avatars.com/api/?name=${encodeURIComponent(settings.cinemaName)}&background=${settings.themeColor.replace('#', '')}&color=fff&bold=true&size=128` : null);
+  const displayLogoUrl = settings.customLogoUrl || null;
 
   return (
     <div className="container" style={{ ...themeStyles, backgroundColor: 'var(--bg-color)', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div className="glass-panel animate-fade-in" style={{ maxWidth: '400px', width: '100%', textAlign: 'center', background: 'var(--card-bg)' }}>
         
-        {displayLogoUrl ? (
-          <div style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '1.5rem' }}>
+        {displayLogoUrl && (
+          <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'center' }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '40px', borderRadius: settings.customLogoUrl ? '0' : '20px', objectFit: 'contain' }} />
-            {!settings.customLogoUrl && <span style={{ marginLeft: '0.75rem', fontWeight: '800', fontSize: '1.1rem', color: '#111827', letterSpacing: '-0.5px' }}>{settings.cinemaName}</span>}
+            <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '50px', objectFit: 'contain', borderRadius: '8px' }} />
           </div>
-        ) : (
-          <h2 className="title" style={{ color: 'var(--text-color)' }}>{settings.cinemaName ? `${settings.cinemaName} Staff` : 'Staff Login'}</h2>
         )}
+        <h2 className="title" style={{ color: 'var(--text-color)' }}>
+          {settings.cinemaName ? `${settings.cinemaName} Staff` : 'Staff Login'}
+        </h2>
         
         <p className="subtitle">Enter your credentials to continue</p>
       

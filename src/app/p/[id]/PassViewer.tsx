@@ -17,7 +17,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
     '--card-bg': isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.05)',
   } as React.CSSProperties;
 
-  const displayLogoUrl = pass.cinema?.customLogoUrl || (pass.cinema?.name ? `https://ui-avatars.com/api/?name=${encodeURIComponent(pass.cinema.name)}&background=${themeColor.replace('#', '')}&color=fff&bold=true&size=128` : null);
+  const displayLogoUrl = pass.cinema?.customLogoUrl || null;
 
   const handleDownload = async () => {
     if (!cardRef.current) return;
@@ -66,10 +66,16 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
     <div className="container" style={{ ...themeStyles, backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem 1rem' }}>
       
       {displayLogoUrl && (
-        <div style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '2rem' }}>
+        <div style={{ position: 'absolute', top: '1.5rem', left: '1.5rem', zIndex: 10 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={displayLogoUrl} alt="Cinema Logo" style={{ height: '40px', borderRadius: pass.cinema?.customLogoUrl ? '0' : '20px', objectFit: 'contain' }} />
-          {!pass.cinema?.customLogoUrl && pass.cinema?.name && <span style={{ marginLeft: '0.75rem', fontWeight: '800', fontSize: '1.1rem', color: '#111827', letterSpacing: '-0.5px' }}>{pass.cinema.name}</span>}
+          <img src={displayLogoUrl} alt="Cinema Logo" style={{ height: '40px', borderRadius: '8px', objectFit: 'contain' }} />
+        </div>
+      )}
+      {pass.cinema?.name && !displayLogoUrl && (
+        <div style={{ position: 'absolute', top: '1.5rem', left: '1.5rem', zIndex: 10 }}>
+          <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: '900', letterSpacing: '-0.5px', color: 'var(--text-color)', textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>
+            {pass.cinema.name}
+          </h2>
         </div>
       )}
 
