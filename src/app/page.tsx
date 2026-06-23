@@ -308,6 +308,17 @@ function CheckoutContent() {
           </button>
         </div>
       )}
+
+      {/* Legal Footer for Razorpay Compliance */}
+      <footer style={{ marginTop: '4rem', padding: '2rem 1rem', borderTop: '1px solid rgba(255,255,255,0.1)', textAlign: 'center', color: '#9ca3af', fontSize: '0.9rem' }}>
+        <div style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
+          <a href="/terms" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Terms & Conditions</a>
+          <a href="/privacy" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Privacy Policy</a>
+          <a href="/refund" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Cancellation & Refund Policy</a>
+          <a href="/contact" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Contact Us</a>
+        </div>
+        <p>© 2026 Fusion Cinemas. All rights reserved.</p>
+      </footer>
     </div>
   );
 }
