@@ -282,12 +282,17 @@ export default function CashierPage() {
         </div>
       )}
 
-      {userRole === 'OWNER' && pendingPasses.length > 0 && (
+      {userRole === 'OWNER' && (
         <div className="card animate-fade-in" style={{ marginTop: '2rem', border: '1px solid var(--gold-primary)' }}>
           <h2 style={{ marginBottom: '1.5rem', color: 'var(--gold-primary)' }}>⏳ Pending Online Requests</h2>
           <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>These customers are waiting for you to verify their WhatsApp screenshot payment.</p>
           
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          {pendingPasses.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '2rem', color: '#9ca3af', background: 'rgba(0,0,0,0.2)', borderRadius: '12px', border: '1px dashed rgba(255,255,255,0.1)' }}>
+              No pending requests at the moment. When a customer submits a request, it will appear here.
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {pendingPasses.map(pass => (
               <div key={pass.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.3)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
                 <div>
@@ -309,6 +314,7 @@ export default function CashierPage() {
               </div>
             ))}
           </div>
+          )}
         </div>
       )}
 
