@@ -142,15 +142,23 @@ function CheckoutContent() {
       }}
     >
       {/* Top Left Header / Brand */}
-      <div style={{ position: 'absolute', top: '2rem', left: '2rem', zIndex: 10, display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        {displayLogoUrl && (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '50px', objectFit: 'contain', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
-        )}
-        {settings.cinemaName && !displayLogoUrl && (
-          <h2 style={{ margin: 0, fontSize: '1.8rem', fontWeight: '900', letterSpacing: '-0.5px', color: 'var(--text-color)', textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>
-            {settings.cinemaName}
-          </h2>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', marginBottom: '2rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          {displayLogoUrl && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '50px', objectFit: 'contain', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
+          )}
+          {settings.cinemaName && !displayLogoUrl && (
+            <h2 style={{ margin: 0, fontSize: '1.8rem', fontWeight: '900', letterSpacing: '-0.5px', color: 'var(--text-color)', textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>
+              {settings.cinemaName}
+            </h2>
+          )}
+        </div>
+        
+        {settings.cinemaName && (
+          <div style={{ marginTop: '0.75rem', background: 'rgba(255,255,255,0.1)', padding: '0.4rem 1rem', borderRadius: '20px', display: 'inline-block', color: settings.themeColor, fontWeight: 'bold', fontSize: '0.85rem' }}>
+            📍 Valid at {settings.cinemaName}
+          </div>
         )}
       </div>
       
@@ -160,7 +168,6 @@ function CheckoutContent() {
           {error && <div style={{ color: '#ef4444', marginBottom: '1rem' }}>{error}</div>}
           {/* Left Column: Hero Info */}
           <div className="hero-section animate-fade-in" style={{ animationDelay: '0.1s' }}>
-            {settings.cinemaName && <div style={{ background: 'rgba(255,255,255,0.1)', padding: '0.5rem 1rem', borderRadius: '20px', display: 'inline-block', marginBottom: '1rem', color: settings.themeColor, fontWeight: 'bold' }}>📍 Valid at {settings.cinemaName}</div>}
             
             {settings.address && (
               <div style={{ marginBottom: '1rem' }}>
