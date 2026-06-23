@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useState, Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 function LoginForm() {
@@ -11,6 +11,34 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect');
+  const cinemaId = searchParams.get('cinemaId');
+  
+  const [settings, setSettings] = useState({
+    themeColor: '#fbbf24',
+    themeStyle: 'DARK',
+    customLogoUrl: '',
+    cinemaName: ''
+  });
+
+  const [settingsLoading, setSettingsLoading] = useState(!!cinemaId);
+  useEffect(() => {
+    if (cinemaId) {
+      fetch(`/api/cinema/${cinemaId}/settings`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success && data.cinema) {
+            setSettings({
+              themeColor: data.cinema.themeColor || '#fbbf24',
+              themeStyle: data.cinema.themeStyle || 'DARK',
+              customLogoUrl: data.cinema.customLogoUrl || '',
+              cinemaName: data.cinema.name
+            });
+          }
+        })
+        .catch(console.error)
+        .finally(() => setSettingsLoading(false));
+    }
+  }, [cinemaId]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,47 +73,68 @@ function LoginForm() {
     setLoading(false);
   };
 
+  // Define theme-specific styles
+  const isLight = settings.themeStyle === 'LIGHT';
+  const themeStyles = {
+    '--primary-color': settings.themeColor,
+    '--bg-color': isLight ? '#f3f4f6' : '#0a0a0a',
+    '--text-color': isLight ? '#111827' : '#ffffff',
+    '--card-bg': isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.05)',
+  } as React.CSSProperties;
+
+  if (settingsLoading) {
+    return <div style={{ color: 'white' }}>Loading Login Portal...</div>;
+  }
+
   return (
-    <div className="glass-panel animate-fade-in" style={{ maxWidth: '400px', width: '100%', textAlign: 'center' }}>
-      <h2 className="title">Staff Login</h2>
-      <p className="subtitle">Enter your credentials to continue</p>
+    <div style={{ ...themeStyles, backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', minHeight: '100vh', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.3s' }}>
+      <div className="glass-panel animate-fade-in" style={{ maxWidth: '400px', width: '100%', textAlign: 'center', background: 'var(--card-bg)' }}>
+        
+        {settings.customLogoUrl ? (
+          <img src={settings.customLogoUrl} alt={settings.cinemaName} style={{ height: '60px', marginBottom: '1.5rem', objectFit: 'contain' }} />
+        ) : (
+          <h2 className="title" style={{ color: 'var(--text-color)' }}>{settings.cinemaName ? `${settings.cinemaName} Staff` : 'Staff Login'}</h2>
+        )}
+        
+        <p className="subtitle">Enter your credentials to continue</p>
       
       {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem' }}>{error}</div>}
 
       <form onSubmit={handleLogin}>
         <div className="input-group" style={{ textAlign: 'left' }}>
-          <label>Username</label>
+          <label style={{ color: 'var(--text-color)' }}>Username</label>
           <input 
             type="text" 
             value={username} 
             onChange={(e) => setUsername(e.target.value)} 
             placeholder="admin or cashier" 
+            style={{ color: 'white' }}
             autoFocus
           />
         </div>
         <div className="input-group" style={{ textAlign: 'left' }}>
-          <label>Password</label>
+          <label style={{ color: 'var(--text-color)' }}>Password</label>
           <input 
             type="password" 
             value={password} 
             onChange={(e) => setPassword(e.target.value)} 
             placeholder="••••••••" 
+            style={{ color: 'white' }}
           />
         </div>
-        <button type="submit" className="btn" style={{ width: '100%', marginTop: '1rem' }} disabled={loading}>
+        <button type="submit" className="btn" style={{ width: '100%', marginTop: '1rem', background: settings.themeColor, color: '#000' }} disabled={loading}>
           {loading ? 'Authenticating...' : 'Sign In'}
         </button>
       </form>
+    </div>
     </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <div className="container" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <Suspense fallback={<div className="glass-panel" style={{ padding: '2rem' }}>Loading Login Portal...</div>}>
-        <LoginForm />
-      </Suspense>
-    </div>
+    <Suspense fallback={<div className="glass-panel" style={{ padding: '2rem', textAlign: 'center', color: 'white', marginTop: '20vh' }}>Loading Login Portal...</div>}>
+      <LoginForm />
+    </Suspense>
   );
 }
