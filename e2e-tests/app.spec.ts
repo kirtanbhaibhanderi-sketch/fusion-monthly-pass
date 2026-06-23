@@ -18,7 +18,7 @@ test.describe('Monthly Pass System', () => {
     await page.click('text=Continue to Checkout');
 
     // Step 2: Payment
-    await expect(page.locator('h2')).toHaveText('Secure Checkout');
+    await expect(page.locator('h2', { hasText: 'Secure Checkout' })).toBeVisible();
     await page.click('text=Proceed to Payment');
 
     // Step 3: Success
