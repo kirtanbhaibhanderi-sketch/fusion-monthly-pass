@@ -14,8 +14,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    // Security: Verify Razorpay Signature if not created manually by a Cashier
-    if (!isCashier) {
+    const isPendingRequest = body.isPaid === false;
+
+    // Security: Verify Razorpay Signature if it's a paid web request
+    if (!isCashier && !isPendingRequest) {
       if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
         return NextResponse.json({ error: 'Payment verification failed: Missing parameters' }, { status: 400 });
       }
@@ -84,7 +86,7 @@ export async function POST(req: Request) {
         qrCodeUrl,
         totalLimit: 4,
         usesLeft: 4,
-        isPaid: true, // Mark paid since we simulate successful payment before calling this
+        isPaid: isPendingRequest ? false : true, // Set to false if pending
         pricePaid: pricePaid ? Number(pricePaid) : (settings?.price || 449),
         cashierId: session ? session.userId : null,
         cinemaId: finalCinemaId,
@@ -95,12 +97,14 @@ export async function POST(req: Request) {
       }
     });
 
-    // MOCK: Sending WhatsApp
-    console.log(`[MOCK] Sending WhatsApp to ${phone} with digital card for ${name}`);
-    const publicUrl = `${baseUrl}/p/${id}`;
+    if (!isPendingRequest) {
+      // MOCK: Sending WhatsApp
+      console.log(`[MOCK] Sending WhatsApp to ${phone} with digital card for ${name}`);
+      const publicUrl = `${baseUrl}/p/${id}`;
 
-    // AUTOMATED EMAIL: Send Digital Card
-    await sendDigitalPassEmail(email, name, publicUrl, qrCodeUrl, expiresAt);
+      // AUTOMATED EMAIL: Send Digital Card
+      await sendDigitalPassEmail(email, name, publicUrl, qrCodeUrl, expiresAt);
+    }
 
     return NextResponse.json({ success: true, pass });
   } catch (error) {

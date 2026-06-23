@@ -26,13 +26,18 @@ export default function CashierPage() {
     customBannerUrl: '',
     customLogoUrl: '',
     themeColor: '#fbbf24',
-    themeStyle: 'DARK'
+    themeStyle: 'DARK',
+    whatsappNumber: ''
   });
   const [settingsSuccess, setSettingsSuccess] = useState('');
   const [settingsError, setSettingsError] = useState('');
   
   // Analytics State
   const [stats, setStats] = useState<any>(null);
+  
+  // Pending Passes State
+  const [pendingPasses, setPendingPasses] = useState<any[]>([]);
+  const [approving, setApproving] = useState<string | null>(null);
 
   // Fetch role and settings on mount
   useEffect(() => {
@@ -54,7 +59,8 @@ export default function CashierPage() {
                     customBannerUrl: sData.cinema.customBannerUrl || '',
                     customLogoUrl: sData.cinema.customLogoUrl || '',
                     themeColor: sData.cinema.themeColor || '#fbbf24',
-                    themeStyle: sData.cinema.themeStyle || 'DARK'
+                    themeStyle: sData.cinema.themeStyle || 'DARK',
+                    whatsappNumber: sData.cinema.whatsappNumber || ''
                   });
                 }
               });
@@ -67,11 +73,42 @@ export default function CashierPage() {
                   setStats(statData);
                 }
               });
+              
+            // Fetch Pending Passes
+            fetch(`/api/pass/pending?t=${Date.now()}`)
+              .then(r => r.json())
+              .then(pendingData => {
+                if (pendingData.success) {
+                  setPendingPasses(pendingData.passes);
+                }
+              });
           }
         }
       })
       .catch(console.error);
   }, []);
+
+  const handleApprove = async (passId: string) => {
+    setApproving(passId);
+    try {
+      const res = await fetch('/api/pass/approve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passId })
+      });
+      if (res.ok) {
+        // Remove from pending list
+        setPendingPasses(prev => prev.filter(p => p.id !== passId));
+        // Optionally show success or trigger refetch of stats
+        fetch(`/api/admin/stats?t=${Date.now()}`).then(r => r.json()).then(d => { if (d.success) setStats(d.stats); });
+      } else {
+        alert('Failed to approve payment.');
+      }
+    } catch (err) {
+      alert('Network error while approving.');
+    }
+    setApproving(null);
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -245,6 +282,36 @@ export default function CashierPage() {
         </div>
       )}
 
+      {userRole === 'OWNER' && pendingPasses.length > 0 && (
+        <div className="card animate-fade-in" style={{ marginTop: '2rem', border: '1px solid var(--gold-primary)' }}>
+          <h2 style={{ marginBottom: '1.5rem', color: 'var(--gold-primary)' }}>⏳ Pending Online Requests</h2>
+          <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>These customers are waiting for you to verify their WhatsApp screenshot payment.</p>
+          
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            {pendingPasses.map(pass => (
+              <div key={pass.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.3)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <div>
+                  <div style={{ fontWeight: 'bold', fontSize: '1.2rem', marginBottom: '0.25rem' }}>{pass.name}</div>
+                  <div style={{ color: '#9ca3af', fontSize: '0.9rem', marginBottom: '0.25rem' }}>📞 {pass.phone}</div>
+                  <div style={{ color: '#9ca3af', fontSize: '0.9rem' }}>✉️ {pass.email}</div>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontWeight: 'bold', color: 'var(--success)', fontSize: '1.2rem', marginBottom: '0.5rem' }}>{settings.currency === 'INR' ? '₹' : '$'}{pass.pricePaid}</div>
+                  <button 
+                    className="btn btn-success" 
+                    disabled={approving === pass.id}
+                    onClick={() => handleApprove(pass.id)}
+                    style={{ padding: '0.5rem 1.5rem', fontSize: '0.9rem' }}
+                  >
+                    {approving === pass.id ? 'Approving...' : '✓ Approve Payment'}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {userRole === 'OWNER' && stats && (
         <div className="card animate-fade-in" style={{ marginTop: '2rem' }}>
           <h2 style={{ marginBottom: '1.5rem' }}>Detailed Analytics</h2>
@@ -321,6 +388,16 @@ export default function CashierPage() {
                 value={settings.customLogoUrl} 
                 onChange={(e) => setSettings({...settings, customLogoUrl: e.target.value})} 
                 placeholder="https://example.com/logo.png" 
+              />
+            </div>
+
+            <div className="input-group">
+              <label>Cinema WhatsApp Number (For Payment Screenshots)</label>
+              <input 
+                type="text" 
+                value={settings.whatsappNumber} 
+                onChange={(e) => setSettings({...settings, whatsappNumber: e.target.value})} 
+                placeholder="+919876543210" 
               />
             </div>
 

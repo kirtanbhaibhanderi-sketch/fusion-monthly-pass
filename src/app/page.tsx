@@ -16,7 +16,8 @@ function CheckoutContent() {
     themeColor: '#fbbf24',
     themeStyle: 'DARK',
     cinemaName: 'Fusion Cinemas',
-    upiId: 'samparkpandya@okaxis'
+    upiId: 'samparkpandya@okaxis',
+    whatsappNumber: ''
   });
 
   const [formData, setFormData] = useState({
@@ -56,7 +57,8 @@ function CheckoutContent() {
               themeColor: data.cinema.themeColor || '#fbbf24',
               themeStyle: data.cinema.themeStyle || 'DARK',
               cinemaName: data.cinema.name,
-              upiId: data.cinema.upiId || 'samparkpandya@okaxis'
+              upiId: data.cinema.upiId || 'samparkpandya@okaxis',
+              whatsappNumber: data.cinema.whatsappNumber || ''
             });
           }
         })
@@ -73,65 +75,34 @@ function CheckoutContent() {
     setStep(2);
   };
 
-  const handleRazorpayPayment = async () => {
+  const handleSubmitRequest = async () => {
     setLoading(true);
     setError('');
 
     try {
-      const orderRes = await fetch('/api/razorpay/order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: settings.price, currency: settings.currency }),
-      });
-      const orderData = await orderRes.json();
-
-      if (!orderRes.ok) throw new Error(orderData.error || 'Failed to create payment order');
-
-      const options = {
-        key: 'rzp_test_T4HCrpy9Ma1eKg',
-        amount: orderData.order.amount,
-        currency: orderData.order.currency,
-        name: settings.cinemaName,
-        description: "VIP Monthly Pass",
-        order_id: orderData.order.id,
-        handler: async function (response: any) {
-          try {
-            const payload = { 
-              ...formData, 
-              pricePaid: settings.price, 
-              cinemaId,
-              isCashier: false,
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature
-            };
-
-            const passRes = await fetch('/api/pass/create', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-            });
-            
-            const passData = await passRes.json();
-            if (passRes.ok) {
-              setPassData(passData);
-              setStep(3);
-            } else {
-              setError(passData.error || 'Payment successful, but failed to generate pass.');
-            }
-          } catch (err) {
-            setError('An error occurred during pass generation.');
-          }
-        },
-        prefill: { name: formData.name, email: formData.email, contact: formData.phone },
-        theme: { color: settings.themeColor }
+      const payload = { 
+        ...formData, 
+        pricePaid: settings.price, 
+        cinemaId,
+        isCashier: false,
+        isPaid: false // Mark as pending
       };
 
-      const rzp = new (window as any).Razorpay(options);
-      rzp.on('payment.failed', (response: any) => setError(`Payment failed: ${response.error.description}`));
-      rzp.open();
+      const passRes = await fetch('/api/pass/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      
+      const passData = await passRes.json();
+      if (passRes.ok) {
+        setPassData(passData);
+        setStep(3);
+      } else {
+        setError(passData.error || 'Failed to submit request.');
+      }
     } catch (err: any) {
-      setError(err.message || 'Payment initiation failed');
+      setError(err.message || 'Request failed');
     }
     setLoading(false);
   };
@@ -264,8 +235,8 @@ function CheckoutContent() {
                   <button className="btn btn-secondary" onClick={() => setStep(1)} style={{ flex: 1 }}>
                     Back
                   </button>
-                  <button className="btn btn-gold" onClick={handleRazorpayPayment} disabled={loading} style={{ flex: 2, padding: '1rem', fontSize: '1.1rem', background: settings.themeColor, color: '#000' }}>
-                    {loading ? 'Opening Secure Payment...' : 'Pay with Razorpay 🔒'}
+                  <button className="btn btn-gold" onClick={handleSubmitRequest} disabled={loading} style={{ flex: 2, padding: '1rem', fontSize: '1.1rem', background: settings.themeColor, color: '#000' }}>
+                    {loading ? 'Submitting Request...' : 'Proceed to Payment'}
                   </button>
                 </div>
               </div>
@@ -273,42 +244,48 @@ function CheckoutContent() {
           </div>
         </div>
       ) : (
-        /* Step 3: Success Screen */
+        /* Step 3: Success Screen (Pending Payment) */
         <div className="glass-panel animate-fade-in" style={{ textAlign: 'center', maxWidth: '500px', margin: '0 auto', width: '100%', background: 'var(--card-bg)' }}>
-          <div style={{ width: '60px', height: '60px', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--success)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '30px', margin: '0 auto 1.5rem' }}>
-            ✓
+          <div style={{ width: '60px', height: '60px', background: 'rgba(234, 179, 8, 0.1)', color: '#eab308', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '30px', margin: '0 auto 1.5rem' }}>
+            ⏳
           </div>
-          <h2 className="title" style={{ color: 'var(--success)' }}>Payment Successful!</h2>
-          <p className="subtitle">Your premium digital pass is ready. We've also emailed it to {passData.pass.email}.</p>
+          <h2 className="title" style={{ color: '#eab308' }}>Almost Done!</h2>
+          <p className="subtitle" style={{ marginBottom: '2rem' }}>To receive your digital card, please complete your payment via UPI and send us a screenshot on WhatsApp.</p>
           
-          <div className="pass-card" style={{ margin: '2rem auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-              <div style={{ width: '40px', height: '30px', background: `linear-gradient(135deg, ${settings.themeColor}, #d97706)`, borderRadius: '6px', opacity: 0.8 }}></div>
-              <div style={{ color: settings.themeColor, fontSize: '0.8rem', fontWeight: 'bold', letterSpacing: '2px' }}>VIP MEMBER</div>
-            </div>
+          <div style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '16px', marginBottom: '2rem' }}>
+            <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--text-color)' }}>1. Scan to Pay {settings.currency === 'INR' ? '₹' : '$'}{settings.price}</h3>
             
-            <h3 style={{ fontSize: '1.5rem', fontWeight: '700', marginBottom: '0.25rem', textAlign: 'left', color: '#fff' }}>{passData.pass.name}</h3>
-            <div style={{ color: '#9ca3af', fontSize: '0.85rem', textAlign: 'left', marginBottom: '0.5rem', fontWeight: '600' }}>MONTHLY PASS</div>
-            <p style={{ color: settings.themeColor, fontSize: '0.75rem', textAlign: 'left' }}>Valid at: {settings.cinemaName || 'Fusion Cinemas'}</p>
-            
-            <div className="pass-qr">
-              <img src={passData.pass.qrCodeUrl} alt="QR Code" width="120" height="120" />
+            <div style={{ background: 'white', padding: '1rem', borderRadius: '12px', display: 'inline-block', marginBottom: '1rem' }}>
+              <img 
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${settings.upiId}&pn=${encodeURIComponent(settings.cinemaName)}&am=${settings.price}&cu=INR`} 
+                alt="UPI QR Code" 
+                style={{ width: '150px', height: '150px' }}
+              />
             </div>
-            <p style={{ fontSize: '0.8rem', fontFamily: 'monospace', color: '#9ca3af', letterSpacing: '2px' }}>ID: {passData.pass.id.split('-')[0].toUpperCase()}</p>
-
-            <div className="pass-stats">
-              <div className="stat-box">
-                <div className="stat-value">{passData.pass.totalLimit}</div>
-                <div className="stat-label">Total</div>
-              </div>
-              <div className="stat-box">
-                <div className="stat-value">{passData.pass.usesLeft}</div>
-                <div className="stat-label">Left</div>
-              </div>
-            </div>
+            <div style={{ fontSize: '0.9rem', color: '#9ca3af', fontFamily: 'monospace' }}>UPI ID: {settings.upiId}</div>
           </div>
 
-          <button className="btn" style={{ width: '100%', background: settings.themeColor, color: '#000' }} onClick={() => window.location.reload()}>
+          <div style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '16px', marginBottom: '2rem' }}>
+            <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--text-color)' }}>2. Send Screenshot</h3>
+            <a 
+              href={settings.whatsappNumber 
+                ? `https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello, I just paid ${settings.currency === 'INR' ? '₹' : '$'}${settings.price} for a Monthly VIP Pass under the name ${passData?.pass?.name}. Here is my screenshot:`)}`
+                : '#'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn" 
+              style={{ width: '100%', background: '#25D366', color: 'white', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}
+            >
+              📱 Send Screenshot on WhatsApp
+            </a>
+            {!settings.whatsappNumber && <p style={{ color: '#ef4444', fontSize: '0.85rem', marginTop: '0.5rem' }}>WhatsApp number not configured by cinema owner.</p>}
+          </div>
+
+          <p style={{ fontSize: '0.85rem', color: '#9ca3af', marginBottom: '1rem' }}>
+            Once we verify your payment, your Digital VIP Pass will be generated and emailed to <b>{passData?.pass?.email}</b> automatically.
+          </p>
+
+          <button className="btn btn-secondary" style={{ width: '100%', marginTop: '1rem' }} onClick={() => window.location.reload()}>
             Return to Home
           </button>
         </div>

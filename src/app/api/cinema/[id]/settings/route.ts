@@ -28,7 +28,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ error: 'Forbidden. You can only edit your own cinema.' }, { status: 403 });
     }
 
-    const { price, currency, customBannerUrl, customLogoUrl, themeColor, themeStyle } = await req.json();
+    const { price, currency, customBannerUrl, customLogoUrl, themeColor, themeStyle, whatsappNumber } = await req.json();
 
     const updatedCinema = await prisma.cinema.update({
       where: { id: resolvedParams.id },
@@ -39,6 +39,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         customLogoUrl: customLogoUrl || null,
         themeColor: themeColor || '#fbbf24',
         themeStyle: themeStyle || 'DARK',
+        whatsappNumber: whatsappNumber || null,
       }
     });
 
