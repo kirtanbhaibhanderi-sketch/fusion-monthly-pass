@@ -7,13 +7,23 @@ export default function PassViewer({ pass }: { pass: any }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
 
+  // Extract theme from cinema
+  const themeColor = pass.cinema?.themeColor || '#fbbf24';
+  const isLight = pass.cinema?.themeStyle === 'LIGHT';
+  const themeStyles = {
+    '--primary-color': themeColor,
+    '--bg-color': isLight ? '#f3f4f6' : '#0a0a0a',
+    '--text-color': isLight ? '#111827' : '#ffffff',
+    '--card-bg': isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.05)',
+  } as React.CSSProperties;
+
   const handleDownload = async () => {
     if (!cardRef.current) return;
     try {
       setDownloading(true);
       // html2canvas needs a slight delay if images are still loading, but data URIs are instant
       const canvas = await html2canvas(cardRef.current, {
-        backgroundColor: '#0f1115', // Match body background
+        backgroundColor: isLight ? '#ffffff' : '#0f1115',
         scale: 2, // High resolution
         useCORS: true,
       });
@@ -37,8 +47,12 @@ export default function PassViewer({ pass }: { pass: any }) {
   };
 
   return (
-    <div className="container" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem 1rem' }}>
+    <div className="container" style={{ ...themeStyles, backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem 1rem' }}>
       
+      {pass.cinema?.customLogoUrl && (
+        <img src={pass.cinema.customLogoUrl} alt="Cinema Logo" style={{ height: '60px', marginBottom: '2rem', objectFit: 'contain' }} />
+      )}
+
       <div 
         ref={cardRef}
         className="pass-card animate-fade-in" 
@@ -46,27 +60,28 @@ export default function PassViewer({ pass }: { pass: any }) {
           maxWidth: '400px', 
           width: '100%',
           margin: '0 auto 2rem auto',
-          textAlign: 'center'
+          textAlign: 'center',
+          background: 'var(--card-bg)'
         }}
       >
         <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ fontSize: '0.8rem', color: 'var(--gold-primary)', letterSpacing: '3px', textTransform: 'uppercase', marginBottom: '0.5rem', fontWeight: 'bold' }}>
+          <div style={{ fontSize: '0.8rem', color: themeColor, letterSpacing: '3px', textTransform: 'uppercase', marginBottom: '0.5rem', fontWeight: 'bold' }}>
             VIP Member
           </div>
-          <h2 style={{ fontSize: '2.5rem', fontWeight: '900', marginBottom: '0.5rem', letterSpacing: '1px', textTransform: 'uppercase', background: 'linear-gradient(135deg, var(--gold-primary), var(--gold-secondary))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+          <h2 style={{ fontSize: '2.5rem', fontWeight: '900', marginBottom: '0.5rem', letterSpacing: '1px', textTransform: 'uppercase', background: `linear-gradient(135deg, ${themeColor}, #d97706)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
             Pass
           </h2>
           
           {/* QR Code Prominently at the Top */}
-          <div style={{ background: '#ffffff', padding: '1rem', borderRadius: '16px', display: 'inline-block', margin: '1rem 0 2rem 0', boxShadow: '0 10px 25px rgba(0,0,0,0.5), 0 0 0 2px var(--gold-primary)' }}>
+          <div style={{ background: '#ffffff', padding: '1rem', borderRadius: '16px', display: 'inline-block', margin: '1rem 0 2rem 0', boxShadow: `0 10px 25px rgba(0,0,0,0.5), 0 0 0 2px ${themeColor}` }}>
             <img src={pass.qrCodeUrl} alt="QR Code" style={{ width: '220px', height: '220px', display: 'block' }} />
           </div>
 
-          <h3 style={{ fontSize: '1.75rem', marginBottom: '0.5rem', fontWeight: '600', color: '#fff' }}>{pass.name}</h3>
+          <h3 style={{ fontSize: '1.75rem', marginBottom: '0.5rem', fontWeight: '600', color: 'var(--text-color)' }}>{pass.name}</h3>
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'center', marginBottom: '1.5rem' }}>
-            <div style={{ padding: '0.5rem 1rem', background: 'rgba(251, 191, 36, 0.1)', border: '1px solid rgba(251, 191, 36, 0.3)', borderRadius: '20px', display: 'inline-block' }}>
-              <span style={{ color: 'var(--gold-primary)', fontWeight: '600', fontSize: '0.9rem' }}>
+            <div style={{ padding: '0.5rem 1rem', background: isLight ? 'rgba(0,0,0,0.05)' : 'rgba(251, 191, 36, 0.1)', border: `1px solid ${themeColor}40`, borderRadius: '20px', display: 'inline-block' }}>
+              <span style={{ color: themeColor, fontWeight: '600', fontSize: '0.9rem' }}>
                 📍 Valid at: {pass.cinema?.name || 'Fusion Cinemas'}
               </span>
             </div>
@@ -75,18 +90,18 @@ export default function PassViewer({ pass }: { pass: any }) {
           <div style={{ display: 'flex', justifyContent: 'center', gap: '3rem', marginTop: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1.5rem' }}>
             <div>
               <div style={{ fontSize: '0.8rem', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '1px' }}>Total</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff' }}>{pass.totalLimit}</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-color)' }}>{pass.totalLimit}</div>
             </div>
             <div>
               <div style={{ fontSize: '0.8rem', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '1px' }}>Remaining</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: pass.usesLeft > 0 ? 'var(--gold-primary)' : 'var(--danger)' }}>{pass.usesLeft}</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: pass.usesLeft > 0 ? themeColor : 'var(--danger)' }}>{pass.usesLeft}</div>
             </div>
           </div>
         </div>
       </div>
 
       <div style={{ display: 'flex', gap: '1rem', width: '100%', maxWidth: '400px', flexDirection: 'column' }}>
-        <button className="btn btn-gold" onClick={handleDownload} disabled={downloading} style={{ padding: '1rem', fontSize: '1.1rem' }}>
+        <button className="btn btn-gold" onClick={handleDownload} disabled={downloading} style={{ padding: '1rem', fontSize: '1.1rem', background: themeColor, color: '#000' }}>
           {downloading ? 'Generating Image...' : '↓ Download Card'}
         </button>
         <button className="btn btn-success" onClick={handleWhatsAppShare} style={{ padding: '1rem', fontSize: '1.1rem', background: '#25D366', borderColor: '#25D366', color: 'white' }}>
