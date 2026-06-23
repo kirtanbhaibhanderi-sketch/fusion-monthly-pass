@@ -103,7 +103,14 @@ export async function POST(req: Request) {
       const publicUrl = `${baseUrl}/p/${id}`;
 
       // AUTOMATED EMAIL: Send Digital Card
-      await sendDigitalPassEmail(email, name, publicUrl, qrCodeUrl, expiresAt);
+      await sendDigitalPassEmail(
+        email, 
+        name, 
+        publicUrl, 
+        qrCodeUrl, 
+        expiresAt,
+        pass.cinema?.name || 'Fusion Cinemas'
+      );
     }
 
     return NextResponse.json({ success: true, pass });

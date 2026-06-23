@@ -48,6 +48,23 @@ export default function PassViewer({ pass }: { pass: any }) {
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   };
 
+  const handleNativeShare = async () => {
+    const shareData = {
+      title: 'My VIP Cinema Pass',
+      text: `Hey! Check out my VIP Monthly Pass for ${pass.cinema?.name || 'Fusion Cinemas'}`,
+      url: window.location.href
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        alert('Sharing is not supported on this browser. You can copy the URL directly!');
+      }
+    } catch (err) {
+      console.log('Error sharing:', err);
+    }
+  };
+
   return (
     <div className="container" style={{ ...themeStyles, backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem 1rem' }}>
       
@@ -107,10 +124,10 @@ export default function PassViewer({ pass }: { pass: any }) {
 
       <div style={{ display: 'flex', gap: '1rem', width: '100%', maxWidth: '400px', flexDirection: 'column' }}>
         <button className="btn btn-gold" onClick={handleDownload} disabled={downloading} style={{ padding: '1rem', fontSize: '1.1rem', background: themeColor, color: '#000' }}>
-          {downloading ? 'Generating Image...' : '↓ Download Card'}
+          {downloading ? 'Generating Image...' : '↓ Download Card Image'}
         </button>
-        <button className="btn btn-success" onClick={handleWhatsAppShare} style={{ padding: '1rem', fontSize: '1.1rem', background: '#25D366', borderColor: '#25D366', color: 'white' }}>
-          💬 Share to WhatsApp
+        <button className="btn btn-secondary" onClick={handleNativeShare} style={{ padding: '1rem', fontSize: '1.1rem', background: 'rgba(255,255,255,0.1)', color: 'var(--text-color)', border: '1px solid rgba(255,255,255,0.2)' }}>
+          🔗 Share Pass Link
         </button>
       </div>
       

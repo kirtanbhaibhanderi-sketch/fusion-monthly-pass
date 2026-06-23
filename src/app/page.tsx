@@ -31,6 +31,7 @@ function CheckoutContent() {
   const [passData, setPassData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showPopup, setShowPopup] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -267,17 +268,13 @@ function CheckoutContent() {
 
           <div style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '16px', marginBottom: '2rem' }}>
             <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--text-color)' }}>2. Send Screenshot</h3>
-            <a 
-              href={settings.whatsappNumber 
-                ? `https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello, I just paid ${settings.currency === 'INR' ? '₹' : '$'}${settings.price} for a Monthly VIP Pass under the name ${passData?.pass?.name}. Here is my screenshot:`)}`
-                : '#'}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button 
+              onClick={() => setShowPopup(true)}
               className="btn" 
-              style={{ width: '100%', background: '#25D366', color: 'white', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}
+              style={{ width: '100%', background: '#25D366', color: 'white', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', border: 'none' }}
             >
               📱 Send Screenshot on WhatsApp
-            </a>
+            </button>
             {!settings.whatsappNumber && <p style={{ color: '#ef4444', fontSize: '0.85rem', marginTop: '0.5rem' }}>WhatsApp number not configured by cinema owner.</p>}
           </div>
 
@@ -288,6 +285,41 @@ function CheckoutContent() {
           <button className="btn btn-secondary" style={{ width: '100%', marginTop: '1rem' }} onClick={() => window.location.reload()}>
             Return to Home
           </button>
+
+          {/* Popup Modal */}
+          {showPopup && (
+            <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
+              <div className="card animate-fade-in" style={{ background: 'var(--bg-color)', maxWidth: '450px', width: '100%', textAlign: 'center', border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>✉️</div>
+                <h3 style={{ fontSize: '1.5rem', color: 'var(--text-color)', marginBottom: '1rem' }}>Almost Finished!</h3>
+                <p style={{ color: '#9ca3af', marginBottom: '1.5rem', lineHeight: '1.6' }}>
+                  Your Digital VIP Card will be generated and emailed directly to <strong style={{ color: 'var(--text-color)' }}>{passData?.pass?.email}</strong> as soon as we cross-confirm your payment.
+                </p>
+                <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1rem', borderRadius: '12px', marginBottom: '2rem' }}>
+                  <p style={{ margin: 0, fontSize: '0.9rem', color: '#9ca3af' }}>If you have any queries, please contact us at:</p>
+                  <p style={{ margin: '0.5rem 0 0 0', fontWeight: 'bold', fontSize: '1.2rem', color: 'var(--text-color)' }}>{settings.whatsappNumber}</p>
+                </div>
+                
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  <a 
+                    href={settings.whatsappNumber 
+                      ? `https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello, I just paid ${settings.currency === 'INR' ? '₹' : '$'}${settings.price} for a Monthly VIP Pass under the name ${passData?.pass?.name}. Here is my screenshot:`)}`
+                      : '#'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-success" 
+                    style={{ background: '#25D366', color: 'white', border: 'none', padding: '1rem', fontSize: '1.1rem' }}
+                    onClick={() => setShowPopup(false)}
+                  >
+                    Proceed to WhatsApp
+                  </a>
+                  <button className="btn btn-secondary" onClick={() => setShowPopup(false)} style={{ background: 'transparent', border: 'none', color: '#9ca3af' }}>
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

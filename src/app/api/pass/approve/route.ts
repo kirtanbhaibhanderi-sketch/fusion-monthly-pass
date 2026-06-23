@@ -41,7 +41,14 @@ export async function POST(req: Request) {
     
     if (updatedPass.qrCodeUrl && updatedPass.expiresAt) {
       console.log(`[APPROVE] Sending email to ${updatedPass.email}`);
-      await sendDigitalPassEmail(updatedPass.email, updatedPass.name, publicUrl, updatedPass.qrCodeUrl, updatedPass.expiresAt);
+      await sendDigitalPassEmail(
+        updatedPass.email, 
+        updatedPass.name, 
+        publicUrl, 
+        updatedPass.qrCodeUrl, 
+        updatedPass.expiresAt,
+        pass.cinema?.name || 'Fusion Cinemas'
+      );
     }
 
     return NextResponse.json({ success: true, pass: updatedPass });

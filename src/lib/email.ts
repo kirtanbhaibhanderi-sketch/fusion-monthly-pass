@@ -1,97 +1,70 @@
 import nodemailer from 'nodemailer';
 
-// Configure the SMTP transport using environment variables
-// By default, it will fall back to Ethereal Mail for local testing if env vars are missing
-export const sendDigitalPassEmail = async (
-  toEmail: string,
-  customerName: string,
-  publicPassUrl: string,
-  qrCodeDataUrl: string,
-  expiresAt?: Date | null
-) => {
-  try {
-    let transporter;
+export async function sendDigitalPassEmail(email: string, name: string, publicUrl: string, qrCodeUrl: string, expiresAt: Date, cinemaName: string) {
+  // If no SMTP settings are provided, fallback to logging (so it doesn't crash locally)
+  if (!process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
+    console.log(`[MOCK EMAIL] To: ${email}`);
+    console.log(`[MOCK EMAIL] Subject: Your ${cinemaName} VIP Monthly Pass is Ready!`);
+    console.log(`[MOCK EMAIL] Link: ${publicUrl}`);
+    return true;
+  }
 
-    // Use Gmail SMTP if configured
-    if (process.env.EMAIL_USER && process.env.EMAIL_PASSWORD) {
-      transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASSWORD, // Must be an App Password
-        },
-      });
-    } else {
-      // Fallback to test account (Ethereal) if no credentials provided
-      console.log('[Email] No SMTP credentials found. Using test ethereal account.');
-      const testAccount = await nodemailer.createTestAccount();
-      transporter = nodemailer.createTransport({
-        host: 'smtp.ethereal.email',
-        port: 587,
-        secure: false,
-        auth: {
-          user: testAccount.user,
-          pass: testAccount.pass,
-        },
-      });
-    }
+  const transporter = nodemailer.createTransport({
+    service: 'gmail', // Standard fallback, can configure custom host if needed
+    auth: {
+      user: process.env.SMTP_EMAIL,
+      pass: process.env.SMTP_PASSWORD,
+    },
+  });
 
-    // Email content construction removed expiryText
+  const formattedDate = new Intl.DateTimeFormat('en-IN', {
+    dateStyle: 'long',
+    timeStyle: 'short'
+  }).format(expiresAt);
 
-    const htmlContent = `
-      <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #0f1115; padding: 2rem; border-radius: 12px; color: #ffffff;">
+  const htmlContent = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+      <div style="background-color: #111827; padding: 2rem; text-align: center;">
+        <h1 style="color: #fbbf24; margin: 0; font-size: 24px;">VIP MEMBER</h1>
+        <p style="color: #ffffff; margin-top: 8px;">${cinemaName}</p>
+      </div>
+      
+      <div style="padding: 2rem; background-color: #ffffff;">
+        <h2 style="color: #111827; margin-top: 0;">Hello ${name}! 🎬</h2>
+        <p style="color: #4b5563; font-size: 16px; line-height: 1.5;">
+          Your Monthly VIP Pass payment has been verified. Your digital card is now active and ready to use!
+        </p>
         
-        <h1 style="color: #ffffff; text-align: center; margin-bottom: 5px;">Welcome to the Cinema, ${customerName}! 🎬</h1>
-        <p style="font-size: 16px; color: #9ca3af; text-align: center; margin-top: 0; margin-bottom: 30px;">Your Monthly Pass is ready to use.</p>
-        
-        <!-- The Premium Ticket Design -->
-        <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 2px solid #fbbf24; border-radius: 20px; padding: 2rem; text-align: center; max-width: 400px; margin: 0 auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
-          <div style="background-color: #ffffff; border-radius: 16px; padding: 30px; text-align: center; margin-bottom: 30px; border: 1px solid #e5e7eb;">
-              <h2 style="color: #111827; margin-top: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">Your VIP Pass is Ready!</h2>
-              <p style="color: #4b5563; font-size: 16px; line-height: 1.5; margin-bottom: 30px;">
-                We are thrilled to welcome you. You can now access your digital pass at any time from your phone.
-              </p>
-              
-              <a href="${publicPassUrl}" style="display: inline-block; background: linear-gradient(135deg, #fbbf24, #d97706); color: #000000; text-decoration: none; padding: 16px 32px; border-radius: 30px; font-weight: bold; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);">
-                View Digital VIP Card
-              </a>
-            </div>
-        </div>
-
-        <!-- The Action Buttons -->
-        <div style="text-align: center; margin-top: 40px;">
-          <p style="color: #e0e6ed; font-size: 16px; margin-bottom: 20px;">Want to save this to your phone or share it?</p>
-          <a href="${publicPassUrl}" style="background: #6366f1; color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 8px; font-size: 18px; font-weight: bold; display: inline-block; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);">
-            Download & Share Card
+        <div style="text-align: center; margin: 2rem 0;">
+          <a href="${publicUrl}" style="background-color: #fbbf24; color: #000000; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 8px; display: inline-block;">
+            View Digital Card
           </a>
         </div>
         
-        <div style="text-align: center; margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
-          <p style="color: #6b7280; font-size: 12px; margin: 0;">
-            Thank you for choosing Fusion Cinemas!<br>
-            Please keep your QR code secure.
-          </p>
+        <div style="background-color: #f3f4f6; padding: 1.5rem; border-radius: 8px; text-align: center;">
+          <p style="margin: 0; color: #4b5563; font-size: 14px;"><strong>Valid Until:</strong></p>
+          <p style="margin: 4px 0 0 0; color: #111827; font-weight: bold;">${formattedDate}</p>
         </div>
+        
+        <p style="color: #6b7280; font-size: 14px; margin-top: 2rem; text-align: center;">
+          Please present your digital card or QR code at the entrance.<br>
+          For any questions, reply to this email or contact the cinema directly.
+        </p>
       </div>
-    `;
+    </div>
+  `;
 
+  try {
     const info = await transporter.sendMail({
-      from: `"Fusion Cinemas VIP" <${process.env.EMAIL_USER || 'no-reply@cinema.com'}>`,
-      to: toEmail,
-      subject: '🎟️ Your VIP Monthly Pass',
+      from: `"${cinemaName} VIP" <${process.env.SMTP_EMAIL}>`,
+      to: email,
+      subject: `Your ${cinemaName} VIP Monthly Pass is Ready!`,
       html: htmlContent,
     });
-
-    console.log(`[Email] Message sent to ${toEmail}: ${info.messageId}`);
-    
-    // Log ethereal test link if using fallback
-    if (!process.env.EMAIL_USER) {
-      console.log(`[Email] Preview Test URL: ${nodemailer.getTestMessageUrl(info)}`);
-    }
-
+    console.log(`Email sent: ${info.messageId}`);
     return true;
   } catch (error) {
-    console.error('[Email] Failed to send email:', error);
+    console.error("Failed to send email:", error);
     return false;
   }
-};
+}
