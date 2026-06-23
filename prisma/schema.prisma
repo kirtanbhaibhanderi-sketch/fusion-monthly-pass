@@ -20,6 +20,9 @@ model Cinema {
   themeColor      String?  @default("#fbbf24")
   themeStyle      String?  @default("DARK")
   whatsappNumber  String?
+  upiId           String?
+  address         String?
+  supportEmail    String?
 
   users     User[]
   passes    Pass[]

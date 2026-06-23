@@ -28,19 +28,28 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ error: 'Forbidden. You can only edit your own cinema.' }, { status: 403 });
     }
 
-    const { price, currency, customBannerUrl, customLogoUrl, themeColor, themeStyle, whatsappNumber } = await req.json();
+    const { name, price, currency, customBannerUrl, customLogoUrl, themeColor, themeStyle, whatsappNumber, upiId, address, supportEmail } = await req.json();
+
+    const dataToUpdate: any = {
+      price: price !== undefined ? parseFloat(price) : null,
+      currency: currency || null,
+      customBannerUrl: customBannerUrl || null,
+      customLogoUrl: customLogoUrl || null,
+      themeColor: themeColor || '#fbbf24',
+      themeStyle: themeStyle || 'DARK',
+      whatsappNumber: whatsappNumber || null,
+      upiId: upiId || null,
+      address: address || null,
+      supportEmail: supportEmail || null,
+    };
+
+    if (name) {
+      dataToUpdate.name = name;
+    }
 
     const updatedCinema = await prisma.cinema.update({
       where: { id: resolvedParams.id },
-      data: {
-        price: price !== undefined ? parseFloat(price) : null,
-        currency: currency || null,
-        customBannerUrl: customBannerUrl || null,
-        customLogoUrl: customLogoUrl || null,
-        themeColor: themeColor || '#fbbf24',
-        themeStyle: themeStyle || 'DARK',
-        whatsappNumber: whatsappNumber || null,
-      }
+      data: dataToUpdate
     });
 
     return NextResponse.json({ success: true, cinema: updatedCinema });

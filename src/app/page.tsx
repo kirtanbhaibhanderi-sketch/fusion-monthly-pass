@@ -17,7 +17,9 @@ function CheckoutContent() {
     themeStyle: 'DARK',
     cinemaName: 'Fusion Cinemas',
     upiId: 'samparkpandya@okaxis',
-    whatsappNumber: ''
+    whatsappNumber: '',
+    address: '',
+    supportEmail: ''
   });
 
   const [formData, setFormData] = useState({
@@ -59,7 +61,9 @@ function CheckoutContent() {
               themeStyle: data.cinema.themeStyle || 'DARK',
               cinemaName: data.cinema.name,
               upiId: data.cinema.upiId || 'samparkpandya@okaxis',
-              whatsappNumber: data.cinema.whatsappNumber || ''
+              whatsappNumber: data.cinema.whatsappNumber || '',
+              address: data.cinema.address || '',
+              supportEmail: data.cinema.supportEmail || ''
             });
           }
         })
@@ -142,7 +146,8 @@ function CheckoutContent() {
           {error && <div style={{ color: '#ef4444', marginBottom: '1rem' }}>{error}</div>}
           {/* Left Column: Hero Info */}
           <div className="hero-section animate-fade-in" style={{ animationDelay: '0.1s' }}>
-            {settings.cinemaName && <div style={{ background: 'rgba(255,255,255,0.1)', padding: '0.5rem 1rem', borderRadius: '20px', display: 'inline-block', marginBottom: '1rem', color: settings.themeColor, fontWeight: 'bold' }}>📍 Welcome to {settings.cinemaName}</div>}
+            {settings.cinemaName && <div style={{ background: 'rgba(255,255,255,0.1)', padding: '0.5rem 1rem', borderRadius: '20px', display: 'inline-block', marginBottom: '1rem', color: settings.themeColor, fontWeight: 'bold' }}>📍 Valid at {settings.cinemaName}</div>}
+            {settings.address && <div style={{ fontSize: '0.9rem', color: '#9ca3af', marginBottom: '1rem' }}>{settings.address}</div>}
             
             {displayLogoUrl ? (
               <div style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '1.5rem' }}>
@@ -329,9 +334,11 @@ function CheckoutContent() {
           <a href="/terms" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Terms & Conditions</a>
           <a href="/privacy" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Privacy Policy</a>
           <a href="/refund" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Cancellation & Refund Policy</a>
-          <a href="/contact" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Contact Us</a>
+          {settings.supportEmail && (
+            <a href={`mailto:${settings.supportEmail}`} style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Contact Support</a>
+          )}
         </div>
-        <p>© 2026 Fusion Cinemas. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} {settings.cinemaName}. All rights reserved.</p>
       </footer>
     </div>
   );

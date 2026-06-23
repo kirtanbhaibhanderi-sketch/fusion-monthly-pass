@@ -22,13 +22,17 @@ export default function CashierPage() {
   
   // Owner Settings
   const [settings, setSettings] = useState({
+    name: 'Fusion Cinemas',
     price: 449,
     currency: 'INR',
     customBannerUrl: '',
     customLogoUrl: '',
     themeColor: '#fbbf24',
     themeStyle: 'DARK',
-    whatsappNumber: ''
+    whatsappNumber: '',
+    upiId: '',
+    address: '',
+    supportEmail: ''
   });
   const [settingsSuccess, setSettingsSuccess] = useState('');
   const [settingsError, setSettingsError] = useState('');
@@ -55,13 +59,17 @@ export default function CashierPage() {
               .then(sData => {
                 if (sData.success) {
                   setSettings({
+                    name: sData.cinema.name || 'Fusion Cinemas',
                     price: sData.cinema.price || 449,
                     currency: sData.cinema.currency || 'INR',
                     customBannerUrl: sData.cinema.customBannerUrl || '',
                     customLogoUrl: sData.cinema.customLogoUrl || '',
                     themeColor: sData.cinema.themeColor || '#fbbf24',
                     themeStyle: sData.cinema.themeStyle || 'DARK',
-                    whatsappNumber: sData.cinema.whatsappNumber || ''
+                    whatsappNumber: sData.cinema.whatsappNumber || '',
+                    upiId: sData.cinema.upiId || '',
+                    address: sData.cinema.address || '',
+                    supportEmail: sData.cinema.supportEmail || ''
                   });
                 }
               });
@@ -312,6 +320,46 @@ export default function CashierPage() {
                 value={settings.customLogoUrl} 
                 onChange={(e) => setSettings({...settings, customLogoUrl: e.target.value})} 
                 placeholder="https://example.com/logo.png" 
+              />
+            </div>
+
+            <div className="input-group">
+              <label>Cinema Name</label>
+              <input 
+                type="text" 
+                value={settings.name} 
+                onChange={(e) => setSettings({...settings, name: e.target.value})} 
+                placeholder="Fusion Cinemas" 
+              />
+            </div>
+
+            <div className="input-group">
+              <label>Cinema Address</label>
+              <input 
+                type="text" 
+                value={settings.address} 
+                onChange={(e) => setSettings({...settings, address: e.target.value})} 
+                placeholder="123 Movie Lane, Cinema City" 
+              />
+            </div>
+
+            <div className="input-group">
+              <label>Support Email Address</label>
+              <input 
+                type="email" 
+                value={settings.supportEmail} 
+                onChange={(e) => setSettings({...settings, supportEmail: e.target.value})} 
+                placeholder="help@fusioncinemas.com" 
+              />
+            </div>
+
+            <div className="input-group">
+              <label>Payment UPI ID (To receive payments)</label>
+              <input 
+                type="text" 
+                value={settings.upiId} 
+                onChange={(e) => setSettings({...settings, upiId: e.target.value})} 
+                placeholder="yourname@bank" 
               />
             </div>
 
