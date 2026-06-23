@@ -91,7 +91,9 @@ function LoginForm() {
       <div className="glass-panel animate-fade-in" style={{ maxWidth: '400px', width: '100%', textAlign: 'center', background: 'var(--card-bg)' }}>
         
         {settings.customLogoUrl ? (
-          <img src={settings.customLogoUrl} alt={settings.cinemaName} style={{ height: '60px', marginBottom: '1.5rem', objectFit: 'contain' }} />
+          <div style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '1.5rem' }}>
+            <img src={settings.customLogoUrl} alt={settings.cinemaName} style={{ height: '40px', objectFit: 'contain' }} />
+          </div>
         ) : (
           <h2 className="title" style={{ color: 'var(--text-color)' }}>{settings.cinemaName ? `${settings.cinemaName} Staff` : 'Staff Login'}</h2>
         )}

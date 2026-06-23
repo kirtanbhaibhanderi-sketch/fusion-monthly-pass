@@ -50,7 +50,9 @@ export default function PassViewer({ pass }: { pass: any }) {
     <div className="container" style={{ ...themeStyles, backgroundColor: 'var(--bg-color)', color: 'var(--text-color)', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem 1rem' }}>
       
       {pass.cinema?.customLogoUrl && (
-        <img src={pass.cinema.customLogoUrl} alt="Cinema Logo" style={{ height: '60px', marginBottom: '2rem', objectFit: 'contain' }} />
+        <div style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '2rem' }}>
+          <img src={pass.cinema.customLogoUrl} alt="Cinema Logo" style={{ height: '40px', objectFit: 'contain' }} />
+        </div>
       )}
 
       <div 

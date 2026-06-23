@@ -171,7 +171,9 @@ function CheckoutContent() {
             {settings.cinemaName && <div style={{ background: 'rgba(255,255,255,0.1)', padding: '0.5rem 1rem', borderRadius: '20px', display: 'inline-block', marginBottom: '1rem', color: settings.themeColor, fontWeight: 'bold' }}>📍 Welcome to {settings.cinemaName}</div>}
             
             {settings.customLogoUrl ? (
-              <img src={settings.customLogoUrl} alt={settings.cinemaName} style={{ height: '80px', marginBottom: '1.5rem', objectFit: 'contain' }} />
+              <div style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '1.5rem' }}>
+                <img src={settings.customLogoUrl} alt={settings.cinemaName} style={{ height: '45px', objectFit: 'contain' }} />
+              </div>
             ) : (
               <h1 className="hero-title" style={{ color: 'var(--text-color)' }}>Unlimited Cinema.<br/>One Monthly Pass.</h1>
             )}
