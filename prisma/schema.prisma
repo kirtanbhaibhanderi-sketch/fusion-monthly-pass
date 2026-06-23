@@ -22,6 +22,7 @@ model Cinema {
   whatsappNumber  String?
   upiId           String?
   address         String?
+  googleMapsUrl   String?
   supportEmail    String?
 
   users     User[]

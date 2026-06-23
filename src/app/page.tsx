@@ -19,6 +19,7 @@ function CheckoutContent() {
     upiId: 'samparkpandya@okaxis',
     whatsappNumber: '',
     address: '',
+    googleMapsUrl: '',
     supportEmail: ''
   });
 
@@ -63,6 +64,7 @@ function CheckoutContent() {
               upiId: data.cinema.upiId || 'samparkpandya@okaxis',
               whatsappNumber: data.cinema.whatsappNumber || '',
               address: data.cinema.address || '',
+              googleMapsUrl: data.cinema.googleMapsUrl || '',
               supportEmail: data.cinema.supportEmail || ''
             });
           }
@@ -147,7 +149,18 @@ function CheckoutContent() {
           {/* Left Column: Hero Info */}
           <div className="hero-section animate-fade-in" style={{ animationDelay: '0.1s' }}>
             {settings.cinemaName && <div style={{ background: 'rgba(255,255,255,0.1)', padding: '0.5rem 1rem', borderRadius: '20px', display: 'inline-block', marginBottom: '1rem', color: settings.themeColor, fontWeight: 'bold' }}>📍 Valid at {settings.cinemaName}</div>}
-            {settings.address && <div style={{ fontSize: '0.9rem', color: '#9ca3af', marginBottom: '1rem' }}>{settings.address}</div>}
+            
+            {settings.address && (
+              <div style={{ marginBottom: '1rem' }}>
+                {settings.googleMapsUrl ? (
+                  <a href={settings.googleMapsUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.9rem', color: '#9ca3af', textDecoration: 'underline', textUnderlineOffset: '4px', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                    🗺️ {settings.address}
+                  </a>
+                ) : (
+                  <span style={{ fontSize: '0.9rem', color: '#9ca3af' }}>{settings.address}</span>
+                )}
+              </div>
+            )}
             
             {displayLogoUrl ? (
               <div style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '1.5rem' }}>

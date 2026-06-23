@@ -32,6 +32,7 @@ export default function CashierPage() {
     whatsappNumber: '',
     upiId: '',
     address: '',
+    googleMapsUrl: '',
     supportEmail: ''
   });
   const [settingsSuccess, setSettingsSuccess] = useState('');
@@ -69,6 +70,7 @@ export default function CashierPage() {
                     whatsappNumber: sData.cinema.whatsappNumber || '',
                     upiId: sData.cinema.upiId || '',
                     address: sData.cinema.address || '',
+                    googleMapsUrl: sData.cinema.googleMapsUrl || '',
                     supportEmail: sData.cinema.supportEmail || ''
                   });
                 }
@@ -340,6 +342,16 @@ export default function CashierPage() {
                 value={settings.address} 
                 onChange={(e) => setSettings({...settings, address: e.target.value})} 
                 placeholder="123 Movie Lane, Cinema City" 
+              />
+            </div>
+
+            <div className="input-group">
+              <label>Google Maps Location Link</label>
+              <input 
+                type="url" 
+                value={settings.googleMapsUrl} 
+                onChange={(e) => setSettings({...settings, googleMapsUrl: e.target.value})} 
+                placeholder="https://maps.app.goo.gl/..." 
               />
             </div>
 

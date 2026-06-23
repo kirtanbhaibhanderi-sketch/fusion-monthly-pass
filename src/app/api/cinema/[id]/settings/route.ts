@@ -28,7 +28,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ error: 'Forbidden. You can only edit your own cinema.' }, { status: 403 });
     }
 
-    const { name, price, currency, customBannerUrl, customLogoUrl, themeColor, themeStyle, whatsappNumber, upiId, address, supportEmail } = await req.json();
+    const { name, price, currency, customBannerUrl, customLogoUrl, themeColor, themeStyle, whatsappNumber, upiId, address, googleMapsUrl, supportEmail } = await req.json();
 
     const dataToUpdate: any = {
       price: price !== undefined ? parseFloat(price) : null,
@@ -40,6 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       whatsappNumber: whatsappNumber || null,
       upiId: upiId || null,
       address: address || null,
+      googleMapsUrl: googleMapsUrl || null,
       supportEmail: supportEmail || null,
     };
 
