@@ -30,7 +30,7 @@ function CheckoutContent() {
   });
 
   const [step, setStep] = useState(1); // 1 = form, 2 = payment, 3 = success
-  const [passData, setPassData] = useState<Record<string, unknown> | null>(null);
+  const [passData, setPassData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPopup, setShowPopup] = useState(false);
