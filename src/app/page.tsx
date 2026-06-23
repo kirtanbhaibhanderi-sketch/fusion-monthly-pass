@@ -122,7 +122,7 @@ function CheckoutContent() {
     '--card-bg': isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.05)',
   } as React.CSSProperties;
 
-  const displayLogoUrl = settings.customLogoUrl || (settings.cinemaName ? `https://ui-avatars.com/api/?name=${encodeURIComponent(settings.cinemaName)}&background=${settings.themeColor.replace('#', '')}&color=fff&bold=true&size=128` : null);
+  const displayLogoUrl = settings.customLogoUrl || null;
 
   return (
     <div 
@@ -141,7 +141,20 @@ function CheckoutContent() {
         transition: 'all 0.3s'
       }}
     >
+      {/* Top Left Header / Brand */}
+      <div style={{ position: 'absolute', top: '2rem', left: '2rem', zIndex: 10, display: 'flex', alignItems: 'center', gap: '1rem' }}>
+        {displayLogoUrl && (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '50px', objectFit: 'contain', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
+        )}
+        {settings.cinemaName && !displayLogoUrl && (
+          <h2 style={{ margin: 0, fontSize: '1.8rem', fontWeight: '900', letterSpacing: '-0.5px', color: 'var(--text-color)', textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>
+            {settings.cinemaName}
+          </h2>
+        )}
+      </div>
       
+      <div style={{ paddingTop: '4rem' }}>
       {step < 3 ? (
         <div className="responsive-grid w-full">
           {error && <div style={{ color: '#ef4444', marginBottom: '1rem' }}>{error}</div>}
@@ -161,16 +174,7 @@ function CheckoutContent() {
               </div>
             )}
             
-            {displayLogoUrl ? (
-              <h1 style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '1.5rem', margin: 0 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '45px', borderRadius: settings.customLogoUrl ? '0' : '22.5px', objectFit: 'contain' }} />
-                {!settings.customLogoUrl && <span style={{ marginLeft: '0.75rem', fontWeight: '800', fontSize: '1.25rem', color: '#111827', letterSpacing: '-0.5px' }}>{settings.cinemaName}</span>}
-              </h1>
-            ) : (
-              <h1 className="hero-title" style={{ color: 'var(--text-color)' }}>Unlimited Cinema.<br/>One Monthly Pass.</h1>
-            )}
-            
+            <h1 className="hero-title" style={{ color: 'var(--text-color)' }}>Unlimited Cinema.<br/>One Monthly Pass.</h1>
             <p className="hero-subtitle">
               Experience the magic of the movies without limits. Secure your digital pass today and skip the ticket lines forever.
             </p>
@@ -341,6 +345,7 @@ function CheckoutContent() {
           )}
         </div>
       )}
+      </div>
 
       {/* Legal Footer for Razorpay Compliance */}
       <footer style={{ marginTop: '4rem', padding: '2rem 1rem', borderTop: '1px solid rgba(255,255,255,0.1)', textAlign: 'center', color: '#9ca3af', fontSize: '0.9rem' }}>
