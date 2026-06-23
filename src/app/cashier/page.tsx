@@ -16,6 +16,7 @@ export default function CashierPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showScanner, setShowScanner] = useState(false);
+  const [showCashierTools, setShowCashierTools] = useState(false);
   const [userRole, setUserRole] = useState('CASHIER');
   const [cinemaId, setCinemaId] = useState('');
   
@@ -177,10 +178,17 @@ export default function CashierPage() {
     <div className="container" style={{ maxWidth: '800px', margin: '2rem auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <h1 className="title" style={{ textAlign: 'left', marginBottom: '0' }}>{userRole === 'OWNER' ? 'Owner Portal' : 'Cashier Portal'}</h1>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <button className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => setShowScanner(!showScanner)}>
-            {showScanner ? 'Close Scanner' : '📷 Scan VIP Card'}
-          </button>
+        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+          {userRole === 'OWNER' && (
+            <button className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => setShowCashierTools(!showCashierTools)}>
+              {showCashierTools ? 'Hide Cashier Mode' : '🧑‍💼 Open Cashier Mode'}
+            </button>
+          )}
+          {(userRole === 'CASHIER' || showCashierTools) && (
+            <button className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => setShowScanner(!showScanner)}>
+              {showScanner ? 'Close Scanner' : '📷 Scan VIP Card'}
+            </button>
+          )}
           {userRole === 'ADMIN' && (
             <button className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => window.location.href = '/admin'}>
               ⚙️ Admin Dashboard
@@ -192,98 +200,8 @@ export default function CashierPage() {
         </div>
       </div>
 
-      {showScanner ? (
-        <div className="card animate-fade-in" style={{ marginBottom: '2rem' }}>
-          <h2 style={{ textAlign: 'center', marginBottom: '1rem' }}>Scan VIP Pass</h2>
-          <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '2rem' }}>Point your camera at the customer's QR Code.</p>
-          <Scanner />
-        </div>
-      ) : !passData ? (
-        <div className="responsive-grid">
-          {/* Form Side */}
-          <div className="card animate-fade-in">
-            <h2 style={{ marginBottom: '1.5rem' }}>Customer Details</h2>
-            <form onSubmit={handleGenerate}>
-              <div className="input-group">
-                <label>Full Name</label>
-                <input type="text" name="name" value={formData.name} onChange={handleChange} />
-              </div>
-              <div className="input-group">
-                <label>Date of Birth</label>
-                <input type="date" name="dob" value={formData.dob} onChange={handleChange} />
-              </div>
-              <div className="input-group">
-                <label>Phone Number</label>
-                <input type="tel" name="phone" value={formData.phone} onChange={handleChange} />
-              </div>
-              <div className="input-group">
-                <label>Email Address</label>
-                <input type="email" name="email" value={formData.email} onChange={handleChange} />
-              </div>
-            </form>
-          </div>
-
-          {/* Payment Side */}
-          <div className="card animate-fade-in" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            <h2 style={{ marginBottom: '1.5rem', textAlign: 'center' }}>Manual Payment</h2>
-            <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '2rem' }}>
-              Verify payment via Soundbox, then toggle the switch below.
-            </p>
-            
-            <div style={{ background: paymentVerified ? 'rgba(16, 185, 129, 0.1)' : 'var(--background)', border: `1px solid ${paymentVerified ? 'var(--success)' : 'var(--border)'}`, padding: '1.5rem', borderRadius: '12px', textAlign: 'center', cursor: 'pointer', transition: 'all 0.2s' }} onClick={() => setPaymentVerified(!paymentVerified)}>
-              <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: paymentVerified ? 'var(--success)' : 'var(--foreground)' }}>
-                {paymentVerified ? '✓ Payment Verified' : 'Click to Verify Payment'}
-              </div>
-            </div>
-
-            {error && <div style={{ color: 'var(--danger)', marginTop: '1.5rem', textAlign: 'center' }}>{error}</div>}
-
-            <button className="btn btn-success" style={{ width: '100%', marginTop: 'auto', padding: '1rem', fontSize: '1.1rem' }} onClick={handleGenerate} disabled={loading || !paymentVerified}>
-              {loading ? 'Generating...' : 'Generate Pass'}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="card animate-fade-in" style={{ textAlign: 'center', maxWidth: '500px', margin: '0 auto' }}>
-          <h2 style={{ color: 'var(--success)', marginBottom: '1rem' }}>Pass Generated Successfully</h2>
-          <p style={{ marginBottom: '2rem' }}>The digital card has been sent to {passData.pass.name}.</p>
-          
-          <div className="pass-card" style={{ margin: '2rem auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-              <div style={{ width: '40px', height: '30px', background: 'linear-gradient(135deg, #fbbf24, #d97706)', borderRadius: '6px', opacity: 0.8 }}></div>
-              <div style={{ color: '#fbbf24', fontSize: '0.8rem', fontWeight: 'bold', letterSpacing: '2px' }}>VIP MEMBER</div>
-            </div>
-            
-            <h3 style={{ fontSize: '1.5rem', fontWeight: '700', marginBottom: '0.25rem', textAlign: 'left', color: '#fff' }}>{passData.pass.name}</h3>
-            <div style={{ color: '#9ca3af', fontSize: '0.85rem', textAlign: 'left', marginBottom: '0.5rem', fontWeight: '600' }}>MONTHLY PASS</div>
-            <p style={{ color: '#fbbf24', fontSize: '0.75rem', textAlign: 'left' }}>Valid at: {passData.pass.cinema?.name || 'Fusion Cinemas'}</p>
-            
-            <div className="pass-qr">
-              <img src={passData.pass.qrCodeUrl} alt="QR Code" width="120" height="120" />
-            </div>
-            <p style={{ fontSize: '0.8rem', fontFamily: 'monospace', color: '#9ca3af', letterSpacing: '2px' }}>ID: {passData.pass.id.split('-')[0].toUpperCase()}</p>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '2rem' }}>
-            <a 
-              href={`https://wa.me/${passData.pass.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello ${passData.pass.name}! 🎬\n\nYour Monthly Cinema Pass is ready! You can view your Digital Card and QR code here:\n\n${typeof window !== 'undefined' ? window.location.origin : ''}/scan?id=${passData.pass.id}\n\nPlease present this QR code at the entrance.`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn" 
-              style={{ background: '#25D366' }}
-            >
-              Send Pass to WhatsApp
-            </a>
-
-            <button className="btn" onClick={() => { setPassData(null); setFormData({name:'', dob:'', phone:'', email:''}); setPaymentVerified(false); }}>
-              Create Next Pass
-            </button>
-          </div>
-        </div>
-      )}
-
       {userRole === 'OWNER' && (
-        <div className="card animate-fade-in" style={{ marginTop: '2rem', border: '1px solid var(--gold-primary)' }}>
+        <div className="card animate-fade-in" style={{ marginBottom: '2rem', border: '1px solid var(--gold-primary)' }}>
           <h2 style={{ marginBottom: '1.5rem', color: 'var(--gold-primary)' }}>⏳ Pending Online Requests</h2>
           <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>These customers are waiting for you to verify their WhatsApp screenshot payment.</p>
           
@@ -319,7 +237,7 @@ export default function CashierPage() {
       )}
 
       {userRole === 'OWNER' && stats && (
-        <div className="card animate-fade-in" style={{ marginTop: '2rem' }}>
+        <div className="card animate-fade-in" style={{ marginBottom: '2rem' }}>
           <h2 style={{ marginBottom: '1.5rem' }}>Detailed Analytics</h2>
           <div className="responsive-grid" style={{ marginBottom: '2rem' }}>
             <div className="stat-card" style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
@@ -347,7 +265,7 @@ export default function CashierPage() {
       )}
 
       {userRole === 'OWNER' && (
-        <div className="card animate-fade-in" style={{ marginTop: '2rem' }}>
+        <div className="card animate-fade-in" style={{ marginBottom: '2rem' }}>
           <h2 style={{ marginBottom: '1.5rem' }}>My Cinema Branding & Theme</h2>
           <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>Customize your specific cinema's landing page and pass price.</p>
           
@@ -444,6 +362,101 @@ export default function CashierPage() {
               Save Theme & Settings
             </button>
           </form>
+        </div>
+      )}
+
+      {(userRole === 'CASHIER' || showCashierTools) && (
+        <div style={{ borderTop: userRole === 'OWNER' ? '1px solid rgba(255,255,255,0.1)' : 'none', paddingTop: userRole === 'OWNER' ? '2rem' : '0' }}>
+          {userRole === 'OWNER' && <h2 style={{ marginBottom: '1.5rem', color: '#9ca3af' }}>Cashier Tools (Manual Generation)</h2>}
+          {showScanner ? (
+            <div className="card animate-fade-in" style={{ marginBottom: '2rem' }}>
+              <h2 style={{ textAlign: 'center', marginBottom: '1rem' }}>Scan VIP Pass</h2>
+              <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '2rem' }}>Point your camera at the customer's QR Code.</p>
+              <Scanner />
+            </div>
+          ) : !passData ? (
+            <div className="responsive-grid">
+              {/* Form Side */}
+              <div className="card animate-fade-in">
+                <h2 style={{ marginBottom: '1.5rem' }}>Customer Details</h2>
+                <form onSubmit={handleGenerate}>
+                  <div className="input-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" value={formData.name} onChange={handleChange} />
+                  </div>
+                  <div className="input-group">
+                    <label>Date of Birth</label>
+                    <input type="date" name="dob" value={formData.dob} onChange={handleChange} />
+                  </div>
+                  <div className="input-group">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone" value={formData.phone} onChange={handleChange} />
+                  </div>
+                  <div className="input-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" value={formData.email} onChange={handleChange} />
+                  </div>
+                </form>
+              </div>
+
+              {/* Payment Side */}
+              <div className="card animate-fade-in" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <h2 style={{ marginBottom: '1.5rem', textAlign: 'center' }}>Manual Payment</h2>
+                <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '2rem' }}>
+                  Verify payment via Soundbox, then toggle the switch below.
+                </p>
+                
+                <div style={{ background: paymentVerified ? 'rgba(16, 185, 129, 0.1)' : 'var(--background)', border: `1px solid ${paymentVerified ? 'var(--success)' : 'var(--border)'}`, padding: '1.5rem', borderRadius: '12px', textAlign: 'center', cursor: 'pointer', transition: 'all 0.2s' }} onClick={() => setPaymentVerified(!paymentVerified)}>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: paymentVerified ? 'var(--success)' : 'var(--foreground)' }}>
+                    {paymentVerified ? '✓ Payment Verified' : 'Click to Verify Payment'}
+                  </div>
+                </div>
+
+                {error && <div style={{ color: 'var(--danger)', marginTop: '1.5rem', textAlign: 'center' }}>{error}</div>}
+
+                <button className="btn btn-success" style={{ width: '100%', marginTop: 'auto', padding: '1rem', fontSize: '1.1rem' }} onClick={handleGenerate} disabled={loading || !paymentVerified}>
+                  {loading ? 'Generating...' : 'Generate Pass'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="card animate-fade-in" style={{ textAlign: 'center', maxWidth: '500px', margin: '0 auto' }}>
+              <h2 style={{ color: 'var(--success)', marginBottom: '1rem' }}>Pass Generated Successfully</h2>
+              <p style={{ marginBottom: '2rem' }}>The digital card has been sent to {passData.pass.name}.</p>
+              
+              <div className="pass-card" style={{ margin: '2rem auto' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+                  <div style={{ width: '40px', height: '30px', background: 'linear-gradient(135deg, #fbbf24, #d97706)', borderRadius: '6px', opacity: 0.8 }}></div>
+                  <div style={{ color: '#fbbf24', fontSize: '0.8rem', fontWeight: 'bold', letterSpacing: '2px' }}>VIP MEMBER</div>
+                </div>
+                
+                <h3 style={{ fontSize: '1.5rem', fontWeight: '700', marginBottom: '0.25rem', textAlign: 'left', color: '#fff' }}>{passData.pass.name}</h3>
+                <div style={{ color: '#9ca3af', fontSize: '0.85rem', textAlign: 'left', marginBottom: '0.5rem', fontWeight: '600' }}>MONTHLY PASS</div>
+                <p style={{ color: '#fbbf24', fontSize: '0.75rem', textAlign: 'left' }}>Valid at: {passData.pass.cinema?.name || 'Fusion Cinemas'}</p>
+                
+                <div className="pass-qr">
+                  <img src={passData.pass.qrCodeUrl} alt="QR Code" width="120" height="120" />
+                </div>
+                <p style={{ fontSize: '0.8rem', fontFamily: 'monospace', color: '#9ca3af', letterSpacing: '2px' }}>ID: {passData.pass.id.split('-')[0].toUpperCase()}</p>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '2rem' }}>
+                <a 
+                  href={`https://wa.me/${passData.pass.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello ${passData.pass.name}! 🎬\n\nYour Monthly Cinema Pass is ready! You can view your Digital Card and QR code here:\n\n${typeof window !== 'undefined' ? window.location.origin : ''}/scan?id=${passData.pass.id}\n\nPlease present this QR code at the entrance.`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn" 
+                  style={{ background: '#25D366' }}
+                >
+                  Send Pass to WhatsApp
+                </a>
+
+                <button className="btn" onClick={() => { setPassData(null); setFormData({name:'', dob:'', phone:'', email:''}); setPaymentVerified(false); }}>
+                  Create Next Pass
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
