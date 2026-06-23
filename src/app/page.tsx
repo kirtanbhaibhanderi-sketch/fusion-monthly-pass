@@ -165,10 +165,6 @@ function CheckoutContent() {
                 <div className="hero-feature-icon">✓</div>
                 <span>Exclusive premiere invites</span>
               </li>
-              <li className="hero-feature-item">
-                <div className="hero-feature-icon">✓</div>
-                <span>Cancel anytime, no hidden fees</span>
-              </li>
             </ul>
           </div>
 
