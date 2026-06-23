@@ -1,14 +1,13 @@
 'use client';
 
 import { useState, Suspense, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 function LoginForm() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get('redirect');
   const cinemaId = searchParams.get('cinemaId');
@@ -68,6 +67,7 @@ function LoginForm() {
         setError(data.error || 'Invalid credentials');
       }
     } catch (err) {
+      console.error(err);
       setError('Connection error');
     }
     setLoading(false);
@@ -94,6 +94,7 @@ function LoginForm() {
         
         {displayLogoUrl ? (
           <div style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '1.5rem' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '40px', borderRadius: settings.customLogoUrl ? '0' : '20px', objectFit: 'contain' }} />
             {!settings.customLogoUrl && <span style={{ marginLeft: '0.75rem', fontWeight: '800', fontSize: '1.1rem', color: '#111827', letterSpacing: '-0.5px' }}>{settings.cinemaName}</span>}
           </div>
@@ -107,9 +108,10 @@ function LoginForm() {
 
       <form onSubmit={handleLogin}>
         <div className="input-group" style={{ textAlign: 'left' }}>
-          <label style={{ color: 'var(--text-color)' }}>Username</label>
+          <label htmlFor="username" style={{ color: 'var(--text-color)' }}>Username</label>
           <input 
             type="text" 
+            id="username"
             value={username} 
             onChange={(e) => setUsername(e.target.value)} 
             placeholder="admin or cashier" 
@@ -118,9 +120,10 @@ function LoginForm() {
           />
         </div>
         <div className="input-group" style={{ textAlign: 'left' }}>
-          <label style={{ color: 'var(--text-color)' }}>Password</label>
+          <label htmlFor="password" style={{ color: 'var(--text-color)' }}>Password</label>
           <input 
             type="password" 
+            id="password"
             value={password} 
             onChange={(e) => setPassword(e.target.value)} 
             placeholder="••••••••" 

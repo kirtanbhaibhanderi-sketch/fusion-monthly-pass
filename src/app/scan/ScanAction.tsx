@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export default function ScanAction({ passId, usesLeft }: { passId: string, usesLeft: number }) {
+export default function ScanAction({ passId }: { passId: string, usesLeft: number }) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
@@ -27,6 +27,7 @@ export default function ScanAction({ passId, usesLeft }: { passId: string, usesL
         setError(data.error || 'Failed to mark as used');
       }
     } catch (err) {
+      console.error(err);
       setError('An error occurred');
     }
     setLoading(false);

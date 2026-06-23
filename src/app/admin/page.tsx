@@ -27,7 +27,14 @@ export default function AdminDashboard() {
     upiId: '',
     newPin: '',
     customBannerUrl: '',
-    customLogoUrl: ''
+    customLogoUrl: '',
+    whatsappNumber: '',
+    address: '',
+    googleMapsUrl: '',
+    supportEmail: '',
+    themeColor: '#fbbf24',
+    themeStyle: 'DARK',
+    cinemaName: ''
   });
 
   useEffect(() => {
@@ -62,7 +69,15 @@ export default function AdminDashboard() {
                    price: cinemaSettingsData.cinema.price || 449,
                    currency: cinemaSettingsData.cinema.currency || 'INR',
                    customBannerUrl: cinemaSettingsData.cinema.customBannerUrl || '',
-                   customLogoUrl: cinemaSettingsData.cinema.customLogoUrl || ''
+                   customLogoUrl: cinemaSettingsData.cinema.customLogoUrl || '',
+                   whatsappNumber: cinemaSettingsData.cinema.whatsappNumber || '',
+                   address: cinemaSettingsData.cinema.address || '',
+                   googleMapsUrl: cinemaSettingsData.cinema.googleMapsUrl || '',
+                   supportEmail: cinemaSettingsData.cinema.supportEmail || '',
+                   themeColor: cinemaSettingsData.cinema.themeColor || '#fbbf24',
+                   themeStyle: cinemaSettingsData.cinema.themeStyle || 'DARK',
+                   upiId: cinemaSettingsData.cinema.upiId || prev.upiId,
+                   cinemaName: cinemaSettingsData.cinema.name || ''
                  }));
                }
              }
@@ -101,7 +116,15 @@ export default function AdminDashboard() {
             price: settings.price,
             currency: settings.currency,
             customBannerUrl: settings.customBannerUrl,
-            customLogoUrl: settings.customLogoUrl
+            customLogoUrl: settings.customLogoUrl,
+            whatsappNumber: settings.whatsappNumber,
+            address: settings.address,
+            googleMapsUrl: settings.googleMapsUrl,
+            supportEmail: settings.supportEmail,
+            themeColor: settings.themeColor,
+            themeStyle: settings.themeStyle,
+            upiId: settings.upiId,
+            name: settings.cinemaName
           })
         });
         const data = await res.json();
@@ -384,6 +407,73 @@ export default function AdminDashboard() {
 
             {userRole === 'OWNER' && (
               <>
+                <div className="input-group">
+                  <label>Cinema Name</label>
+                  <input 
+                    type="text" 
+                    value={settings.cinemaName} 
+                    onChange={(e) => setSettings({...settings, cinemaName: e.target.value})} 
+                    placeholder="Enter Cinema Name" 
+                  />
+                </div>
+                <div className="input-group">
+                  <label>Receiving UPI ID / Bank Tag</label>
+                  <input 
+                    type="text" 
+                    value={settings.upiId} 
+                    onChange={(e) => setSettings({...settings, upiId: e.target.value})} 
+                    placeholder="e.g. yourupi@bank" 
+                  />
+                  <p style={{ fontSize: '0.8rem', color: '#9ca3af', marginTop: '0.5rem' }}>This updates the checkout QR code for your specific cinema instantly.</p>
+                </div>
+                <div className="input-group">
+                  <label>WhatsApp Contact Number</label>
+                  <input 
+                    type="text" 
+                    value={settings.whatsappNumber} 
+                    onChange={(e) => setSettings({...settings, whatsappNumber: e.target.value})} 
+                    placeholder="e.g. +91 9876543210" 
+                  />
+                </div>
+                <div className="input-group">
+                  <label>Support Email</label>
+                  <input 
+                    type="email" 
+                    value={settings.supportEmail} 
+                    onChange={(e) => setSettings({...settings, supportEmail: e.target.value})} 
+                    placeholder="support@yourcinema.com" 
+                  />
+                </div>
+                <div className="input-group">
+                  <label>Physical Address</label>
+                  <textarea 
+                    value={settings.address} 
+                    onChange={(e) => setSettings({...settings, address: e.target.value})} 
+                    placeholder="123 Main Street..." 
+                    style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', fontFamily: 'inherit', minHeight: '80px' }}
+                  />
+                </div>
+                <div className="input-group">
+                  <label>Google Maps URL</label>
+                  <input 
+                    type="text" 
+                    value={settings.googleMapsUrl} 
+                    onChange={(e) => setSettings({...settings, googleMapsUrl: e.target.value})} 
+                    placeholder="https://maps.google.com/..." 
+                  />
+                </div>
+                <div className="input-group">
+                  <label>Theme Color</label>
+                  <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                    <input 
+                      type="color" 
+                      value={settings.themeColor} 
+                      onChange={(e) => setSettings({...settings, themeColor: e.target.value})} 
+                      style={{ width: '60px', height: '60px', cursor: 'pointer', padding: '0', border: 'none', background: 'transparent', borderRadius: '12px' }}
+                    />
+                    <span style={{ fontFamily: 'monospace' }}>{settings.themeColor}</span>
+                  </div>
+                </div>
                 <div className="input-group">
                   <label>Custom Banner Image URL</label>
                   <input 

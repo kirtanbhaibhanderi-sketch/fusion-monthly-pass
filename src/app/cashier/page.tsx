@@ -111,11 +111,13 @@ export default function CashierPage() {
         // Remove from pending list
         setPendingPasses(prev => prev.filter(p => p.id !== passId));
         // Optionally show success or trigger refetch of stats
+        // eslint-disable-next-line react-hooks/purity
         fetch(`/api/admin/stats?t=${Date.now()}`).then(r => r.json()).then(d => { if (d.success) setStats(d.stats); });
       } else {
         alert('Failed to approve payment.');
       }
     } catch (err) {
+      console.error(err);
       alert('Network error while approving.');
     }
     setApproving(null);
@@ -277,7 +279,7 @@ export default function CashierPage() {
       {userRole === 'OWNER' && (
         <div className="card animate-fade-in" style={{ marginBottom: '2rem' }}>
           <h2 style={{ marginBottom: '1.5rem' }}>My Cinema Branding & Theme</h2>
-          <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>Customize your specific cinema's landing page and pass price.</p>
+          <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>Customize your specific cinema&apos;s landing page and pass price.</p>
           
           {settingsSuccess && <div style={{ color: 'var(--success)', marginBottom: '1rem', padding: '0.5rem', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '8px' }}>{settingsSuccess}</div>}
           {settingsError && <div style={{ color: 'var(--danger)', marginBottom: '1rem' }}>{settingsError}</div>}
@@ -431,7 +433,7 @@ export default function CashierPage() {
           {showScanner ? (
             <div className="card animate-fade-in" style={{ marginBottom: '2rem' }}>
               <h2 style={{ textAlign: 'center', marginBottom: '1rem' }}>Scan VIP Pass</h2>
-              <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '2rem' }}>Point your camera at the customer's QR Code.</p>
+              <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '2rem' }}>Point your camera at the customer&apos;s QR Code.</p>
               <Scanner />
             </div>
           ) : !passData ? (
@@ -495,6 +497,7 @@ export default function CashierPage() {
                 <p style={{ color: '#fbbf24', fontSize: '0.75rem', textAlign: 'left' }}>Valid at: {passData.pass.cinema?.name || 'Fusion Cinemas'}</p>
                 
                 <div className="pass-qr">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={passData.pass.qrCodeUrl} alt="QR Code" width="120" height="120" />
                 </div>
                 <p style={{ fontSize: '0.8rem', fontFamily: 'monospace', color: '#9ca3af', letterSpacing: '2px' }}>ID: {passData.pass.id.split('-')[0].toUpperCase()}</p>

@@ -27,7 +27,7 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(new URL('/cashier', request.url));
       }
 
-    } catch (err) {
+    } catch {
       // Invalid or expired token
       return NextResponse.redirect(new URL('/login', request.url));
     }
@@ -44,7 +44,7 @@ export async function middleware(request: NextRequest) {
         } else {
           return NextResponse.redirect(new URL('/cashier', request.url));
         }
-      } catch (err) {}
+      } catch {}
     }
   }
 

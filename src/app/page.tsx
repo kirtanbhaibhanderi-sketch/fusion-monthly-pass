@@ -7,7 +7,6 @@ import Script from 'next/script';
 function CheckoutContent() {
   const searchParams = useSearchParams();
   const cinemaId = searchParams.get('cinemaId');
-  const [cinemaName, setCinemaName] = useState('');
   const [settings, setSettings] = useState({
     price: 449,
     currency: 'INR',
@@ -31,7 +30,7 @@ function CheckoutContent() {
   });
 
   const [step, setStep] = useState(1); // 1 = form, 2 = payment, 3 = success
-  const [passData, setPassData] = useState<any>(null);
+  const [passData, setPassData] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPopup, setShowPopup] = useState(false);
@@ -108,8 +107,8 @@ function CheckoutContent() {
       } else {
         setError(passData.error || 'Failed to submit request.');
       }
-    } catch (err: any) {
-      setError(err.message || 'Request failed');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Request failed');
     }
     setLoading(false);
   };
@@ -163,10 +162,11 @@ function CheckoutContent() {
             )}
             
             {displayLogoUrl ? (
-              <div style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '1.5rem' }}>
+              <h1 style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '1.5rem', margin: 0 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '45px', borderRadius: settings.customLogoUrl ? '0' : '22.5px', objectFit: 'contain' }} />
                 {!settings.customLogoUrl && <span style={{ marginLeft: '0.75rem', fontWeight: '800', fontSize: '1.25rem', color: '#111827', letterSpacing: '-0.5px' }}>{settings.cinemaName}</span>}
-              </div>
+              </h1>
             ) : (
               <h1 className="hero-title" style={{ color: 'var(--text-color)' }}>Unlimited Cinema.<br/>One Monthly Pass.</h1>
             )}
@@ -202,20 +202,20 @@ function CheckoutContent() {
                 {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem', fontSize: '0.9rem' }}>{error}</div>}
 
                 <div className="input-group">
-                  <label style={{ color: 'var(--text-color)' }}>Full Name</label>
-                  <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="John Doe" style={{ color: 'white' }} />
+                  <label htmlFor="name" style={{ color: 'var(--text-color)' }}>Full Name</label>
+                  <input type="text" id="name" name="name" value={formData.name} onChange={handleChange} placeholder="John Doe" style={{ color: 'white' }} />
                 </div>
                 <div className="input-group">
-                  <label style={{ color: 'var(--text-color)' }}>Date of Birth</label>
-                  <input type="date" name="dob" value={formData.dob} onChange={handleChange} style={{ color: 'white' }} />
+                  <label htmlFor="dob" style={{ color: 'var(--text-color)' }}>Date of Birth</label>
+                  <input type="date" id="dob" name="dob" value={formData.dob} onChange={handleChange} style={{ color: 'white' }} />
                 </div>
                 <div className="input-group">
-                  <label style={{ color: 'var(--text-color)' }}>Phone Number</label>
-                  <input type="tel" name="phone" value={formData.phone} onChange={handleChange} placeholder="+1 234 567 8900" style={{ color: 'white' }} />
+                  <label htmlFor="phone" style={{ color: 'var(--text-color)' }}>Phone Number</label>
+                  <input type="tel" id="phone" name="phone" value={formData.phone} onChange={handleChange} placeholder="+1 234 567 8900" style={{ color: 'white' }} />
                 </div>
                 <div className="input-group">
-                  <label style={{ color: 'var(--text-color)' }}>Email Address</label>
-                  <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" style={{ color: 'white' }} />
+                  <label htmlFor="email" style={{ color: 'var(--text-color)' }}>Email Address</label>
+                  <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" style={{ color: 'white' }} />
                 </div>
 
                 <button type="button" className="btn" style={{ width: '100%', marginTop: '0.5rem', background: settings.themeColor, color: '#000' }} onClick={() => handleNext()}>
@@ -275,6 +275,7 @@ function CheckoutContent() {
             <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--text-color)' }}>1. Scan to Pay {settings.currency === 'INR' ? '₹' : '$'}{settings.price}</h3>
             
             <div style={{ background: 'white', padding: '1rem', borderRadius: '12px', display: 'inline-block', marginBottom: '1rem' }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img 
                 src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${settings.upiId}&pn=${encodeURIComponent(settings.cinemaName)}&am=${settings.price}&cu=INR`} 
                 alt="UPI QR Code" 

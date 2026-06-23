@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
 
-export default function PassViewer({ pass }: { pass: any }) {
+export default function PassViewer({ pass }: { pass: Record<string, any> }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
 
@@ -43,10 +43,7 @@ export default function PassViewer({ pass }: { pass: any }) {
     }
   };
 
-  const handleWhatsAppShare = () => {
-    const text = `Hey! Here is my Fusion Cinemas VIP Monthly Pass: ${window.location.href}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-  };
+
 
   const handleNativeShare = async () => {
     const shareData = {
@@ -70,6 +67,7 @@ export default function PassViewer({ pass }: { pass: any }) {
       
       {displayLogoUrl && (
         <div style={{ background: '#ffffff', padding: '0.75rem 1.5rem', borderRadius: '100px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: '2rem' }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={displayLogoUrl} alt="Cinema Logo" style={{ height: '40px', borderRadius: pass.cinema?.customLogoUrl ? '0' : '20px', objectFit: 'contain' }} />
           {!pass.cinema?.customLogoUrl && pass.cinema?.name && <span style={{ marginLeft: '0.75rem', fontWeight: '800', fontSize: '1.1rem', color: '#111827', letterSpacing: '-0.5px' }}>{pass.cinema.name}</span>}
         </div>
@@ -96,6 +94,7 @@ export default function PassViewer({ pass }: { pass: any }) {
           
           {/* QR Code Prominently at the Top */}
           <div style={{ background: '#ffffff', padding: '1rem', borderRadius: '16px', display: 'inline-block', margin: '1rem 0 2rem 0', boxShadow: `0 10px 25px rgba(0,0,0,0.5), 0 0 0 2px ${themeColor}` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={pass.qrCodeUrl} alt="QR Code" style={{ width: '220px', height: '220px', display: 'block' }} />
           </div>
 

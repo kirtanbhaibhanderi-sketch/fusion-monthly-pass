@@ -5,7 +5,7 @@ const SECRET_KEY = new TextEncoder().encode(
   process.env.JWT_SECRET || 'fusion-cinema-super-secret-key-12345'
 );
 
-export async function createSession(payload: any) {
+export async function createSession(payload: Record<string, unknown>) {
   const jwt = await new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -32,6 +32,7 @@ export async function getSession() {
     const { payload } = await jwtVerify(sessionCookie.value, SECRET_KEY);
     return payload as { userId: string; username: string; role: string; cinemaId?: string };
   } catch (err) {
+    console.error('Session verification failed', err);
     return null;
   }
 }
