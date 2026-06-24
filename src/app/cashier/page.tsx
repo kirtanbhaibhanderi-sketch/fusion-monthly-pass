@@ -505,7 +505,7 @@ export default function CashierPage() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '2rem' }}>
                 <a 
-                  href={`https://wa.me/${passData.pass.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello ${passData.pass.name}! 🎬\n\nYour Monthly Cinema Pass is ready! You can view your Digital Card and QR code here:\n\n${typeof window !== 'undefined' ? window.location.origin : ''}/scan?id=${passData.pass.id}\n\nPlease present this QR code at the entrance.`)}`}
+                  href={`https://wa.me/${passData.pass.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello ${passData.pass.name}! \uD83C\uDFAC\n\nYour Monthly Cinema Pass is ready! You can view your Digital Card and QR code here:\n\n${typeof window !== 'undefined' ? window.location.origin : ''}/p/${passData.pass.id}\n\nPlease present this QR code at the entrance.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn" 
