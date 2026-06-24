@@ -76,7 +76,8 @@ function CheckoutContent() {
         .then(res => res.json())
         .then(data => {
           if (data.success && data.cinema) {
-            setSettings({
+            setSettings(prev => ({
+              ...prev,
               price: data.cinema.price || 449,
               currency: data.cinema.currency || 'INR',
               customBannerUrl: data.cinema.customBannerUrl || '',
@@ -89,7 +90,7 @@ function CheckoutContent() {
               address: data.cinema.address || '',
               googleMapsUrl: data.cinema.googleMapsUrl || '',
               supportEmail: data.cinema.supportEmail || ''
-            });
+            }));
           }
         })
         .catch(console.error);
