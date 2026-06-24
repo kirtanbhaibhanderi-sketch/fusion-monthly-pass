@@ -45,6 +45,22 @@ async function main() {
     }
   });
   console.log('Seeded cashier:', cashier.username);
+
+  // Default Cinema — update on every deploy to keep settings in sync
+  const cinema = await prisma.cinema.upsert({
+    where: { name: 'Fusion Cinemas' },
+    update: {
+      whatsappNumber: '9106504001',
+    },
+    create: {
+      name: 'Fusion Cinemas',
+      whatsappNumber: '9106504001',
+      price: 449,
+      currency: 'INR',
+      upiId: 'samparkpandya@okaxis',
+    }
+  });
+  console.log('Seeded cinema:', cinema.name, '| WhatsApp:', cinema.whatsappNumber);
 }
 
 main()
