@@ -142,6 +142,15 @@ export default function AdminDashboard() {
             newPrice: settings.price,
             newCurrency: settings.currency,
             newUpiId: settings.upiId,
+            whatsappNumber: settings.whatsappNumber,
+            cinemaName: settings.cinemaName,
+            customLogoUrl: settings.customLogoUrl,
+            customBannerUrl: settings.customBannerUrl,
+            address: settings.address,
+            supportEmail: settings.supportEmail,
+            googleMapsUrl: settings.googleMapsUrl,
+            themeColor: settings.themeColor,
+            themeStyle: settings.themeStyle
           })
         });
         const data = await res.json();
@@ -380,109 +389,94 @@ export default function AdminDashboard() {
             </div>
 
             {userRole === 'ADMIN' && (
-              <>
-                <div className="input-group">
-                  <label>Receiving UPI ID / Bank Tag</label>
-                  <input 
-                    type="text" 
-                    value={settings.upiId} 
-                    onChange={(e) => setSettings({...settings, upiId: e.target.value})} 
-                    placeholder="samparkpandya@okaxis" 
-                  />
-                  <p style={{ fontSize: '0.8rem', color: '#9ca3af', marginTop: '0.5rem' }}>This updates the checkout QR code instantly.</p>
-                </div>
-
-                <div className="input-group">
-                  <label>Update Password</label>
-                  <input 
-                    type="password" 
-                    value={settings.newPin} 
-                    onChange={(e) => setSettings({...settings, newPin: e.target.value})} 
-                    placeholder="Database password mgmt not implemented in this demo" 
-                    disabled
-                  />
-                </div>
-              </>
+              <div className="input-group">
+                <label>Update Password</label>
+                <input 
+                  type="password" 
+                  value={settings.newPin} 
+                  onChange={(e) => setSettings({...settings, newPin: e.target.value})} 
+                  placeholder="Database password mgmt not implemented in this demo" 
+                  disabled
+                />
+              </div>
             )}
 
-            {userRole === 'OWNER' && (
-              <>
-                <div className="input-group">
-                  <label>Cinema Name</label>
-                  <input 
-                    type="text" 
-                    value={settings.cinemaName} 
-                    onChange={(e) => setSettings({...settings, cinemaName: e.target.value})} 
-                    placeholder="Enter Cinema Name" 
-                  />
-                </div>
-                <div className="input-group">
-                  <label>Receiving UPI ID / Bank Tag</label>
-                  <input 
-                    type="text" 
-                    value={settings.upiId} 
-                    onChange={(e) => setSettings({...settings, upiId: e.target.value})} 
-                    placeholder="e.g. yourupi@bank" 
-                  />
-                  <p style={{ fontSize: '0.8rem', color: '#9ca3af', marginTop: '0.5rem' }}>This updates the checkout QR code for your specific cinema instantly.</p>
-                </div>
-                <div className="input-group">
-                  <label>WhatsApp Contact Number</label>
-                  <input 
-                    type="text" 
-                    value={settings.whatsappNumber} 
-                    onChange={(e) => setSettings({...settings, whatsappNumber: e.target.value})} 
-                    placeholder="e.g. +91 9876543210" 
-                  />
-                </div>
-                <div className="input-group">
-                  <label>Support Email</label>
-                  <input 
-                    type="email" 
-                    value={settings.supportEmail} 
-                    onChange={(e) => setSettings({...settings, supportEmail: e.target.value})} 
-                    placeholder="support@yourcinema.com" 
-                  />
-                </div>
-                <div className="input-group">
-                  <label>Physical Address</label>
-                  <textarea 
-                    value={settings.address} 
-                    onChange={(e) => setSettings({...settings, address: e.target.value})} 
-                    placeholder="123 Main Street..." 
-                    style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', fontFamily: 'inherit', minHeight: '80px' }}
-                  />
-                </div>
-                <div className="input-group">
-                  <label>Google Maps URL</label>
-                  <input 
-                    type="text" 
-                    value={settings.googleMapsUrl} 
-                    onChange={(e) => setSettings({...settings, googleMapsUrl: e.target.value})} 
-                    placeholder="https://maps.google.com/..." 
-                  />
-                </div>
-                <div className="input-group">
-                  <label>Theme Color</label>
-                  <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                    <input 
-                      type="color" 
-                      value={settings.themeColor} 
-                      onChange={(e) => setSettings({...settings, themeColor: e.target.value})} 
-                      style={{ width: '60px', height: '60px', cursor: 'pointer', padding: '0', border: 'none', background: 'transparent', borderRadius: '12px' }}
-                    />
-                    <span style={{ fontFamily: 'monospace' }}>{settings.themeColor}</span>
-                  </div>
-                </div>
-                <div className="input-group">
-                  <label>Custom Banner Image URL</label>
-                  <input 
-                    type="text" 
-                    value={settings.customBannerUrl} 
-                    onChange={(e) => setSettings({...settings, customBannerUrl: e.target.value})} 
-                    placeholder="https://example.com/banner.jpg" 
-                  />
-                </div>
+            <div className="input-group">
+              <label>Cinema Name</label>
+              <input 
+                type="text" 
+                value={settings.cinemaName} 
+                onChange={(e) => setSettings({...settings, cinemaName: e.target.value})} 
+                placeholder="Enter Cinema Name" 
+              />
+            </div>
+            <div className="input-group">
+              <label>Receiving UPI ID / Bank Tag</label>
+              <input 
+                type="text" 
+                value={settings.upiId} 
+                onChange={(e) => setSettings({...settings, upiId: e.target.value})} 
+                placeholder="e.g. yourupi@bank" 
+              />
+              <p style={{ fontSize: '0.8rem', color: '#9ca3af', marginTop: '0.5rem' }}>This updates the checkout QR code for your specific cinema instantly.</p>
+            </div>
+            <div className="input-group">
+              <label>WhatsApp Contact Number</label>
+              <input 
+                type="text" 
+                value={settings.whatsappNumber} 
+                onChange={(e) => setSettings({...settings, whatsappNumber: e.target.value})} 
+                placeholder="e.g. +91 9876543210" 
+              />
+            </div>
+            <div className="input-group">
+              <label>Support Email</label>
+              <input 
+                type="email" 
+                value={settings.supportEmail} 
+                onChange={(e) => setSettings({...settings, supportEmail: e.target.value})} 
+                placeholder="support@yourcinema.com" 
+              />
+            </div>
+            <div className="input-group">
+              <label>Physical Address</label>
+              <textarea 
+                value={settings.address} 
+                onChange={(e) => setSettings({...settings, address: e.target.value})} 
+                placeholder="123 Main Street..." 
+                style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', fontFamily: 'inherit', minHeight: '80px' }}
+              />
+            </div>
+            <div className="input-group">
+              <label>Google Maps URL</label>
+              <input 
+                type="text" 
+                value={settings.googleMapsUrl} 
+                onChange={(e) => setSettings({...settings, googleMapsUrl: e.target.value})} 
+                placeholder="https://maps.google.com/..." 
+              />
+            </div>
+            <div className="input-group">
+              <label>Theme Color</label>
+              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                <input 
+                  type="color" 
+                  value={settings.themeColor} 
+                  onChange={(e) => setSettings({...settings, themeColor: e.target.value})} 
+                  style={{ width: '60px', height: '60px', cursor: 'pointer', padding: '0', border: 'none', background: 'transparent', borderRadius: '12px' }}
+                />
+                <span style={{ fontFamily: 'monospace' }}>{settings.themeColor}</span>
+              </div>
+            </div>
+            <div className="input-group">
+              <label>Custom Banner Image URL</label>
+              <input 
+                type="text" 
+                value={settings.customBannerUrl} 
+                onChange={(e) => setSettings({...settings, customBannerUrl: e.target.value})} 
+                placeholder="https://example.com/banner.jpg" 
+              />
+            </div>
                 <div className="input-group">
                   <label>Custom Logo Image URL</label>
                   <input 
@@ -492,8 +486,6 @@ export default function AdminDashboard() {
                     placeholder="https://example.com/logo.png" 
                   />
                 </div>
-              </>
-            )}
 
             <button type="submit" className="btn btn-success" style={{ width: '100%', marginTop: '1rem' }} disabled={loading}>
               {loading ? 'Saving...' : 'Save Settings'}

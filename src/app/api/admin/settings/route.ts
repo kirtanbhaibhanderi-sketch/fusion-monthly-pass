@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { newPrice, newCurrency, newUpiId } = body;
+    const { newPrice, newCurrency, newUpiId, whatsappNumber, cinemaName, customLogoUrl, customBannerUrl, address, supportEmail, googleMapsUrl, themeColor, themeStyle } = body;
 
     const settings = await prisma.systemSettings.findUnique({
       where: { id: 'global' },
@@ -57,6 +57,28 @@ export async function POST(req: Request) {
         upiId: newUpiId || settings!.upiId,
       },
     });
+
+    // Also update default cinema if it exists
+    const defaultCinema = await prisma.cinema.findFirst();
+    if (defaultCinema) {
+      await prisma.cinema.update({
+        where: { id: defaultCinema.id },
+        data: {
+          whatsappNumber: whatsappNumber !== undefined ? whatsappNumber : defaultCinema.whatsappNumber,
+          name: cinemaName || defaultCinema.name,
+          customLogoUrl: customLogoUrl !== undefined ? customLogoUrl : defaultCinema.customLogoUrl,
+          customBannerUrl: customBannerUrl !== undefined ? customBannerUrl : defaultCinema.customBannerUrl,
+          address: address !== undefined ? address : defaultCinema.address,
+          supportEmail: supportEmail !== undefined ? supportEmail : defaultCinema.supportEmail,
+          googleMapsUrl: googleMapsUrl !== undefined ? googleMapsUrl : defaultCinema.googleMapsUrl,
+          themeColor: themeColor || defaultCinema.themeColor,
+          themeStyle: themeStyle || defaultCinema.themeStyle,
+          price: newPrice !== undefined ? Number(newPrice) : defaultCinema.price,
+          currency: newCurrency || defaultCinema.currency,
+          upiId: newUpiId || defaultCinema.upiId
+        }
+      });
+    }
 
     return NextResponse.json({ success: true, settings: updatedSettings });
   } catch (error) {
