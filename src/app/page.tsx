@@ -19,7 +19,8 @@ function CheckoutContent() {
     whatsappNumber: '',
     address: '',
     googleMapsUrl: '',
-    supportEmail: ''
+    supportEmail: '',
+    defaultCinemaId: null as string | null
   });
 
   const [formData, setFormData] = useState({
@@ -43,7 +44,30 @@ function CheckoutContent() {
     fetch('/api/admin/settings')
       .then(res => res.json())
       .then(data => {
-        if (!data.error) setSettings(prev => ({ ...prev, price: data.price, currency: data.currency, upiId: data.upiId || prev.upiId }));
+        if (!data.error) {
+          if (!cinemaId) {
+            // Apply fallback cinema settings
+            setSettings(prev => ({
+              ...prev,
+              price: data.price,
+              currency: data.currency,
+              upiId: data.upiId,
+              whatsappNumber: data.whatsappNumber || '',
+              cinemaName: data.cinemaName || 'Fusion Cinemas',
+              address: data.address || '',
+              customBannerUrl: data.customBannerUrl || '',
+              customLogoUrl: data.customLogoUrl || '',
+              themeColor: data.themeColor || '#fbbf24',
+              themeStyle: data.themeStyle || 'DARK',
+              googleMapsUrl: data.googleMapsUrl || '',
+              supportEmail: data.supportEmail || '',
+              defaultCinemaId: data.defaultCinemaId
+            }));
+          } else {
+            // Apply global settings only
+            setSettings(prev => ({ ...prev, price: data.price, currency: data.currency, upiId: data.upiId || prev.upiId }));
+          }
+        }
       })
       .catch(console.error);
 
@@ -89,7 +113,7 @@ function CheckoutContent() {
       const payload = { 
         ...formData, 
         pricePaid: settings.price, 
-        cinemaId,
+        cinemaId: cinemaId || settings.defaultCinemaId,
         isCashier: false,
         isPaid: false // Mark as pending
       };

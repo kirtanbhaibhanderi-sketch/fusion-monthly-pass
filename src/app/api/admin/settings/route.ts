@@ -8,12 +8,23 @@ export async function GET() {
     const settings = await prisma.systemSettings.findUnique({
       where: { id: 'global' },
     });
-    
+    const defaultCinema = await prisma.cinema.findFirst();
+
     // We omit adminPin for the public GET route since the checkout page needs price/currency/upiId
     return NextResponse.json({
-      price: settings?.price || 449,
-      currency: settings?.currency || 'INR',
-      upiId: settings?.upiId || 'samparkpandya@okaxis',
+      price: defaultCinema?.price || settings?.price || 449,
+      currency: defaultCinema?.currency || settings?.currency || 'INR',
+      upiId: defaultCinema?.upiId || settings?.upiId || 'samparkpandya@okaxis',
+      whatsappNumber: defaultCinema?.whatsappNumber || '',
+      cinemaName: defaultCinema?.name || 'Fusion Cinemas',
+      address: defaultCinema?.address || '',
+      customBannerUrl: defaultCinema?.customBannerUrl || '',
+      customLogoUrl: defaultCinema?.customLogoUrl || '',
+      themeColor: defaultCinema?.themeColor || '#fbbf24',
+      themeStyle: defaultCinema?.themeStyle || 'DARK',
+      googleMapsUrl: defaultCinema?.googleMapsUrl || '',
+      defaultCinemaId: defaultCinema?.id || null,
+      supportEmail: defaultCinema?.supportEmail || ''
     });
   } catch (error) {
     console.error('Error fetching settings:', error);
