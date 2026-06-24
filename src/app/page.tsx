@@ -167,7 +167,7 @@ function CheckoutContent() {
       }}
     >
       {/* Top Left Header / Brand */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', marginBottom: '2rem' }}>
+      <div style={{ position: 'fixed', top: '1.5rem', left: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', zIndex: 50 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           {displayLogoUrl && (
             /* eslint-disable-next-line @next/next/no-img-element */
@@ -181,13 +181,13 @@ function CheckoutContent() {
         </div>
         
         {settings.cinemaName && (
-          <div style={{ marginTop: '0.75rem', background: 'rgba(255,255,255,0.1)', padding: '0.4rem 1rem', borderRadius: '20px', display: 'inline-block', color: settings.themeColor, fontWeight: 'bold', fontSize: '0.85rem' }}>
+          <div style={{ marginTop: '0.75rem', background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)', padding: '0.4rem 1rem', borderRadius: '20px', display: 'inline-block', color: settings.themeColor, fontWeight: 'bold', fontSize: '0.85rem', border: '1px solid rgba(255,255,255,0.1)' }}>
             📍 Valid at {settings.cinemaName}
           </div>
         )}
       </div>
       
-      <div style={{ paddingTop: '4rem' }}>
+      <div style={{ paddingTop: '2rem', width: '100%' }}>
       {step < 3 ? (
         <div className="responsive-grid w-full">
           {error && <div style={{ color: '#ef4444', marginBottom: '1rem' }}>{error}</div>}
