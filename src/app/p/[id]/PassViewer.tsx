@@ -180,7 +180,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
             <div style={{ flex: 1, padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
               <div style={{ fontSize: '0.9rem', color: '#e5e7eb', letterSpacing: '1px', fontWeight: '600', marginBottom: '0.5rem' }}>ONLY AT</div>
               <div style={{ fontSize: '2.5rem', fontWeight: '900', color: '#fbbf24' }}>
-                {settings?.currency === 'INR' ? '₹' : '$'}{pass.cinema?.price || '449'}/-
+                {pass.cinema?.currency === 'USD' ? '$' : '₹'}{pass.cinema?.price || '449'}/-
               </div>
             </div>
           </div>
