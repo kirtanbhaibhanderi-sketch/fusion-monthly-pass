@@ -150,20 +150,9 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={displayLogoUrl} alt="Fusion Cinemas Logo" style={{ height: '32px', objectFit: 'contain' }} />
                     ) : (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4Z" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          <path d="M2 8H22" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          <path d="M2 16H22" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          <path d="M6 4V8" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          <path d="M6 16V20" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          <path d="M10 4V8" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          <path d="M10 16V20" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          <path d="M14 4V8" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          <path d="M14 16V20" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          <path d="M18 4V8" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          <path d="M18 16V20" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/fusion-logo.jpg" alt="Fusion Cinemas Logo" style={{ height: '36px', objectFit: 'contain', borderRadius: '4px' }} />
                         <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '900', letterSpacing: '2px', color: '#ffffff', textTransform: 'uppercase' }}>
                           FUSION CINEMAS
                         </h2>
