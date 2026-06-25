@@ -313,62 +313,65 @@ function CheckoutContent() {
             <div style={{ background: 'white', padding: '1rem', borderRadius: '12px', display: 'inline-block', marginBottom: '1rem' }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img 
-                src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${settings.upiId}&pn=${encodeURIComponent(settings.cinemaName)}&am=${settings.price}&cu=INR`} 
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`upi://pay?pa=${settings.upiId}&pn=${settings.cinemaName}&am=${settings.price}&cu=INR&tn=Monthly VIP Pass`)}`} 
                 alt="UPI QR Code" 
                 style={{ width: '150px', height: '150px' }}
               />
             </div>
             <div style={{ fontSize: '0.9rem', color: '#9ca3af', fontFamily: 'monospace', marginBottom: '1rem' }}>UPI ID: {settings.upiId}</div>
             
-            {/* Pay via UPI App Button (Professional Gateway Style) */}
-            <a 
-              href={`upi://pay?pa=${settings.upiId}&pn=${encodeURIComponent(settings.cinemaName)}&am=${settings.price}&cu=INR&tn=${encodeURIComponent('Monthly VIP Pass')}`}
-              style={{ 
-                width: '100%', 
-                background: '#ffffff', 
-                color: '#374151', 
-                display: 'flex', 
-                flexDirection: 'column',
-                justifyContent: 'center', 
-                alignItems: 'center', 
-                gap: '0.4rem', 
-                border: '1px solid #e5e7eb', 
-                borderRadius: '12px',
-                padding: '0.8rem',
-                textDecoration: 'none', 
-                marginTop: '0.5rem',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              <span style={{ fontSize: '0.8rem', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '1px' }}>Pay securely with any UPI App</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-                {/* GPay Fake Logo */}
-                <span style={{ fontSize: '1rem', fontWeight: '600', letterSpacing: '-0.5px' }}>
-                  <span style={{ color: '#4285F4' }}>G</span>
-                  <span style={{ color: '#5F6368' }}>Pay</span>
-                </span>
-                
-                {/* PhonePe Fake Logo */}
-                <span style={{ fontSize: '1rem', fontWeight: '800', color: '#5f259f', letterSpacing: '-0.5px' }}>
-                  PhonePe
-                </span>
-                
-                {/* Paytm Fake Logo */}
-                <span style={{ fontSize: '1rem', fontWeight: '900', color: '#002970', letterSpacing: '-0.5px' }}>
-                  Pay<span style={{ color: '#00baf2' }}>tm</span>
-                </span>
-
-                <div style={{ width: '1px', height: '14px', background: '#e5e7eb' }}></div>
-
-                {/* UPI Official Logo Style */}
-                <span style={{ fontSize: '1rem', fontWeight: '900', fontStyle: 'italic', letterSpacing: '1px' }}>
-                  <span style={{ color: '#f57f20' }}>U</span>
-                  <span style={{ color: '#4db749' }}>P</span>
-                  <span style={{ color: '#f57f20' }}>I</span>
-                </span>
+            {/* Razorpay-style Square UPI Buttons */}
+            <div style={{ marginTop: '1rem' }}>
+              <div style={{ fontSize: '0.8rem', fontWeight: '600', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.8rem', textAlign: 'center' }}>
+                Or Pay instantly using
               </div>
-            </a>
+              <div style={{ display: 'flex', gap: '0.8rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                
+                {/* GPay Square */}
+                <a 
+                  href={`upi://pay?pa=${settings.upiId}&pn=${encodeURIComponent(settings.cinemaName)}&am=${settings.price}&cu=INR&tn=${encodeURIComponent('Monthly VIP Pass')}`}
+                  style={{ width: '70px', height: '70px', background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', transition: 'transform 0.2s ease' }}
+                >
+                  <span style={{ fontSize: '1.2rem', fontWeight: '700', letterSpacing: '-0.5px' }}>
+                    <span style={{ color: '#4285F4' }}>G</span>
+                    <span style={{ color: '#5F6368' }}>Pay</span>
+                  </span>
+                </a>
+
+                {/* PhonePe Square */}
+                <a 
+                  href={`upi://pay?pa=${settings.upiId}&pn=${encodeURIComponent(settings.cinemaName)}&am=${settings.price}&cu=INR&tn=${encodeURIComponent('Monthly VIP Pass')}`}
+                  style={{ width: '70px', height: '70px', background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', transition: 'transform 0.2s ease' }}
+                >
+                  <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#5f259f', letterSpacing: '-0.5px' }}>
+                    PhonePe
+                  </span>
+                </a>
+
+                {/* Paytm Square */}
+                <a 
+                  href={`upi://pay?pa=${settings.upiId}&pn=${encodeURIComponent(settings.cinemaName)}&am=${settings.price}&cu=INR&tn=${encodeURIComponent('Monthly VIP Pass')}`}
+                  style={{ width: '70px', height: '70px', background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', transition: 'transform 0.2s ease' }}
+                >
+                  <span style={{ fontSize: '0.9rem', fontWeight: '900', color: '#002970', letterSpacing: '-0.5px' }}>
+                    Pay<span style={{ color: '#00baf2' }}>tm</span>
+                  </span>
+                </a>
+
+                {/* Generic UPI Square */}
+                <a 
+                  href={`upi://pay?pa=${settings.upiId}&pn=${encodeURIComponent(settings.cinemaName)}&am=${settings.price}&cu=INR&tn=${encodeURIComponent('Monthly VIP Pass')}`}
+                  style={{ width: '70px', height: '70px', background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', transition: 'transform 0.2s ease' }}
+                >
+                  <span style={{ fontSize: '1.2rem', fontWeight: '900', fontStyle: 'italic', letterSpacing: '1px' }}>
+                    <span style={{ color: '#f57f20' }}>U</span>
+                    <span style={{ color: '#4db749' }}>P</span>
+                    <span style={{ color: '#f57f20' }}>I</span>
+                  </span>
+                </a>
+
+              </div>
+            </div>
           </div>
 
           <div style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '16px', marginBottom: '2rem' }}>
