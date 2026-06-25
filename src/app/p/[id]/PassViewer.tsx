@@ -146,26 +146,8 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                 </div>
               </div>
 
-              {/* Middle Row: Luxury Icon / "Chip" Area */}
-              <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
-                <div style={{ 
-                  width: '45px', 
-                  height: '35px', 
-                  background: 'linear-gradient(135deg, #fcd34d 0%, #d97706 100%)', 
-                  borderRadius: '6px',
-                  opacity: 0.9,
-                  boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.5), 0 4px 10px rgba(0,0,0,0.5)',
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  position: 'relative'
-                }}>
-                  {/* Faux Chip Details */}
-                  <div style={{ position: 'absolute', width: '1px', height: '100%', background: 'rgba(0,0,0,0.2)', left: '30%' }}></div>
-                  <div style={{ position: 'absolute', width: '1px', height: '100%', background: 'rgba(0,0,0,0.2)', right: '30%' }}></div>
-                  <div style={{ position: 'absolute', width: '100%', height: '1px', background: 'rgba(0,0,0,0.2)', top: '40%' }}></div>
-                </div>
-              </div>
+              {/* Middle Row Spacer (Instead of Chip) */}
+              <div style={{ flex: 1 }}></div>
 
               {/* Bottom Row: Name (Left) and Allowance (Right) */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', width: '100%' }}>
