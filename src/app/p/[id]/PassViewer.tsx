@@ -206,6 +206,19 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
           🔗 Share VIP Link
         </button>
       </div>
+
+      {/* Terms and Conditions */}
+      <div style={{ width: '100%', maxWidth: '400px', marginTop: '2rem', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
+        <h4 style={{ fontSize: '0.8rem', color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '2px', marginBottom: '1rem', textAlign: 'center' }}>Terms & Conditions</h4>
+        <ul style={{ fontSize: '0.7rem', color: '#9ca3af', lineHeight: '1.6', margin: 0, paddingLeft: '1.2rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          <li>This digital pass is valid only for the named Pass Holder and cannot be transferred.</li>
+          <li>Valid for {pass.totalLimit} regular 2D movie screenings within 30 days of purchase.</li>
+          <li>Not valid for special premieres, 3D, IMAX, or VIP recliner seating unless specified.</li>
+          <li>Pass must be presented with a valid matching Photo ID at the Box Office.</li>
+          <li>Unused movie tickets do not roll over to the next month.</li>
+          <li>Management reserves the right to revoke the pass without refund in case of misuse.</li>
+        </ul>
+      </div>
       
     </div>
   );
