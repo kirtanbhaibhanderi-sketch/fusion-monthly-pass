@@ -152,7 +152,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                     ) : (
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src="/fusion-logo.jpg" alt="Fusion Cinemas Logo" style={{ height: '36px', objectFit: 'contain', borderRadius: '4px' }} />
+                        <img src="/fusion-logo-transparent.png" alt="Fusion Cinemas Logo" style={{ height: '36px', objectFit: 'contain' }} />
                         <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '900', letterSpacing: '2px', color: '#ffffff', textTransform: 'uppercase' }}>
                           FUSION CINEMAS
                         </h2>
