@@ -128,11 +128,11 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                 
                 {/* Embossed Name (Top Left) */}
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: '0.6rem', color: '#9ca3af', fontWeight: '600', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '0.3rem' }}>
+                  <span style={{ fontSize: '0.65rem', color: '#9ca3af', fontWeight: '600', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '0.3rem' }}>
                     Pass Holder
                   </span>
                   <span style={{ 
-                    fontSize: '1.4rem', 
+                    fontSize: '1.5rem', 
                     fontWeight: '800', 
                     letterSpacing: '3px', 
                     color: '#e5e7eb',
@@ -143,20 +143,15 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                   </span>
                 </div>
                 
-                {/* Branding and Title (Top Right) */}
+                {/* Prominent Fusion Cinemas Branding (Top Right) */}
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', textAlign: 'right' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.5rem', gap: '0.4rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.4rem', gap: '0.5rem' }}>
                     {displayLogoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={displayLogoUrl} alt="Cinema Logo" style={{ height: '28px', objectFit: 'contain' }} />
-                    ) : pass.cinema?.name ? (
-                      <h2 style={{ margin: 0, fontSize: '0.9rem', fontWeight: '900', letterSpacing: '2px', color: '#ffffff', textTransform: 'uppercase' }}>
-                        {pass.cinema.name}
-                      </h2>
+                      <img src={displayLogoUrl} alt="Fusion Cinemas Logo" style={{ height: '32px', objectFit: 'contain' }} />
                     ) : (
-                      // Beautiful Fallback Branding
-                      <>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                           <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4Z" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                           <path d="M2 8H22" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                           <path d="M2 16H22" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -169,18 +164,15 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                           <path d="M18 4V8" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                           <path d="M18 16V20" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
-                        <h2 style={{ margin: 0, fontSize: '0.9rem', fontWeight: '900', letterSpacing: '2px', color: '#ffffff', textTransform: 'uppercase' }}>
+                        <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '900', letterSpacing: '2px', color: '#ffffff', textTransform: 'uppercase' }}>
                           FUSION CINEMAS
                         </h2>
-                      </>
+                      </div>
                     )}
                   </div>
-                  <h3 style={{ margin: 0, fontSize: '0.55rem', letterSpacing: '4px', fontWeight: '700', color: '#fbbf24', textTransform: 'uppercase' }}>
-                    Exclusive VIP
+                  <h3 style={{ margin: 0, fontSize: '0.65rem', letterSpacing: '4px', fontWeight: '700', color: '#fbbf24', textTransform: 'uppercase' }}>
+                    Exclusive VIP PASS
                   </h3>
-                  <h1 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', letterSpacing: '1px', color: '#ffffff' }}>
-                    MONTHLY PASS
-                  </h1>
                 </div>
 
               </div>
@@ -188,7 +180,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
               {/* BOTTOM ROW: QR Code (Left) and Allowance (Right) */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', width: '100%' }}>
                 
-                {/* Sleek QR Code (Bottom Left) */}
+                {/* Bigger Sleek QR Code (Bottom Left) */}
                 <div style={{ 
                   background: '#ffffff', 
                   padding: '0.4rem', 
@@ -197,7 +189,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                   boxShadow: '0 15px 30px rgba(0,0,0,0.6), 0 0 0 1px rgba(251, 191, 36, 0.4)'
                 }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={pass.qrCodeUrl} alt="QR Code" style={{ width: '100px', height: '100px', display: 'block' }} />
+                  <img src={pass.qrCodeUrl} alt="QR Code" style={{ width: '130px', height: '130px', display: 'block' }} />
                 </div>
 
                 {/* Sleek Allowance Indicator (Bottom Right) */}
