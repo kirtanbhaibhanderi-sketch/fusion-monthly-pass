@@ -254,6 +254,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                   <li>Must present matching Photo ID at the Box Office.</li>
                   <li>Unused tickets expire at the end of the 30-day period.</li>
                   <li>Management reserves the right to revoke pass for misuse.</li>
+                  <li style={{ color: '#fbbf24', marginTop: '0.2rem' }}>Support WhatsApp: +91 9106504001</li>
                 </ul>
               </div>
 
