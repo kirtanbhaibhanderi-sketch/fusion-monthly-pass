@@ -64,8 +64,6 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
 
   const [isFlipped, setIsFlipped] = useState(false);
 
-  const [isFlipped, setIsFlipped] = useState(false);
-
   return (
     <div className="container" style={{ ...themeStyles, backgroundColor: '#020617', color: 'var(--text-color)', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem 1rem' }}>
       
