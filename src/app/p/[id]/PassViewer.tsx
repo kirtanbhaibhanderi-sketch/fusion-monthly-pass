@@ -83,46 +83,59 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
         ref={cardRef}
         className="pass-card animate-fade-in" 
         style={{ 
-          maxWidth: '400px', 
+          maxWidth: '600px', 
           width: '100%',
           margin: '0 auto 2rem auto',
-          textAlign: 'center',
-          background: 'var(--card-bg)'
+          padding: 0,
+          background: 'transparent',
+          border: 'none',
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)',
+          overflow: 'hidden',
+          position: 'relative'
         }}
       >
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ fontSize: '0.8rem', color: themeColor, letterSpacing: '3px', textTransform: 'uppercase', marginBottom: '0.5rem', fontWeight: 'bold' }}>
-            VIP Member
-          </div>
-          <h2 style={{ fontSize: '2.5rem', fontWeight: '900', marginBottom: '0.5rem', letterSpacing: '1px', textTransform: 'uppercase', background: `linear-gradient(135deg, ${themeColor}, #d97706)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-            Pass
-          </h2>
-          
-          {/* QR Code Prominently at the Top */}
-          <div style={{ background: '#ffffff', padding: '1rem', borderRadius: '16px', display: 'inline-block', margin: '1rem 0 2rem 0', boxShadow: `0 10px 25px rgba(0,0,0,0.5), 0 0 0 2px ${themeColor}` }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={pass.qrCodeUrl} alt="QR Code" style={{ width: '220px', height: '220px', display: 'block' }} />
-          </div>
+        {/* Background Image */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img 
+          src="/fusion-pass-bg.jpg" 
+          alt="Digital Movie Pass" 
+          style={{ width: '100%', height: 'auto', display: 'block' }} 
+        />
+        
+        {/* Pass Holder Name Overlay */}
+        <div style={{ 
+          position: 'absolute', 
+          top: '46.5%', 
+          left: '26%', 
+          width: '70%',
+          textAlign: 'left',
+          fontSize: 'clamp(0.8rem, 3vw, 1.3rem)', 
+          fontWeight: '700', 
+          letterSpacing: '2px', 
+          textTransform: 'uppercase', 
+          color: '#ffffff',
+          textShadow: '1px 1px 2px rgba(0,0,0,0.8)'
+        }}>
+          {pass.name}
+        </div>
+      </div>
 
-          <h3 style={{ fontSize: '1.75rem', marginBottom: '0.5rem', fontWeight: '600', color: 'var(--text-color)' }}>{pass.name}</h3>
-          
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'center', marginBottom: '1.5rem' }}>
-            <div style={{ padding: '0.5rem 1rem', background: isLight ? 'rgba(0,0,0,0.05)' : 'rgba(251, 191, 36, 0.1)', border: `1px solid ${themeColor}40`, borderRadius: '20px', display: 'inline-block' }}>
-              <span style={{ color: themeColor, fontWeight: '600', fontSize: '0.9rem' }}>
-                📍 Valid at: {pass.cinema?.name || 'Fusion Cinemas'}
-              </span>
-            </div>
+      {/* QR Code Prominently Below the Card */}
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '2rem', background: 'rgba(255,255,255,0.05)', padding: '2rem', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)', width: '100%', maxWidth: '400px' }}>
+        <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-color)' }}>Scan at Cinema Box Office</h3>
+        <div style={{ background: '#ffffff', padding: '1rem', borderRadius: '16px', display: 'inline-block', boxShadow: `0 10px 25px rgba(0,0,0,0.5), 0 0 0 2px ${themeColor}` }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={pass.qrCodeUrl} alt="QR Code" style={{ width: '220px', height: '220px', display: 'block' }} />
+        </div>
+        
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '3rem', width: '100%', marginTop: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1.5rem' }}>
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '0.8rem', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '1px' }}>Total</div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-color)' }}>{pass.totalLimit}</div>
           </div>
-          
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '3rem', marginTop: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1.5rem' }}>
-            <div>
-              <div style={{ fontSize: '0.8rem', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '1px' }}>Total</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-color)' }}>{pass.totalLimit}</div>
-            </div>
-            <div>
-              <div style={{ fontSize: '0.8rem', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '1px' }}>Remaining</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: pass.usesLeft > 0 ? themeColor : 'var(--danger)' }}>{pass.usesLeft}</div>
-            </div>
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '0.8rem', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '1px' }}>Remaining</div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: pass.usesLeft > 0 ? themeColor : 'var(--danger)' }}>{pass.usesLeft}</div>
           </div>
         </div>
       </div>
