@@ -78,12 +78,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
           position: 'relative'
         }}
       >
-        {/* Animated Tap Indicator */}
-        {!isFlipped && (
-          <div style={{ position: 'absolute', top: '-30px', right: '10px', color: '#9ca3af', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.5rem', zIndex: 50, animation: 'pulse 2s infinite' }}>
-            <span>Tap to flip</span> 👆
-          </div>
-        )}
+
 
         <div 
           ref={cardRef}
