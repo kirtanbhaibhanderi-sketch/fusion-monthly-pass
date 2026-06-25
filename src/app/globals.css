@@ -353,12 +353,46 @@ body {
 .responsive-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 3rem;
+  gap: 2rem;
   align-items: center;
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    padding-right: 0;
+    text-align: center;
+    margin-top: 5rem;
+  }
+  .hero-feature-list {
+    align-items: center;
+  }
+  .hero-title {
+    font-size: 2.2rem;
+    margin-bottom: 1rem;
+  }
+  .hero-subtitle {
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+  }
+  .glass-panel {
+    padding: 1.5rem;
+    border-radius: 16px;
+  }
+  .container {
+    padding: 1rem;
+  }
+  .brand-header {
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+    margin-bottom: 2rem;
+    align-items: center !important;
+  }
 }
 
 @media (min-width: 1024px) {
   .responsive-grid {
     grid-template-columns: 1fr 1fr;
+    gap: 4rem;
   }
 }

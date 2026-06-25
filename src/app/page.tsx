@@ -167,7 +167,7 @@ function CheckoutContent() {
       }}
     >
       {/* Top Left Header / Brand */}
-      <div style={{ position: 'fixed', top: '1.5rem', left: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', zIndex: 50 }}>
+      <div className="brand-header" style={{ position: 'absolute', top: '1.5rem', left: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', zIndex: 50 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           {displayLogoUrl && (
             /* eslint-disable-next-line @next/next/no-img-element */
