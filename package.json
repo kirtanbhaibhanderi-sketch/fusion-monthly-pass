@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
-    "vercel-build": "export DIRECT_URL=\"postgresql://postgres.tiesdldnempfwmeiwtno:32v2a%25kz%40bf%25LUM@aws-1-ap-southeast-2.pooler.supabase.com:6543/postgres?pgbouncer=true\" && prisma generate && npx prisma db push --accept-data-loss && node prisma/seed.js && next build",
+    "vercel-build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint"
   },
