@@ -92,6 +92,21 @@ test.describe('Critical Journey — Customer Checkout Flow', () => {
     expect(href, 'WhatsApp link should not be a dead link').not.toBe('#');
   });
 
+  test('Customer Dashboard Magic Link Flow', async ({ page }) => {
+    // Mock auth route to simulate email sent
+    await page.route('**/api/customer/auth', async route => {
+      await route.fulfill({ json: { success: true } });
+    });
+
+    await page.goto('/my-pass');
+    await page.waitForLoadState('networkidle');
+
+    await page.fill('input[type="email"]', 'qa@fusioncinemas.com');
+    await page.click('button[type="submit"]');
+
+    await expect(page.locator('text=A secure login link has been sent')).toBeVisible();
+  });
+
   test('Form validation — empty form cannot proceed', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');

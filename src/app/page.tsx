@@ -397,11 +397,8 @@ function CheckoutContent() {
 
 export default function Home() {
   return (
-    <>
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-      <Suspense fallback={<div style={{ color: 'white', padding: '2rem' }}>Loading...</div>}>
-        <CheckoutContent />
-      </Suspense>
-    </>
+    <Suspense fallback={<div style={{ color: 'white', padding: '2rem' }}>Loading...</div>}>
+      <CheckoutContent />
+    </Suspense>
   );
 }

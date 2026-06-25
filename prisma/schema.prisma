@@ -50,11 +50,13 @@ model Pass {
   qrCodeUrl   String?
   totalLimit  Int      @default(4)
   usesLeft    Int      @default(4)
-  isPaid      Boolean  @default(false)
-  pricePaid   Float    @default(0)
-  cashierId   String?  // The ID of the cashier who generated this pass
-  cinemaId    String?  // The ID of the cinema this pass was generated for
-  expiresAt   DateTime? // Expiration date for the pass
+  isPaid          Boolean  @default(false)
+  pricePaid       Float    @default(0)
+  razorpayOrderId String?
+  razorpayPaymentId String?
+  cashierId       String?  // The ID of the cashier who generated this pass
+  cinemaId        String?  // The ID of the cinema this pass was generated for
+  expiresAt       DateTime? // Expiration date for the pass
   
   cashier     User?    @relation("CashierPasses", fields: [cashierId], references: [id])
   cinema      Cinema?  @relation(fields: [cinemaId], references: [id])

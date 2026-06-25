@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import ScanAction from './ScanAction';
+import ScanFeedback from './ScanFeedback';
 import { getSession } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
@@ -26,6 +27,7 @@ export default async function ScanPage({
   if (!id) {
     return (
       <div className="container" style={{ textAlign: 'center', marginTop: '4rem' }}>
+        <ScanFeedback isValid={false} message="Invalid QR Code" />
         <h1 className="title" style={{ color: 'var(--danger)' }}>Invalid QR Code</h1>
         <p>No Pass ID provided in the URL.</p>
       </div>
@@ -40,6 +42,7 @@ export default async function ScanPage({
   if (!pass) {
     return (
       <div className="container" style={{ textAlign: 'center', marginTop: '4rem' }}>
+        <ScanFeedback isValid={false} message="Pass Not Found" />
         <h1 className="title" style={{ color: 'var(--danger)' }}>Pass Not Found</h1>
         <p>The scanned pass ID does not exist in the system.</p>
       </div>
@@ -49,6 +52,7 @@ export default async function ScanPage({
   if (!pass.isPaid) {
     return (
       <div className="container" style={{ textAlign: 'center', marginTop: '4rem' }}>
+        <ScanFeedback isValid={false} message="Pass Not Paid" />
         <h1 className="title" style={{ color: 'var(--danger)' }}>Pass Not Paid</h1>
         <p>This pass has not been paid for yet.</p>
       </div>
@@ -87,15 +91,24 @@ export default async function ScanPage({
 
         <div style={{ marginTop: '2rem' }}>
           {(pass.expiresAt && new Date() > pass.expiresAt) ? (
-            <div style={{ padding: '1rem', background: 'rgba(239, 68, 68, 0.2)', color: '#f87171', borderRadius: '8px', fontWeight: 'bold', border: '1px solid #ef4444' }}>
-              🚨 PASS EXPIRED
-            </div>
+            <>
+              <ScanFeedback isValid={false} message="Pass Expired" />
+              <div style={{ padding: '1rem', background: 'rgba(239, 68, 68, 0.2)', color: '#f87171', borderRadius: '8px', fontWeight: 'bold', border: '1px solid #ef4444' }}>
+                🚨 PASS EXPIRED
+              </div>
+            </>
           ) : isExhausted ? (
-            <div style={{ padding: '1rem', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--danger)', borderRadius: '8px', fontWeight: 'bold' }}>
-              Pass limit exhausted. Cannot mark as used.
-            </div>
+            <>
+              <ScanFeedback isValid={false} message="Uses Exhausted" />
+              <div style={{ padding: '1rem', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--danger)', borderRadius: '8px', fontWeight: 'bold' }}>
+                Pass limit exhausted. Cannot mark as used.
+              </div>
+            </>
           ) : (
-            <ScanAction passId={pass.id} usesLeft={pass.usesLeft} />
+            <>
+              <ScanFeedback isValid={true} message="Pass Valid!" />
+              <ScanAction passId={pass.id} usesLeft={pass.usesLeft} />
+            </>
           )}
         </div>
 
