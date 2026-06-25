@@ -62,138 +62,195 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
     }
   };
 
+  const [isFlipped, setIsFlipped] = useState(false);
+
   return (
     <div className="container" style={{ ...themeStyles, backgroundColor: '#020617', color: 'var(--text-color)', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem 1rem' }}>
       
-      {/* The Premium Digital Card (Horizontal Aspect Ratio) */}
+      {/* 3D Flip Card Container */}
       <div 
-        ref={cardRef}
-        className="pass-card animate-fade-in" 
         style={{ 
-          maxWidth: '800px', 
-          width: '100%',
+          perspective: '1500px', 
+          width: '100%', 
+          maxWidth: '380px', 
+          height: '620px', 
           margin: '0 auto 2rem auto',
-          background: 'linear-gradient(135deg, #0f172a 0%, #020617 100%)',
-          borderRadius: '24px',
-          boxShadow: '0 30px 60px -15px rgba(0, 0, 0, 1), inset 0 0 0 1px rgba(251, 191, 36, 0.3), inset 0 2px 10px rgba(255,255,255,0.05)',
-          overflow: 'hidden',
-          position: 'relative',
-          display: 'flex',
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          color: 'white',
-          fontFamily: "'Inter', sans-serif"
+          position: 'relative'
         }}
       >
-        {/* Premium Gold Glow Accent */}
-        <div style={{
-          position: 'absolute',
-          top: '-20%',
-          right: '-10%',
-          width: '60%',
-          height: '140%',
-          background: 'radial-gradient(ellipse at right center, rgba(251, 191, 36, 0.15) 0%, transparent 60%)',
-          pointerEvents: 'none',
-          zIndex: 0
-        }}></div>
-
-        {/* Left Side: Information */}
-        <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', padding: '2.5rem', flex: '1 1 350px', borderRight: '1px solid rgba(255,255,255,0.05)' }}>
-          
-          {/* Cinema Branding */}
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '2.5rem' }}>
-            {displayLogoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={displayLogoUrl} alt="Cinema Logo" style={{ height: '40px', objectFit: 'contain' }} />
-            ) : pass.cinema?.name ? (
-              <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: '900', letterSpacing: '1px', color: '#ffffff', textTransform: 'uppercase' }}>
-                {pass.cinema.name}
-              </h2>
-            ) : null}
+        {/* Animated Tap Indicator */}
+        {!isFlipped && (
+          <div style={{ position: 'absolute', top: '-30px', right: '20px', color: '#9ca3af', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.5rem', zIndex: 50, animation: 'pulse 2s infinite' }}>
+            <span>Tap to flip</span> 👆
           </div>
+        )}
 
-          {/* Top Section: Title */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', marginBottom: '2.5rem' }}>
-            <h3 style={{ fontSize: '0.75rem', letterSpacing: '4px', fontWeight: '700', marginBottom: '0.5rem', color: '#fbbf24', textTransform: 'uppercase' }}>
-              Exclusive VIP
-            </h3>
-            <h1 style={{ 
-              fontSize: 'clamp(2rem, 4vw, 2.8rem)', 
-              fontWeight: '900', 
-              lineHeight: '1.1',
-              letterSpacing: '-1px',
-              color: '#ffffff',
-              marginBottom: '0.2rem'
-            }}>
-              MONTHLY PASS
-            </h1>
-          </div>
-
-          {/* Pass Holder Name Field (Engraved Look) */}
-          <div style={{ 
-            border: '1px solid rgba(251, 191, 36, 0.15)', 
-            borderRadius: '16px', 
-            padding: '1.25rem',
-            background: 'rgba(0,0,0,0.4)',
-            boxShadow: 'inset 0 2px 10px rgba(0,0,0,0.5)',
+        <div 
+          ref={cardRef}
+          className="pass-card-inner" 
+          onClick={() => setIsFlipped(!isFlipped)}
+          style={{ 
+            width: '100%', 
+            height: '100%',
+            position: 'relative',
+            transition: 'transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+            transformStyle: 'preserve-3d',
+            transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+            cursor: 'pointer'
+          }}
+        >
+          {/* ========================================== */}
+          {/* FRONT OF THE CARD                          */}
+          {/* ========================================== */}
+          <div style={{
+            position: 'absolute',
+            width: '100%',
+            height: '100%',
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+            background: 'linear-gradient(160deg, #0f172a 0%, #020617 100%)',
+            borderRadius: '24px',
+            boxShadow: '0 30px 60px -15px rgba(0, 0, 0, 1), inset 0 0 0 1px rgba(251, 191, 36, 0.3), inset 0 2px 10px rgba(255,255,255,0.05)',
+            overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
-            alignItems: 'flex-start',
-            marginTop: 'auto'
+            color: 'white',
+            fontFamily: "'Inter', sans-serif"
           }}>
-            <span style={{ fontSize: '0.65rem', color: '#9ca3af', fontWeight: '600', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '0.3rem' }}>Pass Holder</span>
-            <span style={{ 
-              fontSize: '1.5rem', 
-              fontWeight: '800',
-              letterSpacing: '1px',
-              background: 'linear-gradient(to right, #ffffff, #d1d5db)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              textTransform: 'uppercase'
-            }}>{pass.name}</span>
-          </div>
+            {/* Premium Gold Glow Accent */}
+            <div style={{ position: 'absolute', top: '-10%', right: '-20%', width: '100%', height: '60%', background: 'radial-gradient(ellipse at top right, rgba(251, 191, 36, 0.15) 0%, transparent 60%)', pointerEvents: 'none', zIndex: 0 }}></div>
 
-        </div>
+            <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', padding: '2rem', flex: 1, justifyContent: 'space-between' }}>
+              
+              <div style={{ width: '100%' }}>
+                {/* Cinema Branding */}
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '2.5rem' }}>
+                  {displayLogoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={displayLogoUrl} alt="Cinema Logo" style={{ height: '45px', objectFit: 'contain' }} />
+                  ) : pass.cinema?.name ? (
+                    <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: '900', letterSpacing: '1px', color: '#ffffff', textTransform: 'uppercase', textAlign: 'center' }}>
+                      {pass.cinema.name}
+                    </h2>
+                  ) : null}
+                </div>
 
-        {/* Right Side: Scannable & Usage */}
-        <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', padding: '2.5rem', flex: '1 1 300px', background: 'rgba(255,255,255,0.02)', alignItems: 'center', justifyContent: 'center' }}>
-          
-          {/* Movie Allowance Badge */}
-          <div style={{
-            background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.2) 100%)',
-            borderRadius: '16px',
-            padding: '1rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '1rem',
-            marginBottom: '2rem',
-            border: '1px solid rgba(255,255,255,0.05)',
-            width: '100%'
-          }}>
-            <span style={{ fontSize: '3rem', fontWeight: '900', lineHeight: '1', color: '#fbbf24' }}>
-              {pass.totalLimit}
-            </span>
-            <span style={{ fontSize: '1rem', fontWeight: '700', color: '#ffffff', letterSpacing: '1px', lineHeight: '1.2' }}>
-              MOVIES<br/><span style={{fontSize: '0.7rem', color: '#9ca3af'}}>PER MONTH</span>
-            </span>
-          </div>
+                {/* Top Section: Title */}
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: '2.5rem' }}>
+                  <h3 style={{ fontSize: '0.75rem', letterSpacing: '4px', fontWeight: '700', marginBottom: '0.5rem', color: '#fbbf24', textTransform: 'uppercase' }}>
+                    Exclusive VIP
+                  </h3>
+                  <h1 style={{ fontSize: '2rem', fontWeight: '900', lineHeight: '1.1', letterSpacing: '-1px', color: '#ffffff', marginBottom: '0.2rem' }}>
+                    MONTHLY PASS
+                  </h1>
+                </div>
+              </div>
 
-          {/* QR Code Section */}
-          <div style={{ background: '#ffffff', padding: '0.75rem', borderRadius: '16px', display: 'inline-block', boxShadow: `0 15px 30px rgba(0,0,0,0.5)`, marginBottom: '2rem' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={pass.qrCodeUrl} alt="QR Code" style={{ width: '160px', height: '160px', display: 'block' }} />
-          </div>
-          
-          <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', maxWidth: '240px' }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '0.65rem', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.2rem' }}>Total Uses</div>
-              <div style={{ fontSize: '1.3rem', fontWeight: '800', color: '#e5e7eb' }}>{pass.totalLimit}</div>
+              {/* Central Metallic Strip */}
+              <div style={{ width: '100%', height: '1px', background: 'linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.3), transparent)', margin: '1rem 0' }}></div>
+
+              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }}>
+                {/* Pass Holder Name Field (Engraved Look) */}
+                <div style={{ 
+                  border: '1px solid rgba(251, 191, 36, 0.15)', 
+                  borderRadius: '16px', 
+                  padding: '1rem 1.5rem',
+                  background: 'rgba(0,0,0,0.4)',
+                  boxShadow: 'inset 0 2px 10px rgba(0,0,0,0.5)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  width: '100%'
+                }}>
+                  <span style={{ fontSize: '0.65rem', color: '#9ca3af', fontWeight: '600', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '0.2rem' }}>Pass Holder</span>
+                  <span style={{ fontSize: '1.4rem', fontWeight: '800', letterSpacing: '1px', background: 'linear-gradient(to right, #ffffff, #d1d5db)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', textTransform: 'uppercase', textAlign: 'center' }}>
+                    {pass.name}
+                  </span>
+                </div>
+
+                {/* Movie Allowance Badge */}
+                <div style={{
+                  background: 'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0.2) 100%)',
+                  borderRadius: '16px',
+                  padding: '1rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '1rem',
+                  border: '1px solid rgba(255,255,255,0.05)',
+                  width: '100%'
+                }}>
+                  <span style={{ fontSize: '2.5rem', fontWeight: '900', lineHeight: '1', color: '#fbbf24' }}>
+                    {pass.totalLimit}
+                  </span>
+                  <span style={{ fontSize: '0.9rem', fontWeight: '700', color: '#ffffff', letterSpacing: '1px', lineHeight: '1.2' }}>
+                    MOVIES<br/><span style={{fontSize: '0.65rem', color: '#9ca3af'}}>PER MONTH</span>
+                  </span>
+                </div>
+              </div>
+
             </div>
-            <div style={{ width: '1px', background: 'rgba(255,255,255,0.1)' }}></div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '0.65rem', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.2rem' }}>Remaining</div>
-              <div style={{ fontSize: '1.3rem', fontWeight: '800', color: pass.usesLeft > 0 ? '#fbbf24' : '#ef4444' }}>{pass.usesLeft}</div>
+          </div>
+
+
+          {/* ========================================== */}
+          {/* BACK OF THE CARD                           */}
+          {/* ========================================== */}
+          <div style={{
+            position: 'absolute',
+            width: '100%',
+            height: '100%',
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+            transform: 'rotateY(180deg)',
+            background: 'linear-gradient(160deg, #020617 0%, #0f172a 100%)',
+            borderRadius: '24px',
+            boxShadow: '0 30px 60px -15px rgba(0, 0, 0, 1), inset 0 0 0 1px rgba(255, 255, 255, 0.1)',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+            color: 'white',
+            fontFamily: "'Inter', sans-serif"
+          }}>
+            {/* Magnetic Stripe Aesthetic */}
+            <div style={{ width: '100%', height: '40px', background: '#000', marginTop: '2rem', opacity: 0.8 }}></div>
+
+            <div style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
+              
+              {/* QR Code Section */}
+              <div style={{ background: 'rgba(255,255,255,0.03)', borderRadius: '16px', padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', border: '1px solid rgba(251, 191, 36, 0.1)', marginBottom: '1.5rem' }}>
+                <h3 style={{ fontSize: '0.75rem', marginBottom: '1rem', color: '#9ca3af', letterSpacing: '2px', textTransform: 'uppercase' }}>Scan at Box Office</h3>
+                
+                <div style={{ background: '#ffffff', padding: '0.5rem', borderRadius: '12px', display: 'inline-block' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={pass.qrCodeUrl} alt="QR Code" style={{ width: '130px', height: '130px', display: 'block' }} />
+                </div>
+                
+                <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', marginTop: '1rem' }}>
+                  <div style={{ textAlign: 'center' }}>
+                    <div style={{ fontSize: '0.65rem', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.2rem' }}>Total</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: '800', color: '#e5e7eb' }}>{pass.totalLimit}</div>
+                  </div>
+                  <div style={{ width: '1px', background: 'rgba(255,255,255,0.1)' }}></div>
+                  <div style={{ textAlign: 'center' }}>
+                    <div style={{ fontSize: '0.65rem', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.2rem' }}>Remaining</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: '800', color: pass.usesLeft > 0 ? '#fbbf24' : '#ef4444' }}>{pass.usesLeft}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Terms and Conditions (On the Back!) */}
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                <h4 style={{ fontSize: '0.7rem', color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '2px', marginBottom: '0.5rem', textAlign: 'center' }}>Terms & Conditions</h4>
+                <ul style={{ fontSize: '0.65rem', color: '#9ca3af', lineHeight: '1.4', margin: 0, paddingLeft: '1rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                  <li>Valid only for the named Pass Holder. Non-transferable.</li>
+                  <li>Valid for regular 2D screenings. No IMAX/3D unless specified.</li>
+                  <li>Must present matching Photo ID at the Box Office.</li>
+                  <li>Unused tickets expire at the end of the 30-day period.</li>
+                  <li>Management reserves the right to revoke pass for misuse.</li>
+                </ul>
+              </div>
+
             </div>
           </div>
 
@@ -201,26 +258,13 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
       </div>
 
       {/* Action Buttons (Outside Card) */}
-      <div style={{ display: 'flex', gap: '1rem', width: '100%', maxWidth: '800px', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' }}>
-        <button className="btn" onClick={handleDownload} disabled={downloading} style={{ flex: '1 1 300px', padding: '1rem', fontSize: '1rem', background: 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)', color: '#000', borderRadius: '16px', fontWeight: '800', border: 'none', boxShadow: '0 4px 15px rgba(217, 119, 6, 0.4)', textTransform: 'uppercase', letterSpacing: '1px' }}>
+      <div style={{ display: 'flex', gap: '1rem', width: '100%', maxWidth: '380px', flexDirection: 'column' }}>
+        <button className="btn" onClick={handleDownload} disabled={downloading} style={{ padding: '1rem', fontSize: '1rem', background: 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)', color: '#000', borderRadius: '16px', fontWeight: '800', border: 'none', boxShadow: '0 4px 15px rgba(217, 119, 6, 0.4)', textTransform: 'uppercase', letterSpacing: '1px' }}>
           {downloading ? 'Generating...' : '↓ Save Pass to Phone'}
         </button>
-        <button className="btn" onClick={handleNativeShare} style={{ flex: '1 1 300px', padding: '1rem', fontSize: '1rem', background: 'rgba(255,255,255,0.05)', color: '#ffffff', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1px' }}>
+        <button className="btn" onClick={handleNativeShare} style={{ padding: '1rem', fontSize: '1rem', background: 'rgba(255,255,255,0.05)', color: '#ffffff', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1px' }}>
           🔗 Share VIP Link
         </button>
-      </div>
-
-      {/* Terms and Conditions */}
-      <div style={{ width: '100%', maxWidth: '400px', marginTop: '2rem', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
-        <h4 style={{ fontSize: '0.8rem', color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '2px', marginBottom: '1rem', textAlign: 'center' }}>Terms & Conditions</h4>
-        <ul style={{ fontSize: '0.7rem', color: '#9ca3af', lineHeight: '1.6', margin: 0, paddingLeft: '1.2rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          <li>This digital pass is valid only for the named Pass Holder and cannot be transferred.</li>
-          <li>Valid for {pass.totalLimit} regular 2D movie screenings within 30 days of purchase.</li>
-          <li>Not valid for special premieres, 3D, IMAX, or VIP recliner seating unless specified.</li>
-          <li>Pass must be presented with a valid matching Photo ID at the Box Office.</li>
-          <li>Unused movie tickets do not roll over to the next month.</li>
-          <li>Management reserves the right to revoke the pass without refund in case of misuse.</li>
-        </ul>
       </div>
       
     </div>
