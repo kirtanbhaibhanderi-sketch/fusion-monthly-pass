@@ -145,18 +145,13 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                 
                 {/* Prominent Fusion Cinemas Branding (Top Right) */}
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', textAlign: 'right' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.4rem', gap: '0.5rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.4rem' }}>
                     {displayLogoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={displayLogoUrl} alt="Fusion Cinemas Logo" style={{ height: '32px', objectFit: 'contain' }} />
                     ) : (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src="/fusion-logo-transparent.png" alt="Fusion Cinemas Logo" style={{ height: '36px', objectFit: 'contain' }} />
-                        <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '900', letterSpacing: '2px', color: '#ffffff', textTransform: 'uppercase' }}>
-                          FUSION CINEMAS
-                        </h2>
-                      </div>
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src="/fusion-logo-transparent.png" alt="Fusion Cinemas Logo" style={{ height: '55px', objectFit: 'contain', filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.5))' }} />
                     )}
                   </div>
                   <h3 style={{ margin: 0, fontSize: '0.65rem', letterSpacing: '4px', fontWeight: '700', color: '#fbbf24', textTransform: 'uppercase' }}>
