@@ -145,7 +145,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                 
                 {/* Branding and Title (Top Right) */}
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', textAlign: 'right' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.5rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.5rem', gap: '0.4rem' }}>
                     {displayLogoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={displayLogoUrl} alt="Cinema Logo" style={{ height: '28px', objectFit: 'contain' }} />
@@ -153,7 +153,27 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                       <h2 style={{ margin: 0, fontSize: '0.9rem', fontWeight: '900', letterSpacing: '2px', color: '#ffffff', textTransform: 'uppercase' }}>
                         {pass.cinema.name}
                       </h2>
-                    ) : null}
+                    ) : (
+                      // Beautiful Fallback Branding
+                      <>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4Z" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          <path d="M2 8H22" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          <path d="M2 16H22" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          <path d="M6 4V8" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          <path d="M6 16V20" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          <path d="M10 4V8" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          <path d="M10 16V20" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          <path d="M14 4V8" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          <path d="M14 16V20" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          <path d="M18 4V8" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          <path d="M18 16V20" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                        <h2 style={{ margin: 0, fontSize: '0.9rem', fontWeight: '900', letterSpacing: '2px', color: '#ffffff', textTransform: 'uppercase' }}>
+                          FUSION CINEMAS
+                        </h2>
+                      </>
+                    )}
                   </div>
                   <h3 style={{ margin: 0, fontSize: '0.55rem', letterSpacing: '4px', fontWeight: '700', color: '#fbbf24', textTransform: 'uppercase' }}>
                     Exclusive VIP
