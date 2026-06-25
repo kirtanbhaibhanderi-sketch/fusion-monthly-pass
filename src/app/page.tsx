@@ -318,7 +318,16 @@ function CheckoutContent() {
                 style={{ width: '150px', height: '150px' }}
               />
             </div>
-            <div style={{ fontSize: '0.9rem', color: '#9ca3af', fontFamily: 'monospace' }}>UPI ID: {settings.upiId}</div>
+            <div style={{ fontSize: '0.9rem', color: '#9ca3af', fontFamily: 'monospace', marginBottom: '1rem' }}>UPI ID: {settings.upiId}</div>
+            
+            {/* Pay via UPI App Button (Mobile Friendly Deep Link) */}
+            <a 
+              href={`upi://pay?pa=${settings.upiId}&pn=${encodeURIComponent(settings.cinemaName)}&am=${settings.price}&cu=INR&tn=${encodeURIComponent('Monthly VIP Pass')}`}
+              className="btn" 
+              style={{ width: '100%', background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)', color: 'white', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', border: 'none', textDecoration: 'none', marginTop: '0.5rem' }}
+            >
+              🚀 Pay via UPI App
+            </a>
           </div>
 
           <div style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '16px', marginBottom: '2rem' }}>
