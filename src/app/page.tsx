@@ -4,6 +4,12 @@ import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Script from 'next/script';
 
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+
 function CheckoutContent() {
   const searchParams = useSearchParams();
   const cinemaId = searchParams.get('cinemaId');
@@ -111,29 +117,75 @@ function CheckoutContent() {
     setError('');
 
     try {
-      const payload = { 
-        ...formData, 
-        pricePaid: settings.price, 
-        cinemaId: cinemaId || settings.defaultCinemaId,
-        isCashier: false,
-        isPaid: false // Mark as pending
-      };
+      const cId = cinemaId || settings.defaultCinemaId;
 
-      const passRes = await fetch('/api/pass/create', {
+      // 1. Create order
+      const orderRes = await fetch('/api/razorpay/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ amount: settings.price, cinemaId: cId }),
       });
-      
-      const passData = await passRes.json();
-      if (passRes.ok) {
-        setPassData(passData);
-        setStep(3);
-      } else {
-        setError(passData.error || 'Failed to submit request.');
+      const orderData = await orderRes.json();
+
+      if (!orderRes.ok) throw new Error(orderData.error || 'Failed to initialize payment');
+
+      // 2. Init Razorpay
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '', 
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: settings.cinemaName,
+        description: 'VIP Monthly Pass',
+        order_id: orderData.id,
+        handler: async function (response: any) {
+          // 3. Verify Payment
+          setLoading(true);
+          try {
+            const verifyRes = await fetch('/api/razorpay/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature,
+                passData: { ...formData, cinemaId: cId, pricePaid: settings.price }
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            
+            if (verifyRes.ok) {
+              // Redirect to digital pass directly!
+              window.location.href = `/p/${verifyData.pass.id}`;
+            } else {
+              setError(verifyData.error || 'Payment verification failed');
+              setLoading(false);
+            }
+          } catch (err: any) {
+            setError(err.message || 'Verification error');
+            setLoading(false);
+          }
+        },
+        prefill: {
+          name: formData.name,
+          email: formData.email,
+          contact: formData.phone
+        },
+        theme: {
+          color: settings.themeColor
+        }
+      };
+
+      if (!window.Razorpay) {
+        throw new Error('Razorpay SDK failed to load');
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Request failed');
+
+      const rzp1 = new window.Razorpay(options);
+      rzp1.on('payment.failed', function (response: any) {
+        setError(response.error.description || 'Payment failed');
+      });
+      rzp1.open();
+    } catch (err: any) {
+      setError(err.message || 'Request failed');
     }
     setLoading(false);
   };
@@ -298,138 +350,7 @@ function CheckoutContent() {
             )}
           </div>
         </div>
-      ) : (
-        /* Step 3: Success Screen (Pending Payment) */
-        <div className="glass-panel animate-fade-in" style={{ textAlign: 'center', maxWidth: '500px', margin: '0 auto', width: '100%', background: 'var(--card-bg)' }}>
-          <div style={{ width: '60px', height: '60px', background: 'rgba(234, 179, 8, 0.1)', color: '#eab308', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '30px', margin: '0 auto 1.5rem' }}>
-            ⏳
-          </div>
-          <h2 className="title" style={{ color: '#eab308' }}>Almost Done!</h2>
-          <p className="subtitle" style={{ marginBottom: '2rem' }}>To receive your digital card, please complete your payment via UPI and send us a screenshot on WhatsApp.</p>
-          
-          <div style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '16px', marginBottom: '2rem' }}>
-            <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--text-color)' }}>1. Scan to Pay {settings.currency === 'INR' ? '₹' : '$'}{settings.price}</h3>
-            
-            <div style={{ background: 'white', padding: '1rem', borderRadius: '12px', display: 'inline-block', marginBottom: '1rem' }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img 
-                src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`upi://pay?pa=${settings.upiId}&pn=${settings.cinemaName}&am=${settings.price}&cu=INR&tn=Monthly VIP Pass`)}`} 
-                alt="UPI QR Code" 
-                style={{ width: '150px', height: '150px' }}
-              />
-            </div>
-            <div style={{ fontSize: '0.9rem', color: '#9ca3af', fontFamily: 'monospace', marginBottom: '1rem' }}>UPI ID: {settings.upiId}</div>
-            
-            {/* Razorpay-style Square UPI Buttons */}
-            <div style={{ marginTop: '1rem' }}>
-              <div style={{ fontSize: '0.8rem', fontWeight: '600', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.8rem', textAlign: 'center' }}>
-                Or Pay instantly using
-              </div>
-              <div style={{ display: 'flex', gap: '0.8rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-                
-                {/* GPay Square */}
-                <a 
-                  href={`upi://pay?pa=${settings.upiId}&pn=${encodeURIComponent(settings.cinemaName)}&am=${settings.price}&cu=INR&tn=${encodeURIComponent('Monthly VIP Pass')}`}
-                  style={{ width: '70px', height: '70px', background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', transition: 'transform 0.2s ease' }}
-                >
-                  <span style={{ fontSize: '1.2rem', fontWeight: '700', letterSpacing: '-0.5px' }}>
-                    <span style={{ color: '#4285F4' }}>G</span>
-                    <span style={{ color: '#5F6368' }}>Pay</span>
-                  </span>
-                </a>
-
-                {/* PhonePe Square */}
-                <a 
-                  href={`upi://pay?pa=${settings.upiId}&pn=${encodeURIComponent(settings.cinemaName)}&am=${settings.price}&cu=INR&tn=${encodeURIComponent('Monthly VIP Pass')}`}
-                  style={{ width: '70px', height: '70px', background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', transition: 'transform 0.2s ease' }}
-                >
-                  <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#5f259f', letterSpacing: '-0.5px' }}>
-                    PhonePe
-                  </span>
-                </a>
-
-                {/* Paytm Square */}
-                <a 
-                  href={`upi://pay?pa=${settings.upiId}&pn=${encodeURIComponent(settings.cinemaName)}&am=${settings.price}&cu=INR&tn=${encodeURIComponent('Monthly VIP Pass')}`}
-                  style={{ width: '70px', height: '70px', background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', transition: 'transform 0.2s ease' }}
-                >
-                  <span style={{ fontSize: '0.9rem', fontWeight: '900', color: '#002970', letterSpacing: '-0.5px' }}>
-                    Pay<span style={{ color: '#00baf2' }}>tm</span>
-                  </span>
-                </a>
-
-                {/* Generic UPI Square */}
-                <a 
-                  href={`upi://pay?pa=${settings.upiId}&pn=${encodeURIComponent(settings.cinemaName)}&am=${settings.price}&cu=INR&tn=${encodeURIComponent('Monthly VIP Pass')}`}
-                  style={{ width: '70px', height: '70px', background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', transition: 'transform 0.2s ease' }}
-                >
-                  <span style={{ fontSize: '1.2rem', fontWeight: '900', fontStyle: 'italic', letterSpacing: '1px' }}>
-                    <span style={{ color: '#f57f20' }}>U</span>
-                    <span style={{ color: '#4db749' }}>P</span>
-                    <span style={{ color: '#f57f20' }}>I</span>
-                  </span>
-                </a>
-
-              </div>
-            </div>
-          </div>
-
-          <div style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '16px', marginBottom: '2rem' }}>
-            <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--text-color)' }}>2. Send Screenshot</h3>
-            <button 
-              onClick={() => setShowPopup(true)}
-              className="btn" 
-              style={{ width: '100%', background: '#25D366', color: 'white', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', border: 'none' }}
-            >
-              📱 Send Screenshot on WhatsApp
-            </button>
-            {!settings.whatsappNumber && <p style={{ color: '#ef4444', fontSize: '0.85rem', marginTop: '0.5rem' }}>WhatsApp number not configured by cinema owner.</p>}
-          </div>
-
-          <p style={{ fontSize: '0.85rem', color: '#9ca3af', marginBottom: '1rem' }}>
-            Once we verify your payment, your Digital VIP Pass will be generated and emailed to <b>{passData?.pass?.email}</b> automatically.
-          </p>
-
-          <button className="btn btn-secondary" style={{ width: '100%', marginTop: '1rem' }} onClick={() => window.location.reload()}>
-            Return to Home
-          </button>
-
-          {/* Popup Modal */}
-          {showPopup && (
-            <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
-              <div className="card animate-fade-in" style={{ background: 'var(--bg-color)', maxWidth: '450px', width: '100%', textAlign: 'center', border: '1px solid var(--border)' }}>
-                <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>✉️</div>
-                <h3 style={{ fontSize: '1.5rem', color: 'var(--text-color)', marginBottom: '1rem' }}>Almost Finished!</h3>
-                <p style={{ color: '#9ca3af', marginBottom: '1.5rem', lineHeight: '1.6' }}>
-                  Your Digital VIP Card will be generated and emailed directly to <strong style={{ color: 'var(--text-color)' }}>{passData?.pass?.email}</strong> as soon as we cross-confirm your payment.
-                </p>
-                <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1rem', borderRadius: '12px', marginBottom: '2rem' }}>
-                  <p style={{ margin: 0, fontSize: '0.9rem', color: '#9ca3af' }}>If you have any queries, please contact us at:</p>
-                  <p style={{ margin: '0.5rem 0 0 0', fontWeight: 'bold', fontSize: '1.2rem', color: 'var(--text-color)' }}>{settings.whatsappNumber}</p>
-                </div>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                  <a 
-                    href={settings.whatsappNumber 
-                      ? `https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello, I just paid ${settings.currency === 'INR' ? '₹' : '$'}${settings.price} for a Monthly VIP Pass under the name ${passData?.pass?.name}. Here is my screenshot:`)}`
-                      : '#'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-success" 
-                    style={{ background: '#25D366', color: 'white', border: 'none', padding: '1rem', fontSize: '1.1rem' }}
-                    onClick={() => setShowPopup(false)}
-                  >
-                    Proceed to WhatsApp
-                  </a>
-                  <button className="btn btn-secondary" onClick={() => setShowPopup(false)} style={{ background: 'transparent', border: 'none', color: '#9ca3af' }}>
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+      ) : null}
       </div>
 
       {/* Legal Footer for Razorpay Compliance */}
@@ -438,9 +359,8 @@ function CheckoutContent() {
           <a href="/terms" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Terms & Conditions</a>
           <a href="/privacy" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Privacy Policy</a>
           <a href="/refund" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Cancellation & Refund Policy</a>
-          {settings.supportEmail && (
-            <a href={`mailto:${settings.supportEmail}`} style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Contact Support</a>
-          )}
+          <a href="/shipping" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Shipping & Delivery Policy</a>
+          <a href="/contact" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Contact Us</a>
         </div>
         <p>© {new Date().getFullYear()} {settings.cinemaName}. All rights reserved.</p>
       </footer>
