@@ -9,7 +9,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized: Staff Login Required' }, { status: 401 });
     }
 
-    const { passId } = await req.json();
+    const { passId, movieName, showTime } = await req.json();
 
     if (!passId) {
       return NextResponse.json({ error: 'Pass ID is required' }, { status: 400 });
@@ -49,7 +49,11 @@ export async function POST(req: Request) {
         data: { usesLeft: pass.usesLeft - 1 }
       }),
       prisma.usageLog.create({
-        data: { passId }
+        data: { 
+          passId,
+          movieName: movieName || null,
+          showTime: showTime || null
+        }
       })
     ]);
 

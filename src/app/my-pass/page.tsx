@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, Suspense, useEffect } from 'react';
+import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 
 function MyPassLoginContent() {
   const searchParams = useSearchParams();
@@ -9,12 +10,6 @@ function MyPassLoginContent() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState(searchParams.get('error') || '');
-
-  useEffect(() => {
-    if (searchParams.get('error')) {
-      setError(searchParams.get('error') || '');
-    }
-  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +67,7 @@ function MyPassLoginContent() {
         </form>
         
         <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-          <a href="/" style={{ color: '#9ca3af', textDecoration: 'underline', fontSize: '0.9rem' }}>Return to Homepage</a>
+          <Link href="/" style={{ color: '#9ca3af', textDecoration: 'underline', fontSize: '0.9rem' }}>Return to Homepage</Link>
         </div>
       </div>
     </div>

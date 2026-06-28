@@ -40,7 +40,7 @@ export default async function CustomerDashboard() {
           <div style={{ textAlign: 'center', padding: '3rem', background: 'rgba(255,255,255,0.05)', borderRadius: '12px' }}>
             <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🎟️</div>
             <h2 style={{ fontSize: '1.2rem', marginBottom: '0.5rem' }}>No Passes Found</h2>
-            <p style={{ color: '#9ca3af', marginBottom: '1.5rem' }}>You don't have any active cinema passes associated with this email.</p>
+            <p style={{ color: '#9ca3af', marginBottom: '1.5rem' }}>You don&apos;t have any active cinema passes associated with this email.</p>
             <Link href="/" className="btn btn-gold">Buy a Pass</Link>
           </div>
         ) : (

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { PrismaClient } from '@prisma/client';
+import { sendDigitalPassEmail } from '@/lib/email';
 
 const prisma = new PrismaClient();
 
@@ -49,8 +50,28 @@ export async function POST(req: Request) {
         razorpayPaymentId: razorpay_payment_id,
         totalLimit: 4,
         usesLeft: 4,
-      }
+      },
+      include: { cinema: true }
     });
+
+    try {
+      const publicUrl = `https://${req.headers.get('host') || 'fusion-cinemas.vercel.app'}/p/${newPass.id}`;
+      // Pass expires 30 days from creation
+      const expiresAt = new Date(newPass.createdAt.getTime() + (30 * 24 * 60 * 60 * 1000));
+      const cinemaName = newPass.cinema ? newPass.cinema.name : 'Fusion Cinemas';
+      
+      await sendDigitalPassEmail(
+        newPass.email,
+        newPass.name,
+        publicUrl,
+        publicUrl, // qrCodeUrl not strictly needed in email since they click the link
+        expiresAt,
+        cinemaName
+      );
+    } catch (emailErr) {
+      console.error('Failed to send verification email:', emailErr);
+      // We don't fail the checkout if email fails
+    }
 
     return NextResponse.json({ success: true, pass: newPass });
 

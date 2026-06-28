@@ -212,41 +212,6 @@ export default function CashierPage() {
         </div>
       </div>
 
-      {userRole === 'OWNER' && (
-        <div className="card animate-fade-in" style={{ marginBottom: '2rem', border: '1px solid var(--gold-primary)' }}>
-          <h2 style={{ marginBottom: '1.5rem', color: 'var(--gold-primary)' }}>⏳ Pending Online Requests</h2>
-          <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>These customers are waiting for you to verify their WhatsApp screenshot payment.</p>
-          
-          {pendingPasses.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '2rem', color: '#9ca3af', background: 'rgba(0,0,0,0.2)', borderRadius: '12px', border: '1px dashed rgba(255,255,255,0.1)' }}>
-              No pending requests at the moment. When a customer submits a request, it will appear here.
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {pendingPasses.map(pass => (
-              <div key={pass.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.3)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                <div>
-                  <div style={{ fontWeight: 'bold', fontSize: '1.2rem', marginBottom: '0.25rem' }}>{pass.name}</div>
-                  <div style={{ color: '#9ca3af', fontSize: '0.9rem', marginBottom: '0.25rem' }}>📞 {pass.phone}</div>
-                  <div style={{ color: '#9ca3af', fontSize: '0.9rem' }}>✉️ {pass.email}</div>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontWeight: 'bold', color: 'var(--success)', fontSize: '1.2rem', marginBottom: '0.5rem' }}>{settings.currency === 'INR' ? '₹' : '$'}{pass.pricePaid}</div>
-                  <button 
-                    className="btn btn-success" 
-                    disabled={approving === pass.id}
-                    onClick={() => handleApprove(pass.id)}
-                    style={{ padding: '0.5rem 1.5rem', fontSize: '0.9rem' }}
-                  >
-                    {approving === pass.id ? 'Approving...' : '✓ Approve Payment'}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-          )}
-        </div>
-      )}
 
       {userRole === 'OWNER' && stats && (
         <div className="card animate-fade-in" style={{ marginBottom: '2rem' }}>
@@ -272,6 +237,53 @@ export default function CashierPage() {
                 {(stats.stats.totalCards * 4) - stats.stats.totalUses}
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {userRole === 'OWNER' && stats && stats.recentPasses && (
+        <div className="card animate-fade-in" style={{ marginBottom: '2rem' }}>
+          <h2 style={{ marginBottom: '1.5rem' }}>VIP Pass Holders</h2>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                  <th style={{ padding: '1rem', color: '#9ca3af' }}>Name</th>
+                  <th style={{ padding: '1rem', color: '#9ca3af' }}>Phone</th>
+                  <th style={{ padding: '1rem', color: '#9ca3af' }}>Uses Left</th>
+                  <th style={{ padding: '1rem', color: '#9ca3af' }}>Purchase Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.recentPasses.map((pass: any) => (
+                  <tr key={pass.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                    <td style={{ padding: '1rem' }}>{pass.name}</td>
+                    <td style={{ padding: '1rem' }}>{pass.phone}</td>
+                    <td style={{ padding: '1rem' }}>
+                      <span style={{ 
+                        background: pass.usesLeft > 0 ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
+                        color: pass.usesLeft > 0 ? 'var(--success)' : 'var(--danger)',
+                        padding: '0.25rem 0.75rem', 
+                        borderRadius: '999px',
+                        fontWeight: 'bold'
+                      }}>
+                        {pass.usesLeft} / {pass.totalLimit}
+                      </span>
+                    </td>
+                    <td style={{ padding: '1rem', color: '#9ca3af' }}>
+                      {new Date(pass.createdAt).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))}
+                {stats.recentPasses.length === 0 && (
+                  <tr>
+                    <td colSpan={4} style={{ padding: '2rem', textAlign: 'center', color: '#9ca3af' }}>
+                      No pass holders yet.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
@@ -343,7 +355,7 @@ export default function CashierPage() {
                 type="text" 
                 value={settings.address} 
                 onChange={(e) => setSettings({...settings, address: e.target.value})} 
-                placeholder="123 Movie Lane, Cinema City" 
+                placeholder="bs. tandoor restarunt, nr, parul university, waghodia-vadodara road, vadodara" 
               />
             </div>
 

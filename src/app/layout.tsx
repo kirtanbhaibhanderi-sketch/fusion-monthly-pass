@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Cinema Monthly Pass',
-  description: 'Digital monthly pass system for cinema lovers',
+  title: 'Fusion Cinemas',
+  description: 'Fusion Cinemas - VIP Monthly Pass',
 };
 
 export default function RootLayout({

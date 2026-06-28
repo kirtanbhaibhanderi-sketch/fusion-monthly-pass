@@ -6,13 +6,13 @@ export default function ContactPage() {
         <p style={{ marginBottom: '2rem' }}>We&apos;re here to help. If you have any questions about your VIP Monthly Pass, please reach out to us using the information below.</p>
         
         <div style={{ marginBottom: '1rem' }}>
-          <strong>Email:</strong> support@fusioncinemas.com
+          <strong>Email:</strong> fusioncinemas4@gmail.com
         </div>
         <div style={{ marginBottom: '1rem' }}>
-          <strong>Phone:</strong> +91 98765 43210
+          <strong>Phone:</strong> +91 7622048621
         </div>
         <div style={{ marginBottom: '1rem' }}>
-          <strong>Address:</strong> Fusion Cinemas HQ, 123 Movie Lane, Cinema District, Mumbai, India
+          <strong>Address:</strong> bs. tandoor restarunt, nr, parul university, waghodia-vadodara road, vadodara
         </div>
       </div>
     </div>

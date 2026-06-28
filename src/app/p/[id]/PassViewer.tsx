@@ -222,18 +222,52 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
             {/* Magnetic Stripe Aesthetic */}
             <div style={{ width: '100%', height: '50px', background: '#000', marginTop: '1.5rem', opacity: 0.8 }}></div>
 
-            <div style={{ padding: '2rem', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+            <div style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', overflowY: 'auto' }}>
               
+              {/* Uses Left Section (Top of Back) */}
+              <div style={{ width: '100%', maxWidth: '85%', marginBottom: '1.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '12px', padding: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: '0.8rem', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '2px', fontWeight: '600' }}>
+                  Tickets Remaining
+                </span>
+                <span style={{ fontSize: '1.5rem', fontWeight: '900', color: pass.usesLeft > 0 ? '#10b981' : '#ef4444' }}>
+                  {pass.usesLeft} / {pass.totalLimit}
+                </span>
+              </div>
+
+              {/* Usage History Section */}
+              <div style={{ width: '100%', maxWidth: '85%', marginBottom: '1.5rem' }}>
+                <h4 style={{ fontSize: '0.75rem', color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '3px', marginBottom: '0.75rem', borderBottom: '1px solid rgba(251,191,36,0.2)', paddingBottom: '0.5rem', textAlign: 'left' }}>
+                  Usage History
+                </h4>
+                
+                {(!pass.usageLogs || pass.usageLogs.length === 0) ? (
+                  <p style={{ fontSize: '0.8rem', color: '#6b7280', fontStyle: 'italic', textAlign: 'left' }}>No movies watched yet.</p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', textAlign: 'left' }}>
+                    {pass.usageLogs.map((log: any) => (
+                      <div key={log.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', background: 'rgba(255,255,255,0.03)', padding: '0.5rem', borderRadius: '6px' }}>
+                        <div>
+                          <strong style={{ color: '#e5e7eb' }}>{log.movieName || 'Movie Scan'}</strong>
+                          {log.showTime && <span style={{ color: '#9ca3af', marginLeft: '0.5rem' }}>@ {log.showTime}</span>}
+                        </div>
+                        <span style={{ color: '#6b7280' }}>
+                          {new Date(log.usedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {/* Centered Terms and Conditions */}
-              <div style={{ maxWidth: '80%' }}>
-                <h4 style={{ fontSize: '0.85rem', color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '3px', marginBottom: '1rem' }}>Terms & Conditions</h4>
-                <ul style={{ fontSize: '0.75rem', color: '#9ca3af', lineHeight: '1.6', margin: 0, padding: 0, listStylePosition: 'inside', display: 'flex', flexDirection: 'column', gap: '0.6rem', textAlign: 'left' }}>
+              <div style={{ width: '100%', maxWidth: '85%', textAlign: 'left' }}>
+                <h4 style={{ fontSize: '0.7rem', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '2px', marginBottom: '0.5rem' }}>Terms & Conditions</h4>
+                <ul style={{ fontSize: '0.65rem', color: '#6b7280', lineHeight: '1.4', margin: 0, padding: 0, listStylePosition: 'inside', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                   <li>Valid only for the named Pass Holder. Non-transferable.</li>
                   <li>Valid for regular 2D screenings. No IMAX/3D unless specified.</li>
                   <li>Must present matching Photo ID at the Box Office.</li>
                   <li>Unused tickets expire at the end of the 30-day period.</li>
                   <li>Management reserves the right to revoke pass for misuse.</li>
-                  <li style={{ color: '#fbbf24', marginTop: '0.2rem' }}>Support WhatsApp: +91 9106504001</li>
                 </ul>
               </div>
 

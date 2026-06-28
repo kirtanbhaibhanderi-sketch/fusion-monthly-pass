@@ -71,6 +71,8 @@ model UsageLog {
   passId    String
   pass      Pass     @relation(fields: [passId], references: [id])
   usedAt    DateTime @default(now())
+  movieName String?
+  showTime  String?
 }
 
 model SystemSettings {
