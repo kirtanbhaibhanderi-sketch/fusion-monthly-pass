@@ -296,6 +296,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
           position: 'relative',
           width: isMobile ? '380px' : '650px',
           height: isMobile ? '650px' : '380px',
+          margin: '0 auto',
           transform: `scale(${mobileScale})`,
           transformOrigin: 'top center',
           marginBottom: isMobile ? `${650 * (mobileScale - 1) + 48}px` : `${380 * (mobileScale - 1) + 48}px`,
