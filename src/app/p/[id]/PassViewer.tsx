@@ -294,12 +294,9 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
       {/* Outer wrapper for the Flip Card */}
       <div style={{ 
           position: 'relative',
-          width: isMobile ? '380px' : '650px',
-          height: isMobile ? '650px' : '380px',
-          margin: '0 auto',
-          transform: `scale(${mobileScale})`,
-          transformOrigin: 'top center',
-          marginBottom: isMobile ? `${650 * (mobileScale - 1) + 48}px` : `${380 * (mobileScale - 1) + 48}px`,
+          width: isMobile ? `${380 * mobileScale}px` : `${650 * mobileScale}px`,
+          height: isMobile ? `${650 * mobileScale}px` : `${380 * mobileScale}px`,
+          marginBottom: '3rem',
           perspective: '2500px'
       }}>
         
@@ -313,8 +310,8 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
             top: '50%',
             left: '50%',
             transform: isMobile 
-              ? `translate(-50%, -50%) rotate(90deg) rotateX(${isFlipped ? 180 : 0}deg)` 
-              : `translate(-50%, -50%) rotateY(${isFlipped ? 180 : 0}deg)`,
+              ? `translate(-50%, -50%) scale(${mobileScale}) rotate(90deg) rotateX(${isFlipped ? 180 : 0}deg)` 
+              : `translate(-50%, -50%) scale(${mobileScale}) rotateY(${isFlipped ? 180 : 0}deg)`,
             transformStyle: 'preserve-3d',
             transition: 'transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.1)',
             cursor: 'pointer'
