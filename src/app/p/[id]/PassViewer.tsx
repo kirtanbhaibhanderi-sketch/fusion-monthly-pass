@@ -310,7 +310,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
             top: '50%',
             left: '50%',
             transform: isMobile 
-              ? `translate(-50%, -50%) scale(${mobileScale}) rotate(90deg) rotateX(${isFlipped ? 180 : 0}deg)` 
+              ? `translate(-50%, -50%) scale(${mobileScale}) rotate(90deg) rotateY(${isFlipped ? 180 : 0}deg)` 
               : `translate(-50%, -50%) scale(${mobileScale}) rotateY(${isFlipped ? 180 : 0}deg)`,
             transformStyle: 'preserve-3d',
             transition: 'transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.1)',
