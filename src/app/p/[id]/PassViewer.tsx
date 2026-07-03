@@ -308,6 +308,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
           style={{ 
             width: '650px', 
             height: '380px', 
+            flexShrink: 0,
             position: 'relative',
             transform: isMobile 
               ? `scale(${mobileScale}) rotate(90deg) rotateX(${isFlipped ? 180 : 0}deg)` 
