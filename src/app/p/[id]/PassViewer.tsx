@@ -266,11 +266,10 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
       // If portrait screen (height > width) and less than desktop breakpoint
       if (width < 680 && height > width) {
         setIsMobile(true);
-        // Card will be rotated 90deg, so its visual footprint is 380px wide and 650px tall.
-        // We calculate scale to fit the screen width (width - 40 for padding)
-        const availableWidth = width - 40;
-        const availableHeight = height - 200; // Leave room for buttons at bottom
-        const scale = Math.min(1, availableWidth / 380, availableHeight / 650);
+        // Card will be rotated 90deg, so its visual footprint is 380px wide.
+        // We only scale to fit the screen width, allowing the user to scroll vertically if needed.
+        const availableWidth = width - 10; // Minimal padding
+        const scale = Math.min(1.2, availableWidth / 380); // Allow it to slightly scale up if the phone is wider than 380px
         setMobileScale(scale);
       } else {
         setIsMobile(false);
