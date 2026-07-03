@@ -291,31 +291,42 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
         Tap the card to flip
       </p>
       
-      {/* Outer wrapper for the Flip Card */}
+      {/* Outer wrapper for the Flip Card (DOM footprint for layout) */}
       <div style={{ 
           position: 'relative',
           width: isMobile ? `${380 * mobileScale}px` : `${650 * mobileScale}px`,
           height: isMobile ? `${650 * mobileScale}px` : `${380 * mobileScale}px`,
-          marginBottom: '3rem',
-          perspective: '2500px'
+          marginBottom: '3rem'
       }}>
         
-        {/* INNER 3D CONTAINER */}
-        <div 
-          onClick={() => setIsFlipped(!isFlipped)}
-          style={{ 
-            width: '650px', 
-            height: '380px', 
+        {/* Intermediate Scaler (Prevents Chromium GPU Stack Buffer Overrun) */}
+        <div style={{
             position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: isMobile 
-              ? `translate(-50%, -50%) scale(${mobileScale}) rotate(90deg) rotateY(${isFlipped ? 180 : 0}deg)` 
-              : `translate(-50%, -50%) scale(${mobileScale}) rotateY(${isFlipped ? 180 : 0}deg)`,
-            transformStyle: 'preserve-3d',
-            transition: 'transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.1)',
-            cursor: 'pointer'
+            top: 0,
+            left: 0,
+            width: isMobile ? '380px' : '650px',
+            height: isMobile ? '650px' : '380px',
+            transform: `scale(${mobileScale})`,
+            transformOrigin: 'top left',
+            perspective: '2500px'
         }}>
+
+          {/* INNER 3D CONTAINER */}
+          <div 
+            onClick={() => setIsFlipped(!isFlipped)}
+            style={{ 
+              width: '650px', 
+              height: '380px', 
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: isMobile 
+                ? `translate(-50%, -50%) rotate(90deg) rotateY(${isFlipped ? 180 : 0}deg)` 
+                : `translate(-50%, -50%) rotateY(${isFlipped ? 180 : 0}deg)`,
+              transformStyle: 'preserve-3d',
+              transition: 'transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.1)',
+              cursor: 'pointer'
+          }}>
 
           {/* FRONT OF THE CARD */}
           <div style={{
