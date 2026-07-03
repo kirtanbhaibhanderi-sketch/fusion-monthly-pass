@@ -34,6 +34,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Server misconfiguration: Keys missing' }, { status: 500 });
     }
 
+    // Check for Replay Attack (Idempotency check)
+    if (razorpay_order_id && !razorpay_order_id.startsWith('order_mock_')) {
+      const existingPass = await prisma.pass.findFirst({
+        where: { razorpayOrderId: razorpay_order_id }
+      });
+      if (existingPass) {
+        return NextResponse.json({ error: 'Order already fulfilled' }, { status: 400 });
+      }
+    }
+
     // Payment Verified (or mocked). Create the Pass!
     const { name, dob, phone, email, cinemaId, pricePaid } = passData;
 
@@ -50,6 +60,7 @@ export async function POST(req: Request) {
         razorpayPaymentId: razorpay_payment_id,
         totalLimit: 4,
         usesLeft: 4,
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // Expires in exactly 30 days
       },
       include: { cinema: true }
     });

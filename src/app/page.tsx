@@ -108,6 +108,19 @@ function CheckoutContent() {
       setError('Please fill all fields');
       return;
     }
+
+    // Normalize phone number to match cashier logic
+    let finalPhone = formData.phone.trim();
+    if (finalPhone && !finalPhone.startsWith('+')) {
+      finalPhone = finalPhone.replace(/^0+/, '');
+      if (finalPhone.length === 12 && finalPhone.startsWith('91')) {
+        finalPhone = '+' + finalPhone;
+      } else {
+        finalPhone = '+91' + finalPhone;
+      }
+    }
+    setFormData({ ...formData, phone: finalPhone });
+
     setError('');
     setStep(2);
   };
@@ -128,6 +141,20 @@ function CheckoutContent() {
       const orderData = await orderRes.json();
 
       if (!orderRes.ok) throw new Error(orderData.error || 'Failed to initialize payment');
+
+      // Check if it's a mock order (for testing without real API keys)
+      if (orderData.id.startsWith('order_mock_')) {
+        // Show our visual mock payment window instead of bypassing instantly
+        setPassData({
+          orderId: orderData.id,
+          formData,
+          cinemaId: cId,
+          price: settings.price
+        });
+        setShowPopup(true);
+        setLoading(false);
+        return;
+      }
 
       // 2. Init Razorpay
       const options = {
@@ -190,6 +217,33 @@ function CheckoutContent() {
     setLoading(false);
   };
 
+  const handleMockPayment = async () => {
+    setLoading(true);
+    setShowPopup(false);
+    try {
+      const verifyRes = await fetch('/api/razorpay/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          razorpay_payment_id: 'pay_mock_' + Math.random().toString(36).substring(7),
+          razorpay_order_id: passData.orderId,
+          razorpay_signature: 'mock_signature',
+          passData: { ...passData.formData, cinemaId: passData.cinemaId, pricePaid: passData.price }
+        }),
+      });
+      const verifyData = await verifyRes.json();
+      
+      if (verifyRes.ok) {
+        window.location.href = `/p/${verifyData.pass.id}`;
+      } else {
+        setError(verifyData.error || 'Mock Payment verification failed');
+      }
+    } catch (err: any) {
+      setError(err.message || 'Mock Verification error');
+    }
+    setLoading(false);
+  };
+
   // Define theme-specific styles
   const isLight = settings.themeStyle === 'LIGHT';
   const themeStyles = {
@@ -202,7 +256,7 @@ function CheckoutContent() {
   const displayLogoUrl = settings.customLogoUrl || null;
 
   return (
-    <div 
+    <main 
       className="container relative" 
       style={{ 
         ...themeStyles,
@@ -213,11 +267,13 @@ function CheckoutContent() {
         paddingBottom: '2rem',
         backgroundImage: settings.customBannerUrl ? `linear-gradient(rgba(15, 23, 42, 0.8), rgba(30, 27, 75, 0.9)), url(${settings.customBannerUrl})` : 'none',
         backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed',
-        transition: 'all 0.3s'
+        backgroundPosition: 'center'
       }}
     >
+      <style dangerouslySetInnerHTML={{__html: `
+        .ux-input { transition: all 0.2s; padding: 1rem; border-radius: 12px; outline: none; width: 100%; margin-top: 0.5rem; }
+        .ux-input:focus { border-color: ${settings.themeColor} !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2) !important; }
+      `}} />
       {/* Top Left Header / Brand */}
       <div className="brand-header" style={{ position: 'absolute', top: '1.5rem', left: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', zIndex: 50 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -289,21 +345,21 @@ function CheckoutContent() {
 
                 {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem', fontSize: '0.9rem' }}>{error}</div>}
 
-                <div className="input-group">
-                  <label htmlFor="name" style={{ color: 'var(--text-color)' }}>Full Name</label>
-                  <input type="text" id="name" name="name" value={formData.name} onChange={handleChange} placeholder="John Doe" style={{ color: 'white' }} />
+                <div className="input-group" style={{ marginBottom: '1rem' }}>
+                  <label htmlFor="name" style={{ color: 'var(--text-color)', display: 'block' }}>Full Name</label>
+                  <input className="ux-input" type="text" id="name" name="name" value={formData.name} onChange={handleChange} placeholder="John Doe" style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
                 </div>
-                <div className="input-group">
-                  <label htmlFor="dob" style={{ color: 'var(--text-color)' }}>Date of Birth</label>
-                  <input type="date" id="dob" name="dob" value={formData.dob} onChange={handleChange} style={{ color: 'white' }} />
+                <div className="input-group" style={{ marginBottom: '1rem' }}>
+                  <label htmlFor="dob" style={{ color: 'var(--text-color)', display: 'block' }}>Date of Birth</label>
+                  <input className="ux-input" type="date" id="dob" name="dob" value={formData.dob} onChange={handleChange} style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
                 </div>
-                <div className="input-group">
-                  <label htmlFor="phone" style={{ color: 'var(--text-color)' }}>Phone Number</label>
-                  <input type="tel" id="phone" name="phone" value={formData.phone} onChange={handleChange} placeholder="+1 234 567 8900" style={{ color: 'white' }} />
+                <div className="input-group" style={{ marginBottom: '1rem' }}>
+                  <label htmlFor="phone" style={{ color: 'var(--text-color)', display: 'block' }}>Phone Number</label>
+                  <input className="ux-input" type="tel" id="phone" name="phone" value={formData.phone} onChange={handleChange} placeholder="+1 234 567 8900" style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
                 </div>
-                <div className="input-group">
-                  <label htmlFor="email" style={{ color: 'var(--text-color)' }}>Email Address</label>
-                  <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" style={{ color: 'white' }} />
+                <div className="input-group" style={{ marginBottom: '1.5rem' }}>
+                  <label htmlFor="email" style={{ color: 'var(--text-color)', display: 'block' }}>Email Address</label>
+                  <input className="ux-input" type="email" id="email" name="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
                 </div>
 
                 <button type="button" className="btn" style={{ width: '100%', marginTop: '0.5rem', background: settings.themeColor, color: '#000' }} onClick={() => handleNext()}>
@@ -353,6 +409,33 @@ function CheckoutContent() {
       ) : null}
       </div>
 
+      {showPopup && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
+          <div style={{ backgroundColor: 'var(--card-bg)', padding: '2rem', borderRadius: '16px', maxWidth: '400px', width: '90%', textAlign: 'center', border: '1px solid rgba(255,255,255,0.1)' }}>
+            <h3 style={{ color: 'var(--primary-color)', fontSize: '1.5rem', marginBottom: '1rem', marginTop: 0 }}>Test Payment Window</h3>
+            <p style={{ color: 'var(--text-color)', marginBottom: '2rem', fontSize: '0.9rem', opacity: 0.8 }}>
+              You are currently using fake Razorpay keys in Vercel. 
+              Click below to simulate a successful payment and generate your VIP pass!
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <button 
+                onClick={handleMockPayment}
+                className="btn"
+                style={{ backgroundColor: 'var(--primary-color)', color: '#000', padding: '1rem', border: 'none', borderRadius: '8px', fontWeight: 'bold', fontSize: '1rem' }}
+              >
+                Simulate Successful Payment
+              </button>
+              <button 
+                onClick={() => setShowPopup(false)}
+                style={{ backgroundColor: 'transparent', color: 'var(--text-color)', padding: '0.8rem', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px' }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Legal Footer for Razorpay Compliance */}
       <footer style={{ marginTop: '4rem', padding: '2rem 1rem', borderTop: '1px solid rgba(255,255,255,0.1)', textAlign: 'center', color: '#9ca3af', fontSize: '0.9rem' }}>
         <div style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
@@ -364,7 +447,7 @@ function CheckoutContent() {
         </div>
         <p>© {new Date().getFullYear()} {settings.cinemaName}. All rights reserved.</p>
       </footer>
-    </div>
+    </main>
   );
 }
 

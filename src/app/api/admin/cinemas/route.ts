@@ -39,3 +39,35 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    const session = await getSession();
+    if (!session || session.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id } = await req.json();
+
+    if (!id) {
+      return NextResponse.json({ error: 'Cinema ID is required' }, { status: 400 });
+    }
+
+    // Check if there are passes or staff associated with this cinema
+    const passesCount = await prisma.pass.count({ where: { cinemaId: id } });
+    const staffCount = await prisma.user.count({ where: { cinemaId: id } });
+
+    if (passesCount > 0 || staffCount > 0) {
+      return NextResponse.json({ error: `Cannot delete cinema: it has ${staffCount} staff and ${passesCount} passes associated with it. Please remove them first.` }, { status: 400 });
+    }
+
+    await prisma.cinema.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting cinema:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}

@@ -19,6 +19,7 @@ export default function AdminDashboard() {
   
   const [staff, setStaff] = useState<any[]>([]);
   const [newStaff, setNewStaff] = useState({ username: '', password: '', cinemaId: '', role: 'CASHIER' });
+  const [activeTab, setActiveTab] = useState('OVERVIEW'); // OVERVIEW, LOCATIONS, SETTINGS
 
   // Settings Form (Global & Cinema Specific)
   const [settings, setSettings] = useState({
@@ -100,6 +101,17 @@ export default function AdminDashboard() {
     fetchData();
   }, []);
 
+  // Clear toasts after 4 seconds
+  useEffect(() => {
+    if (success || error) {
+      const timer = setTimeout(() => {
+        setSuccess('');
+        setError('');
+      }, 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [success, error]);
+
   const handleUpdateSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -167,9 +179,48 @@ export default function AdminDashboard() {
     setLoading(false);
   };
 
+  const handleDeleteCinema = async (id: string) => {
+    if (!window.confirm('Are you sure you want to delete this cinema? This cannot be undone.')) return;
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/cinemas', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      const data = await res.json();
+      if (res.ok) {
+        setCinemas(cinemas.filter(c => c.id !== id));
+        setSuccess('Cinema deleted successfully');
+      } else {
+        setError(data.error || 'Failed to delete cinema');
+      }
+    } catch {
+      setError('Connection error');
+    }
+    setLoading(false);
+  };
+
+  const handleDeleteStaff = async (id: string) => {
+    if (!window.confirm('Are you sure you want to delete this staff account?')) return;
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/staff', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      const data = await res.json();
+      if (res.ok) {
+        setStaff(staff.filter(s => s.id !== id));
+        setSuccess('Staff account deleted successfully');
+      } else {
+        setError(data.error || 'Failed to delete staff');
+      }
+    } catch {
+      setError('Connection error');
+    }
+    setLoading(false);
+  };
+
   const handleAddCinema = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCinemaName) return;
+    if (!newCinemaName) {
+      setError('Cinema name is required');
+      return;
+    }
     setLoading(true);
     
     try {
@@ -194,7 +245,10 @@ export default function AdminDashboard() {
 
   const handleAddStaff = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newStaff.username || !newStaff.password || !newStaff.cinemaId) return;
+    if (!newStaff.username || !newStaff.password || !newStaff.cinemaId) {
+      setError('All fields are required');
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch('/api/admin/staff', {
@@ -230,323 +284,453 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="container" style={{ paddingTop: '4rem', paddingBottom: '4rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-        <div>
-          <h1 className="title">{userRole === 'OWNER' ? 'Cinema Owner Dashboard' : 'Admin Control Center'}</h1>
-          <p className="subtitle">Monitor revenue and manage your location</p>
+    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#020617', color: '#f8fafc', fontFamily: "'Inter', sans-serif" }}>
+      <style dangerouslySetInnerHTML={{__html: `
+        .sidebar-btn { transition: all 0.2s; }
+        .sidebar-btn:hover { background-color: rgba(255,255,255,0.05); color: #f8fafc !important; }
+        .ux-input { transition: all 0.2s; }
+        .ux-input:focus { border-color: #fbbf24 !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2) !important; outline: none; }
+        .stat-card { transition: all 0.3s ease; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.6); border-color: rgba(251, 191, 36, 0.3) !important; }
+        .admin-glass-panel { background: rgba(15, 23, 42, 0.4) !important; backdrop-filter: blur(20px) !important; border: 1px solid rgba(255,255,255,0.05) !important; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3) !important; transition: all 0.3s ease; border-radius: 24px; padding: 2rem; }
+        .admin-glass-panel:hover { border-color: rgba(255,255,255,0.15) !important; }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+      `}} />
+      {/* Sidebar Navigation */}
+      <aside style={{ 
+        width: '280px', 
+        backgroundColor: '#0f172a', 
+        borderRight: '1px solid rgba(255,255,255,0.05)', 
+        display: 'flex', 
+        flexDirection: 'column',
+        padding: '2rem 1.5rem',
+        boxShadow: '10px 0 30px rgba(0,0,0,0.5)',
+        zIndex: 10
+      }}>
+        <div style={{ marginBottom: '3rem', paddingLeft: '0.5rem' }}>
+          <h2 style={{ color: '#fbbf24', fontSize: '1.5rem', fontWeight: '800', letterSpacing: '1px', margin: 0 }}>
+            {userRole === 'OWNER' ? '🎬 CINEMA HQ' : '⚙️ FUSION ADMIN'}
+          </h2>
+          <p style={{ color: '#94a3b8', fontSize: '0.8rem', marginTop: '0.5rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Management Console</p>
         </div>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <a href="/api/admin/export" download className="btn btn-success" style={{ background: '#10b981', borderColor: '#10b981' }}>⬇️ Export Data (CSV)</a>
-          <button className="btn btn-secondary" onClick={() => window.location.href = '/cashier'}>Go to Cashier</button>
-          <button className="btn btn-secondary" onClick={handleLogout}>Logout</button>
-        </div>
-      </div>
 
-      <div className="responsive-grid" style={{ gap: '2rem', alignItems: 'start' }}>
-        
-        {/* Left Column: Analytics */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1 }}>
+          <button 
+            className="sidebar-btn"
+            onClick={() => setActiveTab('OVERVIEW')}
+            style={{ 
+              display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '12px',
+              backgroundColor: activeTab === 'OVERVIEW' ? 'rgba(251, 191, 36, 0.1)' : 'transparent',
+              color: activeTab === 'OVERVIEW' ? '#fbbf24' : '#cbd5e1',
+              border: 'none', cursor: 'pointer', textAlign: 'left', fontWeight: activeTab === 'OVERVIEW' ? '700' : '500',
+            }}
+          >
+            📊 Dashboard Overview
+          </button>
           
-          <div className="glass-panel" style={{ padding: '2rem' }}>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem' }}>Revenue Overview</h3>
-            <div className="pass-stats" style={{ borderTop: 'none', padding: 0, margin: 0, justifyContent: 'space-between' }}>
-              <div className="stat-box">
-                <div className="stat-value" style={{ color: 'var(--success)' }}>
-                  {settings.currency === 'INR' ? '₹' : '$'}{stats.totalRevenue.toLocaleString()}
+          <button 
+            className="sidebar-btn"
+            onClick={() => setActiveTab('LOCATIONS')}
+            style={{ 
+              display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '12px',
+              backgroundColor: activeTab === 'LOCATIONS' ? 'rgba(251, 191, 36, 0.1)' : 'transparent',
+              color: activeTab === 'LOCATIONS' ? '#fbbf24' : '#cbd5e1',
+              border: 'none', cursor: 'pointer', textAlign: 'left', fontWeight: activeTab === 'LOCATIONS' ? '700' : '500',
+            }}
+          >
+            📍 Locations & Staff
+          </button>
+
+          <button 
+            className="sidebar-btn"
+            onClick={() => setActiveTab('SETTINGS')}
+            style={{ 
+              display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '12px',
+              backgroundColor: activeTab === 'SETTINGS' ? 'rgba(251, 191, 36, 0.1)' : 'transparent',
+              color: activeTab === 'SETTINGS' ? '#fbbf24' : '#cbd5e1',
+              border: 'none', cursor: 'pointer', textAlign: 'left', fontWeight: activeTab === 'SETTINGS' ? '700' : '500',
+            }}
+          >
+            🎨 Branding & Settings
+          </button>
+        </nav>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: 'auto' }}>
+          <button className="portal-btn portal-btn-secondary" style={{ width: '100%', padding: '1rem', fontSize: '0.9rem', justifyContent: 'center' }} onClick={() => window.location.href = '/cashier'}>
+            Go to Cashier Portal
+          </button>
+          <button className="portal-btn portal-btn-danger" style={{ width: '100%', padding: '1rem', fontSize: '0.9rem', justifyContent: 'center', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.2)' }} onClick={handleLogout}>
+            Logout Securely
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <main style={{ flex: 1, padding: '3rem 4rem', overflowY: 'auto', position: 'relative' }}>
+        
+        {/* Decorative Background Glow */}
+        <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '50%', height: '50%', background: 'radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%)', pointerEvents: 'none', zIndex: 0 }}></div>
+        <div style={{ position: 'absolute', bottom: '-10%', left: '-10%', width: '50%', height: '50%', background: 'radial-gradient(circle, rgba(251, 191, 36, 0.1) 0%, transparent 70%)', pointerEvents: 'none', zIndex: 0 }}></div>
+
+        <div style={{ position: 'relative', zIndex: 1, maxWidth: '1200px', margin: '0 auto' }}>
+          
+          <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '3rem' }}>
+            <div>
+              <h1 style={{ fontSize: '2.5rem', fontWeight: '800', margin: '0 0 0.5rem 0', color: '#ffffff' }}>
+                {activeTab === 'OVERVIEW' && 'Financial Overview'}
+                {activeTab === 'LOCATIONS' && 'Locations & Staff Management'}
+                {activeTab === 'SETTINGS' && 'System Configuration'}
+              </h1>
+              <p style={{ color: '#94a3b8', fontSize: '1.1rem', margin: 0 }}>
+                {activeTab === 'OVERVIEW' && 'Real-time revenue analytics and transaction history.'}
+                {activeTab === 'LOCATIONS' && 'Manage your cinema branches and cashier accounts.'}
+                {activeTab === 'SETTINGS' && 'Customize your checkout experience and landing page.'}
+              </p>
+            </div>
+            {activeTab === 'OVERVIEW' && (
+              <a href="/api/admin/export" download className="portal-btn portal-btn-primary" style={{ padding: '0.75rem 1.5rem', borderRadius: '8px', textDecoration: 'none', boxShadow: '0 4px 14px rgba(251, 191, 36, 0.4)' }}>
+                ⬇️ Export CSV Data
+              </a>
+            )}
+          </header>
+
+          {/* OVERVIEW TAB */}
+          {activeTab === 'OVERVIEW' && (
+            <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
+              
+              {/* Premium Stat Cards */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
+                <div className="stat-card" style={{ background: 'linear-gradient(145deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.7) 100%)', border: '1px solid rgba(255,255,255,0.1)', padding: '2rem', borderRadius: '20px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+                  <div style={{ color: '#94a3b8', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem', fontWeight: '600' }}>Total Revenue</div>
+                  <div style={{ fontSize: '3rem', fontWeight: '900', background: 'linear-gradient(to right, #34d399, #10b981)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                    {settings.currency === 'INR' ? '₹' : '$'}{stats.totalRevenue.toLocaleString()}
+                  </div>
                 </div>
-                <div className="stat-label">Total Revenue</div>
+                
+                <div className="stat-card" style={{ background: 'linear-gradient(145deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.7) 100%)', border: '1px solid rgba(255,255,255,0.1)', padding: '2rem', borderRadius: '20px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+                  <div style={{ color: '#94a3b8', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem', fontWeight: '600' }}>Cards Sold</div>
+                  <div style={{ fontSize: '3rem', fontWeight: '900', color: '#f8fafc' }}>
+                    {stats.totalCards.toLocaleString()}
+                  </div>
+                </div>
+
+                <div className="stat-card" style={{ background: 'linear-gradient(145deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.7) 100%)', border: '1px solid rgba(255,255,255,0.1)', padding: '2rem', borderRadius: '20px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+                  <div style={{ color: '#94a3b8', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem', fontWeight: '600' }}>Total Scans / Uses</div>
+                  <div style={{ fontSize: '3rem', fontWeight: '900', color: '#fbbf24' }}>
+                    {stats.totalUses.toLocaleString()}
+                  </div>
+                </div>
               </div>
-              <div className="stat-box">
-                <div className="stat-value">{stats.totalCards}</div>
-                <div className="stat-label">Cards Sold</div>
-              </div>
-              <div className="stat-box">
-                <div className="stat-value">{stats.totalUses}</div>
-                <div className="stat-label">Movies Watched</div>
+
+              {/* Chart & Ledger Grid */}
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2.5rem', alignItems: 'stretch' }}>
+                
+                <div className="admin-glass-panel" style={{ display: 'flex', flexDirection: 'column' }}>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', marginBottom: '1.5rem' }}>Revenue Trend (Last 7 Days)</h3>
+                  <div style={{ flex: 1, minHeight: '350px', minWidth: 0 }}>
+                    <ResponsiveContainer width="100%" height="100%" minHeight={0} minWidth={0}>
+                      <LineChart data={chartData} margin={{ top: 10, right: 10, bottom: 0, left: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                        <XAxis dataKey="date" stroke="#64748b" axisLine={false} tickLine={false} dy={10} fontSize={12} />
+                        <YAxis stroke="#64748b" axisLine={false} tickLine={false} dx={-10} fontSize={12} tickFormatter={(value) => `${settings.currency === 'INR' ? '₹' : '$'}${value}`} />
+                        <Tooltip 
+                          contentStyle={{ backgroundColor: '#020617', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', boxShadow: '0 10px 25px rgba(0,0,0,0.8)' }}
+                          itemStyle={{ color: '#fbbf24', fontWeight: 'bold' }}
+                          labelStyle={{ color: '#94a3b8', marginBottom: '0.5rem' }}
+                        />
+                        <Line type="monotone" dataKey="revenue" stroke="#fbbf24" strokeWidth={4} dot={{ fill: '#fbbf24', r: 4, strokeWidth: 0 }} activeDot={{ r: 8, stroke: 'rgba(251, 191, 36, 0.3)', strokeWidth: 4 }} name="Revenue" />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="admin-glass-panel" style={{ display: 'flex', flexDirection: 'column' }}>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', marginBottom: '1.5rem' }}>Recent Transactions</h3>
+                  <div style={{ flex: 1, overflowY: 'auto', paddingRight: '0.5rem' }}>
+                    {recentPasses.length === 0 ? (
+                      <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>No transactions yet.</div>
+                    ) : (
+                      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                        {recentPasses.map((pass: any) => (
+                          <li key={pass.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                              <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'rgba(251, 191, 36, 0.1)', color: '#fbbf24', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1.2rem' }}>
+                                {pass.name.charAt(0).toUpperCase()}
+                              </div>
+                              <div>
+                                <div style={{ fontWeight: '600', color: '#f8fafc', fontSize: '0.95rem' }}>{pass.name}</div>
+                                <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.1rem' }}>
+                                  {pass.cinema ? pass.cinema.name : 'Online'}
+                                </div>
+                              </div>
+                            </div>
+                            <div style={{ textAlign: 'right' }}>
+                              <div style={{ fontWeight: '700', color: '#10b981', fontSize: '1rem' }}>+{settings.currency === 'INR' ? '₹' : '$'}{pass.pricePaid}</div>
+                              <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '0.2rem' }}>{new Date(pass.createdAt).toLocaleDateString()}</div>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+
               </div>
             </div>
-          </div>
+          )}
 
-          <div className="glass-panel" style={{ padding: '2rem' }}>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem' }}>7-Day Revenue Trend</h3>
-            <div style={{ width: '100%', height: '300px' }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={chartData} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" vertical={false} />
-                  <XAxis dataKey="date" stroke="#9ca3af" axisLine={false} tickLine={false} />
-                  <YAxis stroke="#9ca3af" axisLine={false} tickLine={false} tickFormatter={(value) => `${settings.currency === 'INR' ? '₹' : '$'}${value}`} />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#1e293b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }}
-                    itemStyle={{ color: '#fbbf24' }}
-                    labelStyle={{ color: '#9ca3af', marginBottom: '0.5rem' }}
-                  />
-                  <Line type="monotone" dataKey="revenue" stroke="#fbbf24" strokeWidth={3} dot={{ fill: '#fbbf24', r: 4 }} activeDot={{ r: 6 }} name="Revenue" />
-                </LineChart>
-              </ResponsiveContainer>
+          {/* LOCATIONS & STAFF TAB */}
+          {activeTab === 'LOCATIONS' && (
+            <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
+              
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
+                <div className="admin-glass-panel">
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    📍 Cinema Locations
+                  </h3>
+                  
+                  {userRole === 'ADMIN' && (
+                    <form onSubmit={handleAddCinema} style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem', padding: '1.5rem', background: 'rgba(0,0,0,0.3)', borderRadius: '16px' }}>
+                      <input 
+                        className="ux-input"
+                        type="text" 
+                        value={newCinemaName} 
+                        onChange={(e) => setNewCinemaName(e.target.value)} 
+                        placeholder="Add New Cinema Branch..." 
+                        style={{ flex: 1, minWidth: '250px', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
+                      />
+                      <button type="submit" style={{ flex: '1 1 auto', minWidth: '200px', padding: '1rem 2rem', background: '#fbbf24', color: '#000', borderRadius: '12px', fontWeight: 'bold', border: 'none', cursor: 'pointer', transition: 'all 0.2s', opacity: loading ? 0.7 : 1 }} disabled={loading}>
+                        {loading ? 'Adding...' : 'Add Branch'}
+                      </button>
+                    </form>
+                  )}
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    {cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).length === 0 ? (
+                      <div style={{ color: '#64748b', padding: '2rem', textAlign: 'center', background: 'rgba(255,255,255,0.02)', borderRadius: '16px' }}>No cinemas registered yet.</div>
+                    ) : (
+                      cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).map(cinema => (
+                        <div key={cinema.id} style={{ padding: '1.5rem', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                          <div style={{ fontSize: '1.1rem', fontWeight: '600', color: '#f8fafc' }}>{cinema.name}</div>
+                          <div style={{ display: 'flex', gap: '0.5rem' }}>
+                            <button className="portal-btn portal-btn-secondary" style={{ flex: 1, padding: '0.75rem', fontSize: '0.8rem', background: 'rgba(255,255,255,0.05)' }} onClick={() => handleCopyLink(cinema.id)}>
+                              📋 Copy Checkout Link
+                            </button>
+                            <a className="portal-btn portal-btn-secondary" href={`https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(typeof window !== 'undefined' ? `${window.location.origin}/?cinemaId=${cinema.id}` : '')}`} target="_blank" rel="noopener noreferrer" style={{ flex: 1, padding: '0.75rem', fontSize: '0.8rem', background: 'rgba(255,255,255,0.05)', textAlign: 'center', textDecoration: 'none' }}>
+                              🖨️ Print Desk QR Code
+                            </a>
+                            {userRole === 'ADMIN' && (
+                              <button className="portal-btn portal-btn-danger" style={{ flex: 0.3, padding: '0.75rem', fontSize: '0.8rem', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.2)' }} onClick={() => handleDeleteCinema(cinema.id)}>
+                                🗑️ Delete
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
+                <div className="admin-glass-panel">
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    👥 Staff Directory
+                  </h3>
+                  
+                  <form onSubmit={handleAddStaff} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginBottom: '2rem', padding: '2rem', background: 'rgba(0,0,0,0.3)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                    <div>
+                      <p style={{ margin: '0 0 1.5rem 0', color: '#94a3b8', fontSize: '0.95rem', fontWeight: '500' }}>Create a new staff login credential.</p>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+                        <input 
+                          className="ux-input"
+                          type="text" 
+                          value={newStaff.username} 
+                          onChange={(e) => setNewStaff({...newStaff, username: e.target.value})} 
+                          placeholder="Username" 
+                          style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
+                        />
+                        <input 
+                          className="ux-input"
+                          type="password" 
+                          value={newStaff.password} 
+                          onChange={(e) => setNewStaff({...newStaff, password: e.target.value})} 
+                          placeholder="Password" 
+                          style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
+                        />
+                        <select 
+                          className="ux-input"
+                          value={newStaff.role} 
+                          onChange={(e) => setNewStaff({...newStaff, role: e.target.value})}
+                          style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
+                        >
+                          <option value="CASHIER">Cashier</option>
+                          {userRole === 'ADMIN' && <option value="OWNER">Owner</option>}
+                        </select>
+                        <select 
+                          className="ux-input"
+                          value={newStaff.cinemaId} 
+                          onChange={(e) => setNewStaff({...newStaff, cinemaId: e.target.value})}
+                          style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
+                          disabled={userRole === 'OWNER'}
+                        >
+                          {cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                    <button type="submit" style={{ width: '100%', padding: '1rem', background: '#fbbf24', color: '#000', borderRadius: '12px', fontWeight: 'bold', fontSize: '1.05rem', border: 'none', cursor: 'pointer', transition: 'all 0.2s', opacity: (loading || cinemas.length === 0) ? 0.7 : 1 }} disabled={loading || cinemas.length === 0}>
+                      {loading ? 'Processing...' : 'Create Staff Account'}
+                    </button>
+                  </form>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    {staff.length === 0 ? (
+                      <div style={{ color: '#64748b', padding: '2rem', textAlign: 'center', background: 'rgba(255,255,255,0.02)', borderRadius: '16px' }}>No staff created yet.</div>
+                    ) : (
+                      staff.map((member: any) => (
+                        <div key={member.id} style={{ padding: '1rem 1.5rem', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <div>
+                            <div style={{ fontWeight: '600', color: '#f8fafc', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                              {member.username} 
+                              <span style={{fontSize: '0.65rem', background: member.role === 'OWNER' ? 'rgba(59, 130, 246, 0.2)' : 'rgba(16, 185, 129, 0.2)', color: member.role === 'OWNER' ? '#60a5fa' : '#34d399', padding: '4px 8px', borderRadius: '999px', letterSpacing: '1px'}}>{member.role}</span>
+                            </div>
+                            <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.4rem' }}>📍 {member.cinema?.name || 'Unassigned'}</div>
+                          </div>
+                          <div>
+                            <button onClick={() => handleDeleteStaff(member.id)} style={{ background: 'transparent', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '1.2rem', opacity: 0.7, transition: 'all 0.2s' }} onMouseEnter={e => e.currentTarget.style.opacity = '1'} onMouseLeave={e => e.currentTarget.style.opacity = '0.7'} title="Delete Staff Account">
+                              🗑️
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+
             </div>
-          </div>
+          )}
 
-          <div className="glass-panel" style={{ padding: '2rem' }}>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem' }}>Full Transaction Ledger</h3>
-            <div style={{ maxHeight: '400px', overflowY: 'auto', paddingRight: '1rem' }}>
-              {recentPasses.length === 0 ? (
-                <p style={{ color: '#9ca3af' }}>No cards sold yet.</p>
-              ) : (
-                <ul style={{ listStyle: 'none', padding: 0 }}>
-                  {recentPasses.map((pass: any) => (
-                    <li key={pass.id} style={{ padding: '1rem 0', borderBottom: '1px solid rgba(255,255,255,0.1)', display: 'flex', justifyContent: 'space-between' }}>
+          {/* SETTINGS TAB */}
+          {activeTab === 'SETTINGS' && (
+            <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+              <div className="admin-glass-panel">
+                
+                <form onSubmit={handleUpdateSettings}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3rem' }}>
+                    
+                    {/* General Settings Column */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                      <h4 style={{ color: '#fbbf24', margin: '0 0 0.5rem 0', fontSize: '1.1rem', letterSpacing: '1px', textTransform: 'uppercase' }}>General & Financial</h4>
+                      
                       <div>
-                        <div style={{ fontWeight: '500' }}>{pass.name}</div>
-                        <div style={{ fontSize: '0.85rem', color: '#9ca3af' }}>
-                          {pass.email} 
-                          {pass.cinema ? ` | 📍 ${pass.cinema.name}` : ''}
-                          {pass.cashier ? ` (Issued by: ${pass.cashier.username})` : ''}
+                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Cinema Name</label>
+                        <input type="text" value={settings.cinemaName} onChange={(e) => setSettings({...settings, cinemaName: e.target.value})} placeholder="e.g. Fusion Cinemas" style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                      </div>
+
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Pass Price & Currency</label>
+                        <div style={{ display: 'flex', gap: '1rem' }}>
+                          <select value={settings.currency} onChange={(e) => setSettings({...settings, currency: e.target.value})} style={{ width: '120px', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}>
+                            <option value="INR">INR (₹)</option>
+                            <option value="USD">USD ($)</option>
+                            <option value="EUR">EUR (€)</option>
+                          </select>
+                          <input type="number" step="0.01" value={settings.price} onChange={(e) => setSettings({...settings, price: parseFloat(e.target.value)})} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
                         </div>
                       </div>
-                      <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontWeight: 'bold', color: 'var(--success)' }}>{settings.currency === 'INR' ? '₹' : '$'}{pass.pricePaid}</div>
-                        <div style={{ fontSize: '0.8rem', color: '#9ca3af' }}>{new Date(pass.createdAt).toLocaleDateString()}</div>
+
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Receiving UPI ID / Bank Tag</label>
+                        <input type="text" value={settings.upiId} onChange={(e) => setSettings({...settings, upiId: e.target.value})} placeholder="e.g. yourupi@bank" style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                        <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.8rem', color: '#64748b' }}>Used to generate the auto-pay QR code on checkout.</p>
                       </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
 
-        </div>
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Physical Address</label>
+                        <textarea value={settings.address} onChange={(e) => setSettings({...settings, address: e.target.value})} placeholder="Full address..." style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none', minHeight: '100px', resize: 'vertical' }} />
+                      </div>
+                      
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Google Maps Location URL</label>
+                        <input type="url" value={settings.googleMapsUrl} onChange={(e) => setSettings({...settings, googleMapsUrl: e.target.value})} placeholder="https://maps.google.com/..." style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                      </div>
 
-        {/* Right Column: Settings & Cinemas */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          
-          <div className="glass-panel" style={{ padding: '2rem' }}>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem' }}>Cinema Locations</h3>
-            
-            {userRole === 'ADMIN' && (
-              <form onSubmit={handleAddCinema} style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
-                <input 
-                  type="text" 
-                  value={newCinemaName} 
-                  onChange={(e) => setNewCinemaName(e.target.value)} 
-                  placeholder="New Cinema Name" 
-                  style={{ flex: 1, padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
-                />
-                <button type="submit" className="btn btn-secondary" disabled={loading}>Add</button>
-              </form>
-            )}
-
-            {cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).length === 0 ? (
-              <p style={{ color: '#9ca3af', fontSize: '0.9rem' }}>No cinemas available.</p>
-            ) : (
-              <ul style={{ listStyle: 'none', padding: 0 }}>
-                {cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).map(cinema => (
-                  <li key={cinema.id} style={{ padding: '1rem', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', marginBottom: '1rem', background: 'rgba(0,0,0,0.2)' }}>
-                    <div style={{ fontWeight: '600', marginBottom: '0.5rem' }}>{cinema.name}</div>
-                    <div style={{ display: 'flex', gap: '0.5rem' }}>
-                      <button className="btn" style={{ padding: '0.5rem 1rem', fontSize: '0.8rem', flex: 1 }} onClick={() => handleCopyLink(cinema.id)}>
-                        Copy Share Link
-                      </button>
-                      <button className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.8rem', flex: 1 }} onClick={() => {
-                        const data = encodeURIComponent(`${window.location.origin}/?cinemaId=${cinema.id}`);
-                        window.open(`https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${data}`);
-                      }}>
-                        Print QR Code
-                      </button>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        <div className="glass-panel" style={{ padding: '2rem' }}>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem' }}>{userRole === 'OWNER' ? 'My Cinema Branding' : 'Global Settings'}</h3>
-          
-          {success && <div style={{ color: 'var(--success)', marginBottom: '1rem', padding: '0.5rem', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '8px' }}>{success}</div>}
-          {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem' }}>{error}</div>}
 
-          <form onSubmit={handleUpdateSettings}>
-            <div className="input-group">
-              <label>{userRole === 'OWNER' ? 'Custom Pass Price' : 'Global Monthly Pass Price'}</label>
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
-                <select 
-                  value={settings.currency} 
-                  onChange={(e) => setSettings({...settings, currency: e.target.value})}
-                  style={{ width: '100px', padding: '1rem', borderRadius: '12px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', fontFamily: 'inherit' }}
-                >
-                  <option value="INR">INR (₹)</option>
-                  <option value="USD">USD ($)</option>
-                  <option value="EUR">EUR (€)</option>
-                </select>
-                <input 
-                  type="number" 
-                  step="0.01"
-                  value={settings.price} 
-                  onChange={(e) => setSettings({...settings, price: parseFloat(e.target.value)})} 
-                  style={{ flex: 1 }}
-                />
+                    {/* Branding Settings Column */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                      <h4 style={{ color: '#fbbf24', margin: '0 0 0.5rem 0', fontSize: '1.1rem', letterSpacing: '1px', textTransform: 'uppercase' }}>Brand & Aesthetics</h4>
+
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Brand Accent Color</label>
+                        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                          <div style={{ padding: '0.5rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <input type="color" value={settings.themeColor} onChange={(e) => setSettings({...settings, themeColor: e.target.value})} style={{ width: '40px', height: '40px', cursor: 'pointer', padding: '0', border: 'none', background: 'transparent' }} />
+                          </div>
+                          <input type="text" value={settings.themeColor} onChange={(e) => setSettings({...settings, themeColor: e.target.value})} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none', fontFamily: 'monospace' }} />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Checkout Theme Style</label>
+                        <select value={settings.themeStyle} onChange={(e) => setSettings({...settings, themeStyle: e.target.value})} style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}>
+                          <option value="DARK">Premium Dark (Recommended)</option>
+                          <option value="LIGHT">Clean Light Mode</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Custom Logo Image URL</label>
+                        <input type="text" value={settings.customLogoUrl} onChange={(e) => setSettings({...settings, customLogoUrl: e.target.value})} placeholder="https://..." style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                        {settings.customLogoUrl && (
+                          <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', display: 'inline-block' }}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={settings.customLogoUrl} alt="Logo Preview" style={{ height: '40px', objectFit: 'contain' }} />
+                          </div>
+                        )}
+                      </div>
+
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Custom Header Banner URL</label>
+                        <input type="text" value={settings.customBannerUrl} onChange={(e) => setSettings({...settings, customBannerUrl: e.target.value})} placeholder="https://..." style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                      </div>
+
+                      <h4 style={{ color: '#fbbf24', margin: '1rem 0 0.5rem 0', fontSize: '1.1rem', letterSpacing: '1px', textTransform: 'uppercase' }}>Contact Info</h4>
+
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>WhatsApp Support Number</label>
+                        <input type="text" value={settings.whatsappNumber} onChange={(e) => setSettings({...settings, whatsappNumber: e.target.value})} placeholder="+91..." style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                      </div>
+                      
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Support Email</label>
+                        <input type="email" value={settings.supportEmail} onChange={(e) => setSettings({...settings, supportEmail: e.target.value})} placeholder="support@..." style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                      </div>
+
+                    </div>
+                  </div>
+
+                  <div style={{ marginTop: '3rem', paddingTop: '2rem', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'flex-end' }}>
+                    <button type="submit" style={{ padding: '1rem 3rem', background: '#fbbf24', color: '#000', borderRadius: '12px', fontWeight: 'bold', fontSize: '1.1rem', border: 'none', cursor: 'pointer', boxShadow: '0 4px 20px rgba(251, 191, 36, 0.4)', transition: 'all 0.2s', opacity: loading ? 0.7 : 1 }} disabled={loading}>
+                      {loading ? 'Saving Configuration...' : 'Save All Settings'}
+                    </button>
+                  </div>
+                </form>
+
               </div>
             </div>
+          )}
 
-            {userRole === 'ADMIN' && (
-              <div className="input-group">
-                <label>Update Password</label>
-                <input 
-                  type="password" 
-                  value={settings.newPin} 
-                  onChange={(e) => setSettings({...settings, newPin: e.target.value})} 
-                  placeholder="Database password mgmt not implemented in this demo" 
-                  disabled
-                />
-              </div>
-            )}
-
-            <div className="input-group">
-              <label>Cinema Name</label>
-              <input 
-                type="text" 
-                value={settings.cinemaName} 
-                onChange={(e) => setSettings({...settings, cinemaName: e.target.value})} 
-                placeholder="Enter Cinema Name" 
-              />
-            </div>
-            <div className="input-group">
-              <label>Receiving UPI ID / Bank Tag</label>
-              <input 
-                type="text" 
-                value={settings.upiId} 
-                onChange={(e) => setSettings({...settings, upiId: e.target.value})} 
-                placeholder="e.g. yourupi@bank" 
-              />
-              <p style={{ fontSize: '0.8rem', color: '#9ca3af', marginTop: '0.5rem' }}>This updates the checkout QR code for your specific cinema instantly.</p>
-            </div>
-            <div className="input-group">
-              <label>WhatsApp Contact Number</label>
-              <input 
-                type="text" 
-                value={settings.whatsappNumber} 
-                onChange={(e) => setSettings({...settings, whatsappNumber: e.target.value})} 
-                placeholder="e.g. +91 9876543210" 
-              />
-            </div>
-            <div className="input-group">
-              <label>Support Email</label>
-              <input 
-                type="email" 
-                value={settings.supportEmail} 
-                onChange={(e) => setSettings({...settings, supportEmail: e.target.value})} 
-                placeholder="support@yourcinema.com" 
-              />
-            </div>
-            <div className="input-group">
-              <label>Physical Address</label>
-              <textarea 
-                value={settings.address} 
-                onChange={(e) => setSettings({...settings, address: e.target.value})} 
-                placeholder="123 Main Street..." 
-                style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', fontFamily: 'inherit', minHeight: '80px' }}
-              />
-            </div>
-            <div className="input-group">
-              <label>Google Maps URL</label>
-              <input 
-                type="text" 
-                value={settings.googleMapsUrl} 
-                onChange={(e) => setSettings({...settings, googleMapsUrl: e.target.value})} 
-                placeholder="https://maps.google.com/..." 
-              />
-            </div>
-            <div className="input-group">
-              <label>Theme Color</label>
-              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                <input 
-                  type="color" 
-                  value={settings.themeColor} 
-                  onChange={(e) => setSettings({...settings, themeColor: e.target.value})} 
-                  style={{ width: '60px', height: '60px', cursor: 'pointer', padding: '0', border: 'none', background: 'transparent', borderRadius: '12px' }}
-                />
-                <span style={{ fontFamily: 'monospace' }}>{settings.themeColor}</span>
-              </div>
-            </div>
-            <div className="input-group">
-              <label>Custom Banner Image URL</label>
-              <input 
-                type="text" 
-                value={settings.customBannerUrl} 
-                onChange={(e) => setSettings({...settings, customBannerUrl: e.target.value})} 
-                placeholder="https://example.com/banner.jpg" 
-              />
-            </div>
-                <div className="input-group">
-                  <label>Custom Logo Image URL</label>
-                  <input 
-                    type="text" 
-                    value={settings.customLogoUrl} 
-                    onChange={(e) => setSettings({...settings, customLogoUrl: e.target.value})} 
-                    placeholder="https://example.com/logo.png" 
-                  />
-                </div>
-
-            <button type="submit" className="btn btn-success" style={{ width: '100%', marginTop: '1rem' }} disabled={loading}>
-              {loading ? 'Saving...' : 'Save Settings'}
-            </button>
-          </form>
         </div>
+      </main>
 
-        {/* Staff Management */}
-        <div className="glass-panel" style={{ padding: '2rem' }}>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem' }}>Staff Management</h3>
-          <p style={{ fontSize: '0.9rem', color: '#9ca3af', marginBottom: '1rem' }}>Create cashier accounts and assign them to a cinema.</p>
-          
-          <form onSubmit={handleAddStaff} style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
-            <input 
-              type="text" 
-              value={newStaff.username} 
-              onChange={(e) => setNewStaff({...newStaff, username: e.target.value})} 
-              placeholder="Username" 
-              className="input-group"
-              style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
-            />
-            <input 
-              type="password" 
-              value={newStaff.password} 
-              onChange={(e) => setNewStaff({...newStaff, password: e.target.value})} 
-              placeholder="Password" 
-              className="input-group"
-              style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
-            />
-            <select 
-              value={newStaff.role} 
-              onChange={(e) => setNewStaff({...newStaff, role: e.target.value})}
-              style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
-            >
-              <option value="CASHIER">Cashier Role</option>
-              {userRole === 'ADMIN' && <option value="OWNER">Owner Role</option>}
-            </select>
-            <select 
-              value={newStaff.cinemaId} 
-              onChange={(e) => setNewStaff({...newStaff, cinemaId: e.target.value})}
-              style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
-              disabled={userRole === 'OWNER'}
-            >
-              {cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-            <button type="submit" className="btn btn-secondary" disabled={loading || cinemas.length === 0}>Add Account</button>
-          </form>
-
-          <ul style={{ listStyle: 'none', padding: 0 }}>
-            {staff.map((member: any) => (
-              <li key={member.id} style={{ padding: '1rem', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', marginBottom: '1rem', background: 'rgba(0,0,0,0.2)', display: 'flex', justifyContent: 'space-between' }}>
-                <div>
-                  <div style={{ fontWeight: '600' }}>{member.username} <span style={{fontSize: '0.7rem', background: member.role === 'OWNER' ? '#3b82f6' : '#10b981', padding: '2px 6px', borderRadius: '4px', marginLeft: '0.5rem'}}>{member.role}</span></div>
-                  <div style={{ fontSize: '0.8rem', color: '#fbbf24' }}>📍 {member.cinema?.name || 'Unassigned'}</div>
-                </div>
-              </li>
-            ))}
-          </ul>
+      {/* Toast Notifications */}
+      {(success || error) && (
+        <div style={{ position: 'fixed', bottom: '2rem', right: '2rem', zIndex: 9999, padding: '1rem 1.5rem', borderRadius: '12px', background: success ? 'rgba(16, 185, 129, 0.95)' : 'rgba(239, 68, 68, 0.95)', color: '#fff', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.2)', boxShadow: '0 10px 40px rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', gap: '0.75rem', animation: 'slideInRight 0.3s ease-out' }}>
+          {success ? '✅' : '❌'} <span style={{ fontWeight: '600' }}>{success || error}</span>
         </div>
-      </div>
-      </div>
+      )}
     </div>
   );
 }

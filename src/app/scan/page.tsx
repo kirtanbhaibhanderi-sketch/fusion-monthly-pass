@@ -59,12 +59,19 @@ export default async function ScanPage({
     );
   }
 
+  let computedExpiresAt = pass.expiresAt ? new Date(pass.expiresAt) : null;
+  if (!computedExpiresAt && pass.createdAt) {
+    computedExpiresAt = new Date(pass.createdAt);
+    computedExpiresAt.setDate(computedExpiresAt.getDate() + 30);
+  }
+
   const isExhausted = pass.usesLeft <= 0;
+  const isCurrentlyExpired = computedExpiresAt ? new Date() > computedExpiresAt : false;
 
   return (
     <div className="container" style={{ maxWidth: '600px', margin: '4rem auto' }}>
-      <div className="card animate-fade-in" style={{ textAlign: 'center' }}>
-        <h1 className="title">Pass Validation</h1>
+      <div className="portal-card animate-fade-in" style={{ textAlign: 'center' }}>
+        <h1 className="portal-header" style={{ justifyContent: 'center' }}>📷 Pass Validation</h1>
         
         <div style={{ margin: '2rem 0', padding: '1.5rem', background: 'var(--background)', borderRadius: '12px' }}>
           <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{pass.name}</h2>
@@ -72,25 +79,25 @@ export default async function ScanPage({
           <p style={{ color: '#9ca3af' }}>Phone: {pass.phone}</p>
           <div style={{ marginTop: '1rem', padding: '0.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', display: 'inline-block' }}>
             <span style={{ color: '#fbbf24', fontWeight: 'bold' }}>Valid Thru: </span>
-            {pass.expiresAt ? new Date(pass.expiresAt).toLocaleDateString() : 'N/A'}
+            {computedExpiresAt ? computedExpiresAt.toLocaleDateString() : 'N/A'}
           </div>
         </div>
 
-        <div className="pass-stats">
-          <div className="stat-box">
-            <div className="stat-value">{pass.totalLimit}</div>
-            <div className="stat-label">Total Uses</div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '2rem' }}>
+          <div className="portal-stat">
+            <div className="portal-stat-value">{pass.totalLimit}</div>
+            <div className="portal-stat-label">Total Uses</div>
           </div>
-          <div className="stat-box">
-            <div className="stat-value" style={{ color: isExhausted ? 'var(--danger)' : 'var(--primary)' }}>
+          <div className="portal-stat">
+            <div className="portal-stat-value" style={{ color: isExhausted ? 'var(--danger)' : 'var(--success)' }}>
               {pass.usesLeft}
             </div>
-            <div className="stat-label">Remaining</div>
+            <div className="portal-stat-label">Remaining</div>
           </div>
         </div>
 
         <div style={{ marginTop: '2rem' }}>
-          {(pass.expiresAt && new Date() > pass.expiresAt) ? (
+          {isCurrentlyExpired ? (
             <>
               <ScanFeedback isValid={false} message="Pass Expired" />
               <div style={{ padding: '1rem', background: 'rgba(239, 68, 68, 0.2)', color: '#f87171', borderRadius: '8px', fontWeight: 'bold', border: '1px solid #ef4444' }}>
@@ -113,17 +120,25 @@ export default async function ScanPage({
         </div>
 
         <div style={{ marginTop: '3rem', textAlign: 'left' }}>
-          <h3 style={{ marginBottom: '1rem', color: '#9ca3af' }}>Usage History</h3>
+          <h3 style={{ marginBottom: '1.5rem', color: '#e5e7eb', fontSize: '1.25rem', fontWeight: '600' }}>Usage History</h3>
           {pass.usageLogs.length === 0 ? (
-            <p style={{ color: '#6b7280' }}>No usage history yet.</p>
+            <p style={{ color: '#6b7280', fontStyle: 'italic' }}>No usage history yet.</p>
           ) : (
-            <ul style={{ listStyle: 'none', padding: 0 }}>
-              {pass.usageLogs.map(log => (
-                <li key={log.id} style={{ padding: '0.75rem', borderBottom: '1px solid var(--border)' }}>
-                  Used on: {new Date(log.usedAt).toLocaleString()}
-                </li>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', position: 'relative' }}>
+              <div style={{ position: 'absolute', top: 0, bottom: 0, left: '11px', width: '2px', background: 'rgba(255,255,255,0.1)' }}></div>
+              {pass.usageLogs.map((log: any, index: number) => (
+                <div key={log.id} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
+                  <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: index === 0 ? 'var(--success)' : 'rgba(255,255,255,0.1)', border: `4px solid var(--background)`, flexShrink: 0, marginTop: '0.25rem' }}></div>
+                  <div style={{ background: 'rgba(0,0,0,0.3)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', flex: 1 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                      <span style={{ fontWeight: '600', color: '#f3f4f6' }}>{log.movieName || 'Movie Entry'}</span>
+                      <span style={{ fontSize: '0.85rem', color: 'var(--primary)' }}>{log.showTime || 'N/A'}</span>
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: '#9ca3af' }}>{new Date(log.usedAt).toLocaleString()}</div>
+                  </div>
+                </div>
               ))}
-            </ul>
+            </div>
           )}
         </div>
       </div>

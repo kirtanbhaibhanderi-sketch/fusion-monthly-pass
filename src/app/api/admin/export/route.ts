@@ -7,12 +7,13 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const session = await getSession();
-    if (!session || session.role !== 'ADMIN') {
+    if (!session || (session.role !== 'ADMIN' && session.role !== 'OWNER')) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
 
     // Fetch all passes with their relations
     const passes = await prisma.pass.findMany({
+      where: session.role === 'OWNER' && session.cinemaId ? { cinemaId: session.cinemaId } : {},
       orderBy: { createdAt: 'desc' },
       include: {
         cashier: { select: { username: true } },

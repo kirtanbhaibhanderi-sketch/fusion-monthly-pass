@@ -25,15 +25,30 @@ export default async function PublicPassPage({
   }
 
   // Generate QR code URL using external API to avoid canvas/native bindings issues on Vercel
-  const headersList = headers();
+  const headersList = await headers();
   const host = headersList.get('host') || 'monthly-pass-smoky.vercel.app';
   const protocol = host.includes('localhost') ? 'http' : 'https';
   const scanUrl = `${protocol}://${host}/scan?id=${pass.id}`;
   
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(scanUrl)}`;
 
+  // Fetch the QR code image on the server and convert it to a base64 data URI
+  // This completely eliminates any CORS "canvas tainted" errors when the user clicks 'Save Pass to Phone' (html2canvas)
+  let qrCodeDataUri = qrCodeUrl;
+  try {
+    const qrRes = await fetch(qrCodeUrl);
+    if (qrRes.ok) {
+      const arrayBuffer = await qrRes.arrayBuffer();
+      const base64 = Buffer.from(arrayBuffer).toString('base64');
+      qrCodeDataUri = `data:image/png;base64,${base64}`;
+    }
+  } catch (err) {
+    console.error("Failed to base64 encode QR code:", err);
+    // Fallback to URL if fetch fails
+  }
+
   // Inject generated QR code into pass object so PassViewer can use it
-  const passWithQr = { ...pass, qrCodeUrl };
+  const passWithQr = { ...pass, qrCodeUrl: qrCodeDataUri };
 
   return <PassViewer pass={passWithQr} />;
 }

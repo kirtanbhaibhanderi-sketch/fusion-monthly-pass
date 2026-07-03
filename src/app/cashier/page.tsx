@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Scanner from './Scanner';
+import dynamic from 'next/dynamic';
+
+const Scanner = dynamic(() => import('./Scanner'), { ssr: false });
 
 export default function CashierPage() {
   const [formData, setFormData] = useState({
@@ -12,6 +14,7 @@ export default function CashierPage() {
   });
 
   const [paymentVerified, setPaymentVerified] = useState(false);
+  const [isComplimentary, setIsComplimentary] = useState(false);
   const [passData, setPassData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -44,6 +47,11 @@ export default function CashierPage() {
   // Pending Passes State
   const [pendingPasses, setPendingPasses] = useState<any[]>([]);
   const [approving, setApproving] = useState<string | null>(null);
+
+  // Staff Management State
+  const [staffList, setStaffList] = useState<any[]>([]);
+  const [newStaff, setNewStaff] = useState({ username: '', password: '' });
+  const [staffLoading, setStaffLoading] = useState(false);
 
   // Fetch role and settings on mount
   useEffect(() => {
@@ -93,11 +101,32 @@ export default function CashierPage() {
                   setPendingPasses(pendingData.passes);
                 }
               });
+
+            // Fetch Staff
+            fetch(`/api/admin/staff?t=${Date.now()}`)
+              .then(r => r.json())
+              .then(staffData => {
+                if (staffData.success) {
+                  setStaffList(staffData.staff);
+                }
+              });
           }
         }
       })
       .catch(console.error);
   }, []);
+
+  // Clear toasts after 4 seconds
+  useEffect(() => {
+    if (settingsSuccess || settingsError || error) {
+      const timer = setTimeout(() => {
+        setSettingsSuccess('');
+        setSettingsError('');
+        setError('');
+      }, 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [settingsSuccess, settingsError, error]);
 
   const handleApprove = async (passId: string) => {
     setApproving(passId);
@@ -133,19 +162,30 @@ export default function CashierPage() {
       setError('Please fill all customer details');
       return;
     }
-    if (!paymentVerified) {
-      setError('Please verify the Soundbox payment first');
+    if (!paymentVerified && !isComplimentary) {
+      setError('Please verify payment or mark as complimentary');
       return;
     }
 
     setLoading(true);
     setError('');
     
+    // Auto-prepend country code (+91) if it doesn't start with a '+'
+    let finalPhone = formData.phone.trim();
+    if (finalPhone && !finalPhone.startsWith('+')) {
+      finalPhone = finalPhone.replace(/^0+/, '');
+      if (finalPhone.length === 12 && finalPhone.startsWith('91')) {
+        finalPhone = '+' + finalPhone;
+      } else {
+        finalPhone = '+91' + finalPhone;
+      }
+    }
+    
     try {
       const res = await fetch('/api/pass/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, isCashier: true }),
+        body: JSON.stringify({ ...formData, phone: finalPhone, isCashier: true, pricePaid: isComplimentary ? 0 : settings.price }),
       });
       const data = await res.json();
 
@@ -186,27 +226,78 @@ export default function CashierPage() {
     }
   };
 
+  const handleAddStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newStaff.username || !newStaff.password) {
+      setError('Username and password are required');
+      return;
+    }
+    setStaffLoading(true);
+    try {
+      const res = await fetch('/api/admin/staff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...newStaff, cinemaId, role: 'CASHIER' })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setStaffList([data.user, ...staffList]);
+        setNewStaff({ username: '', password: '' });
+        setSettingsSuccess('Cashier created successfully!');
+      } else {
+        setError(data.error || 'Failed to add cashier');
+      }
+    } catch (err) {
+      setError('Connection error');
+    }
+    setStaffLoading(false);
+  };
+
+  const handleDeleteStaff = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this staff member?')) return;
+    try {
+      const res = await fetch('/api/admin/staff', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      if (res.ok) {
+        setStaffList(staffList.filter(s => s.id !== id));
+        setSettingsSuccess('Cashier deleted.');
+      } else {
+        const data = await res.json();
+        setError(data.error || 'Failed to delete staff');
+      }
+    } catch (err) {
+      setError('Connection error');
+    }
+  };
+
   return (
-    <div className="container" style={{ maxWidth: '800px', margin: '2rem auto' }}>
+    <div className="container" style={{ maxWidth: '900px', margin: '2rem auto' }}>
+      <style dangerouslySetInnerHTML={{__html: `
+        .ux-input:focus { border-color: #fbbf24 !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2) !important; outline: none; }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+      `}} />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-        <h1 className="title" style={{ textAlign: 'left', marginBottom: '0' }}>{userRole === 'OWNER' ? 'Owner Portal' : 'Cashier Portal'}</h1>
+        <h1 className="portal-header" style={{ marginBottom: '0' }}>{userRole === 'OWNER' ? '👑 Owner Portal' : '🧑‍💼 Cashier Portal'}</h1>
         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
           {userRole === 'OWNER' && (
-            <button className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => setShowCashierTools(!showCashierTools)}>
+            <button className="portal-btn portal-btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => setShowCashierTools(!showCashierTools)}>
               {showCashierTools ? 'Hide Cashier Mode' : '🧑‍💼 Open Cashier Mode'}
             </button>
           )}
           {(userRole === 'CASHIER' || showCashierTools) && (
-            <button className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => setShowScanner(!showScanner)}>
+            <button className="portal-btn portal-btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => setShowScanner(!showScanner)}>
               {showScanner ? 'Close Scanner' : '📷 Scan VIP Card'}
             </button>
           )}
           {userRole === 'ADMIN' && (
-            <button className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => window.location.href = '/admin'}>
+            <button className="portal-btn portal-btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => window.location.href = '/admin'}>
               ⚙️ Admin Dashboard
             </button>
           )}
-          <button className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={handleLogout}>
+          <button className="portal-btn portal-btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={handleLogout}>
             Logout
           </button>
         </div>
@@ -214,36 +305,83 @@ export default function CashierPage() {
 
 
       {userRole === 'OWNER' && stats && (
-        <div className="card animate-fade-in" style={{ marginBottom: '2rem' }}>
-          <h2 style={{ marginBottom: '1.5rem' }}>Detailed Analytics</h2>
-          <div className="responsive-grid" style={{ marginBottom: '2rem' }}>
-            <div className="stat-card" style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
-              <div style={{ color: '#9ca3af', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Total Active Cards</div>
-              <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>{stats.stats.totalCards}</div>
+        <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem' }}>
+          <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem', color: '#e5e7eb' }}>Detailed Analytics</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1.5rem', marginBottom: '1rem' }}>
+            <div className="portal-stat">
+              <div className="portal-stat-value">{stats.stats.totalCards}</div>
+              <div className="portal-stat-label">Total Active Cards</div>
             </div>
-            <div className="stat-card" style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
-              <div style={{ color: '#9ca3af', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Total Scans / Uses</div>
-              <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>{stats.stats.totalUses}</div>
+            <div className="portal-stat">
+              <div className="portal-stat-value">{stats.stats.totalUses}</div>
+              <div className="portal-stat-label">Total Scans / Uses</div>
             </div>
-            <div className="stat-card" style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
-              <div style={{ color: '#9ca3af', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Total Revenue</div>
-              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--success)' }}>
+            <div className="portal-stat">
+              <div className="portal-stat-value" style={{ color: 'var(--success)' }}>
                 {settings.currency === 'INR' ? '₹' : '$'}{stats.stats.totalRevenue.toLocaleString()}
               </div>
+              <div className="portal-stat-label">Total Revenue</div>
             </div>
-            <div className="stat-card" style={{ background: 'rgba(0,0,0,0.2)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
-              <div style={{ color: '#9ca3af', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Remaining Passes</div>
-              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#fbbf24' }}>
+            <div className="portal-stat">
+              <div className="portal-stat-value" style={{ color: '#fbbf24' }}>
                 {(stats.stats.totalCards * 4) - stats.stats.totalUses}
               </div>
+              <div className="portal-stat-label">Remaining Passes</div>
             </div>
           </div>
         </div>
       )}
 
+      {/* PENDING PASSES SECTION */}
+      {userRole === 'OWNER' && pendingPasses.length > 0 && (
+        <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem', border: '1px solid rgba(251, 191, 36, 0.3)', boxShadow: '0 0 20px rgba(251, 191, 36, 0.1)' }}>
+          <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem', color: '#fbbf24', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            ⚠️ Pending Online Approvals
+          </h3>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                  <th style={{ padding: '1rem', color: '#9ca3af' }}>Customer Details</th>
+                  <th style={{ padding: '1rem', color: '#9ca3af' }}>Amount Due</th>
+                  <th style={{ padding: '1rem', color: '#9ca3af' }}>Requested On</th>
+                  <th style={{ padding: '1rem', color: '#9ca3af', textAlign: 'right' }}>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pendingPasses.map((pass: any) => (
+                  <tr key={pass.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                    <td style={{ padding: '1rem' }}>
+                      <div style={{ fontWeight: '600' }}>{pass.name}</div>
+                      <div style={{ fontSize: '0.8rem', color: '#9ca3af' }}>{pass.phone}</div>
+                    </td>
+                    <td style={{ padding: '1rem', fontWeight: 'bold', color: '#10b981' }}>
+                      {settings.currency === 'INR' ? '₹' : '$'}{pass.pricePaid}
+                    </td>
+                    <td style={{ padding: '1rem', color: '#9ca3af' }}>
+                      {new Date(pass.createdAt).toLocaleString()}
+                    </td>
+                    <td style={{ padding: '1rem', textAlign: 'right' }}>
+                      <button 
+                        onClick={() => handleApprove(pass.id)} 
+                        disabled={approving === pass.id}
+                        className="portal-btn portal-btn-success"
+                        style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}
+                      >
+                        {approving === pass.id ? 'Approving...' : 'Verify & Approve'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {userRole === 'OWNER' && stats && stats.recentPasses && (
-        <div className="card animate-fade-in" style={{ marginBottom: '2rem' }}>
-          <h2 style={{ marginBottom: '1.5rem' }}>VIP Pass Holders</h2>
+        <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem' }}>
+          <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem', color: '#e5e7eb' }}>VIP Pass Holders</h3>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
@@ -289,12 +427,9 @@ export default function CashierPage() {
       )}
 
       {userRole === 'OWNER' && (
-        <div className="card animate-fade-in" style={{ marginBottom: '2rem' }}>
+        <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem' }}>
           <h2 style={{ marginBottom: '1.5rem' }}>My Cinema Branding & Theme</h2>
           <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>Customize your specific cinema&apos;s landing page and pass price.</p>
-          
-          {settingsSuccess && <div style={{ color: 'var(--success)', marginBottom: '1rem', padding: '0.5rem', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '8px' }}>{settingsSuccess}</div>}
-          {settingsError && <div style={{ color: 'var(--danger)', marginBottom: '1rem' }}>{settingsError}</div>}
 
           <form onSubmit={handleSaveSettings}>
             <div className="input-group">
@@ -432,8 +567,8 @@ export default function CashierPage() {
               </div>
             </div>
 
-            <button type="submit" className="btn btn-success" style={{ width: '100%', marginTop: '1rem' }}>
-              Save Theme & Settings
+            <button type="submit" className="portal-btn portal-btn-success" style={{ width: '100%', marginTop: '1rem' }}>
+              {settingsSuccess && !settingsError ? 'Saved successfully!' : 'Save Theme & Settings'}
             </button>
           </form>
         </div>
@@ -443,7 +578,7 @@ export default function CashierPage() {
         <div style={{ borderTop: userRole === 'OWNER' ? '1px solid rgba(255,255,255,0.1)' : 'none', paddingTop: userRole === 'OWNER' ? '2rem' : '0' }}>
           {userRole === 'OWNER' && <h2 style={{ marginBottom: '1.5rem', color: '#9ca3af' }}>Cashier Tools (Manual Generation)</h2>}
           {showScanner ? (
-            <div className="card animate-fade-in" style={{ marginBottom: '2rem' }}>
+            <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem' }}>
               <h2 style={{ textAlign: 'center', marginBottom: '1rem' }}>Scan VIP Pass</h2>
               <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '2rem' }}>Point your camera at the customer&apos;s QR Code.</p>
               <Scanner />
@@ -451,87 +586,236 @@ export default function CashierPage() {
           ) : !passData ? (
             <div className="responsive-grid">
               {/* Form Side */}
-              <div className="card animate-fade-in">
+              <div className="portal-card animate-fade-in">
                 <h2 style={{ marginBottom: '1.5rem' }}>Customer Details</h2>
                 <form onSubmit={handleGenerate}>
                   <div className="input-group">
                     <label>Full Name</label>
-                    <input type="text" name="name" value={formData.name} onChange={handleChange} />
+                    <input className="ux-input" style={{  }} type="text" name="name" value={formData.name} onChange={handleChange} />
                   </div>
                   <div className="input-group">
                     <label>Date of Birth</label>
-                    <input type="date" name="dob" value={formData.dob} onChange={handleChange} />
+                    <input className="ux-input" style={{  }} type="date" name="dob" value={formData.dob} onChange={handleChange} />
                   </div>
                   <div className="input-group">
                     <label>Phone Number</label>
-                    <input type="tel" name="phone" value={formData.phone} onChange={handleChange} />
+                    <input className="ux-input" style={{  }} type="tel" name="phone" value={formData.phone} onChange={handleChange} />
                   </div>
                   <div className="input-group">
                     <label>Email Address</label>
-                    <input type="email" name="email" value={formData.email} onChange={handleChange} />
+                    <input className="ux-input" style={{  }} type="email" name="email" value={formData.email} onChange={handleChange} />
                   </div>
                 </form>
               </div>
 
               {/* Payment Side */}
-              <div className="card animate-fade-in" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <h2 style={{ marginBottom: '1.5rem', textAlign: 'center' }}>Manual Payment</h2>
-                <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '2rem' }}>
-                  Verify payment via Soundbox, then toggle the switch below.
+              <div className="portal-card animate-fade-in" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <h2 style={{ marginBottom: '1.5rem', textAlign: 'center' }}>Manual Generation</h2>
+                <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '1rem' }}>
+                  Verify Soundbox payment, OR mark as Complimentary.
                 </p>
                 
-                <div style={{ background: paymentVerified ? 'rgba(16, 185, 129, 0.1)' : 'var(--background)', border: `1px solid ${paymentVerified ? 'var(--success)' : 'var(--border)'}`, padding: '1.5rem', borderRadius: '12px', textAlign: 'center', cursor: 'pointer', transition: 'all 0.2s' }} onClick={() => setPaymentVerified(!paymentVerified)}>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: paymentVerified ? 'var(--success)' : 'var(--foreground)' }}>
-                    {paymentVerified ? '✓ Payment Verified' : 'Click to Verify Payment'}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
+                  <div 
+                    style={{ background: paymentVerified ? 'rgba(16, 185, 129, 0.1)' : 'var(--background)', border: `1px solid ${paymentVerified ? 'var(--success)' : 'var(--border)'}`, padding: '1rem', borderRadius: '12px', textAlign: 'center', cursor: 'pointer', opacity: isComplimentary ? 0.5 : 1 }} 
+                    onClick={() => { if (!isComplimentary) setPaymentVerified(!paymentVerified) }}
+                  >
+                    <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: paymentVerified ? 'var(--success)' : 'var(--foreground)' }}>
+                      {paymentVerified ? '✓ Payment Verified' : '💵 Verify Soundbox Payment'}
+                    </div>
+                  </div>
+
+                  <div 
+                    style={{ background: isComplimentary ? 'rgba(59, 130, 246, 0.1)' : 'var(--background)', border: `1px solid ${isComplimentary ? '#3b82f6' : 'var(--border)'}`, padding: '1rem', borderRadius: '12px', textAlign: 'center', cursor: 'pointer', opacity: paymentVerified ? 0.5 : 1 }} 
+                    onClick={() => { if (!paymentVerified) setIsComplimentary(!isComplimentary) }}
+                  >
+                    <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: isComplimentary ? '#3b82f6' : 'var(--foreground)' }}>
+                      {isComplimentary ? '✓ Complimentary Pass' : '🎁 Mark as Complimentary'}
+                    </div>
                   </div>
                 </div>
 
-                {error && <div style={{ color: 'var(--danger)', marginTop: '1.5rem', textAlign: 'center' }}>{error}</div>}
-
-                <button className="btn btn-success" style={{ width: '100%', marginTop: 'auto', padding: '1rem', fontSize: '1.1rem' }} onClick={handleGenerate} disabled={loading || !paymentVerified}>
+                <button className="portal-btn portal-btn-success" style={{ width: '100%', marginTop: 'auto', padding: '1rem', fontSize: '1.1rem' }} onClick={handleGenerate} disabled={loading}>
                   {loading ? 'Generating...' : 'Generate Pass'}
                 </button>
               </div>
             </div>
           ) : (
-            <div className="card animate-fade-in" style={{ textAlign: 'center', maxWidth: '500px', margin: '0 auto' }}>
+            <div className="portal-card animate-fade-in" style={{ textAlign: 'center', maxWidth: '500px', margin: '0 auto' }}>
               <h2 style={{ color: 'var(--success)', marginBottom: '1rem' }}>Pass Generated Successfully</h2>
               <p style={{ marginBottom: '2rem' }}>The digital card has been sent to {passData.pass.name}.</p>
               
-              <div className="pass-card" style={{ margin: '2rem auto' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-                  <div style={{ width: '40px', height: '30px', background: 'linear-gradient(135deg, #fbbf24, #d97706)', borderRadius: '6px', opacity: 0.8 }}></div>
-                  <div style={{ color: '#fbbf24', fontSize: '0.8rem', fontWeight: 'bold', letterSpacing: '2px' }}>VIP MEMBER</div>
+              <div style={{
+                position: 'relative',
+                width: '100%',
+                maxWidth: '400px',
+                aspectRatio: '1.586 / 1', // standard credit card ratio
+                margin: '2rem auto',
+                background: 'linear-gradient(135deg, #0f172a 0%, #020617 100%)',
+                borderRadius: '24px',
+                boxShadow: '0 30px 60px -15px rgba(0, 0, 0, 1), inset 0 0 0 1px rgba(251, 191, 36, 0.4), inset 0 2px 20px rgba(255,255,255,0.05)',
+                overflow: 'hidden',
+                display: 'flex',
+                color: 'white',
+                fontFamily: "'Inter', sans-serif"
+              }}>
+                {/* Premium Gold Glow Accent */}
+                <div style={{ position: 'absolute', top: '-30%', right: '-20%', width: '80%', height: '160%', background: 'radial-gradient(ellipse at right center, rgba(251, 191, 36, 0.12) 0%, transparent 70%)', pointerEvents: 'none', zIndex: 0 }}></div>
+
+                <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', padding: '1.5rem' }}>
+                  
+                  {/* TOP ROW: Name (Left) and Branding (Right) */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%' }}>
+                    
+                    {/* Embossed Name (Top Left) */}
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                      <span style={{ fontSize: '0.55rem', color: '#9ca3af', fontWeight: '600', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '0.2rem' }}>
+                        Pass Holder
+                      </span>
+                      <span style={{ 
+                        fontSize: '1.2rem', 
+                        fontWeight: '800', 
+                        letterSpacing: '2px', 
+                        color: '#e5e7eb',
+                        textTransform: 'uppercase',
+                        textShadow: '1px 1px 2px rgba(0,0,0,0.8), -1px -1px 1px rgba(255,255,255,0.1)'
+                      }}>
+                        {passData.pass.name}
+                      </span>
+                    </div>
+                    
+                    {/* Prominent Fusion Cinemas Branding (Top Right) */}
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', textAlign: 'right' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.3rem' }}>
+                        {passData.pass.cinema?.customLogoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={passData.pass.cinema.customLogoUrl} alt="Logo" style={{ height: '35px', objectFit: 'contain' }} />
+                        ) : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src="/fusion-logo-transparent.png" alt="Logo" style={{ height: '55px', objectFit: 'contain' }} />
+                        )}
+                      </div>
+                    </div>
+
+                  </div>
+
+                  {/* BOTTOM ROW: QR Code (Left) and Allowance (Right) */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', width: '100%' }}>
+                    
+                    {/* Bigger Sleek QR Code (Bottom Left) */}
+                    <div style={{ 
+                      background: '#ffffff', 
+                      padding: '0.3rem', 
+                      borderRadius: '8px', 
+                      display: 'inline-block',
+                      boxShadow: '0 10px 20px rgba(0,0,0,0.6), 0 0 0 1px rgba(251, 191, 36, 0.4)'
+                    }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={passData.pass.qrCodeUrl} alt="QR Code" style={{ width: '90px', height: '90px', display: 'block' }} />
+                    </div>
+
+                    {/* Exclusive VIP PASS Text (Bottom Middle) */}
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, padding: '0 0.5rem', paddingBottom: '0.3rem' }}>
+                      <h3 style={{ margin: 0, fontSize: '0.55rem', letterSpacing: '3px', fontWeight: '700', color: '#fbbf24', textTransform: 'uppercase', textAlign: 'center', textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>
+                        Exclusive VIP PASS
+                      </h3>
+                    </div>
+
+                    {/* Sleek Allowance Indicator (Bottom Right) */}
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                      <span style={{ fontSize: '0.45rem', color: '#9ca3af', fontWeight: '600', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '0.1rem' }}>
+                        Allowance
+                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                        <span style={{ 
+                          fontSize: '1.2rem', 
+                          fontWeight: '900', 
+                          lineHeight: '1',
+                          background: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)',
+                          WebkitBackgroundClip: 'text',
+                          WebkitTextFillColor: 'transparent',
+                        }}>
+                          {passData.pass.totalLimit}
+                        </span>
+                        <span style={{ fontSize: '0.65rem', fontWeight: '700', color: '#ffffff', letterSpacing: '1px', lineHeight: '1.2', textAlign: 'right' }}>
+                          MOVIES<br/><span style={{fontSize: '0.45rem', color: '#9ca3af'}}>PER MONTH</span>
+                        </span>
+                      </div>
+                    </div>
+
+                  </div>
+
                 </div>
-                
-                <h3 style={{ fontSize: '1.5rem', fontWeight: '700', marginBottom: '0.25rem', textAlign: 'left', color: '#fff' }}>{passData.pass.name}</h3>
-                <div style={{ color: '#9ca3af', fontSize: '0.85rem', textAlign: 'left', marginBottom: '0.5rem', fontWeight: '600' }}>MONTHLY PASS</div>
-                <p style={{ color: '#fbbf24', fontSize: '0.75rem', textAlign: 'left' }}>Valid at: {passData.pass.cinema?.name || 'Fusion Cinemas'}</p>
-                
-                <div className="pass-qr">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={passData.pass.qrCodeUrl} alt="QR Code" width="120" height="120" />
-                </div>
-                <p style={{ fontSize: '0.8rem', fontFamily: 'monospace', color: '#9ca3af', letterSpacing: '2px' }}>ID: {passData.pass.id.split('-')[0].toUpperCase()}</p>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '2rem' }}>
-                <a 
-                  href={`https://wa.me/${passData.pass.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello ${passData.pass.name}! \uD83C\uDFAC\n\nYour Monthly Cinema Pass is ready! You can view your Digital Card and QR code here:\n\n${typeof window !== 'undefined' ? window.location.origin : ''}/p/${passData.pass.id}\n\nPlease present this QR code at the entrance.`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn" 
-                  style={{ background: '#25D366' }}
-                >
-                  Send Pass to WhatsApp
-                </a>
-
-                <button className="btn" onClick={() => { setPassData(null); setFormData({name:'', dob:'', phone:'', email:''}); setPaymentVerified(false); }}>
+                <button className="portal-btn portal-btn-secondary" onClick={() => { setPassData(null); setFormData({name:'', dob:'', phone:'', email:''}); setPaymentVerified(false); setIsComplimentary(false); }}>
                   Create Next Pass
                 </button>
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {userRole === 'OWNER' && (
+        <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem' }}>
+          <h2 style={{ marginBottom: '1.5rem' }}>Staff Directory</h2>
+          <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>Create and manage Cashier logins for your cinema.</p>
+          
+          <form onSubmit={handleAddStaff} style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', alignItems: 'end', marginBottom: '2rem' }}>
+            <div className="input-group" style={{ marginBottom: 0 }}>
+              <label>Cashier Username</label>
+              <input type="text" className="ux-input" style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.2)', color: 'white' }} required value={newStaff.username} onChange={(e) => setNewStaff({...newStaff, username: e.target.value})} placeholder="cashier_name" />
+            </div>
+            <div className="input-group" style={{ marginBottom: 0 }}>
+              <label>Password</label>
+              <input type="password" className="ux-input" style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.2)', color: 'white' }} required value={newStaff.password} onChange={(e) => setNewStaff({...newStaff, password: e.target.value})} placeholder="••••••••" />
+            </div>
+            <button type="submit" className="portal-btn portal-btn-success" disabled={staffLoading} style={{ height: '48px' }}>
+              {staffLoading ? 'Adding...' : 'Create Cashier Account'}
+            </button>
+          </form>
+
+          {staffList.length > 0 ? (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                    <th style={{ padding: '1rem', color: '#9ca3af' }}>Username</th>
+                    <th style={{ padding: '1rem', color: '#9ca3af' }}>Role</th>
+                    <th style={{ padding: '1rem', color: '#9ca3af', textAlign: 'right' }}>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {staffList.map((staff: any) => (
+                    <tr key={staff.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                      <td style={{ padding: '1rem', fontWeight: 'bold' }}>{staff.username}</td>
+                      <td style={{ padding: '1rem' }}>
+                        <span style={{ padding: '0.2rem 0.5rem', background: 'rgba(255,255,255,0.1)', borderRadius: '4px', fontSize: '0.8rem' }}>{staff.role}</span>
+                      </td>
+                      <td style={{ padding: '1rem', textAlign: 'right' }}>
+                        <button className="portal-btn portal-btn-danger" style={{ padding: '0.4rem 1rem', fontSize: '0.85rem' }} onClick={() => handleDeleteStaff(staff.id)}>
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+             <div style={{ padding: '2rem', textAlign: 'center', color: '#9ca3af', background: 'rgba(0,0,0,0.2)', borderRadius: '12px' }}>
+               No cashiers created yet.
+             </div>
+          )}
+        </div>
+      )}
+
+      {/* Floating Toast Notifications */}
+      {(settingsSuccess || settingsError || error) && (
+        <div style={{ position: 'fixed', bottom: '2rem', right: '2rem', zIndex: 9999, padding: '1rem 1.5rem', borderRadius: '12px', background: (settingsSuccess) ? 'rgba(16, 185, 129, 0.95)' : 'rgba(239, 68, 68, 0.95)', color: '#fff', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.2)', boxShadow: '0 10px 40px rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', gap: '0.75rem', animation: 'slideInRight 0.3s ease-out' }}>
+          {settingsSuccess ? '✅' : '❌'} <span style={{ fontWeight: '600' }}>{settingsSuccess || settingsError || error}</span>
         </div>
       )}
     </div>

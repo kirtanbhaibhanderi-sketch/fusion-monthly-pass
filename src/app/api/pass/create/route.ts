@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import QRCode from 'qrcode';
+
 import { v4 as uuidv4 } from 'uuid';
 import { sendDigitalPassEmail } from '@/lib/email';
 import crypto from 'crypto';
@@ -15,6 +15,16 @@ export async function POST(req: Request) {
     }
 
     const isPendingRequest = body.isPaid === false;
+    
+    const { getSession } = await import('@/lib/auth');
+    const session = await getSession();
+
+    // Security: Validate cashier authorization
+    if (isCashier) {
+      if (!session || !['CASHIER', 'ADMIN', 'OWNER'].includes(session.role)) {
+        return NextResponse.json({ error: 'Unauthorized: Cashier session required' }, { status: 401 });
+      }
+    }
 
     // Security: Verify Razorpay Signature if it's a paid web request
     if (!isCashier && !isPendingRequest) {
@@ -45,22 +55,22 @@ export async function POST(req: Request) {
     const baseUrl = process.env.BASE_URL || `${protocol}://${host}`;
     const scanUrl = `${baseUrl}/scan?id=${id}`;
     
-    // Generate QR code as Data URI
-    const qrCodeUrl = await QRCode.toDataURL(scanUrl, {
-      color: {
-        dark: '#0f1115',  // Dark background for QR
-        light: '#ffffff' // White dots
-      },
-      width: 300,
-      margin: 2
-    });
+    // Generate QR code as Data URI using external API
+    const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(scanUrl)}`;
+    let qrCodeUrl = scanUrl; // fallback
+    try {
+      const qrRes = await fetch(qrApiUrl);
+      if (qrRes.ok) {
+        const arrayBuffer = await qrRes.arrayBuffer();
+        const base64 = Buffer.from(arrayBuffer).toString('base64');
+        qrCodeUrl = `data:image/png;base64,${base64}`;
+      }
+    } catch (err) {
+      console.error("Failed to fetch QR code from API:", err);
+    }
 
     // Fetch the system settings just to be safe if pricePaid isn't sent properly
     const settings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
-
-    // Get the logged in cashier if this is being generated from the portal
-    const { getSession } = await import('@/lib/auth');
-    const session = await getSession();
 
     // Determine the actual cinemaId to use. If cashier generated, use their cinema. Else use the URL one.
     let finalCinemaId = cinemaId || null;

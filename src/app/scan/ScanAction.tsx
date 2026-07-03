@@ -31,7 +31,9 @@ export default function ScanAction({ passId }: { passId: string, usesLeft: numbe
       
       if (res.ok) {
         setSuccess(true);
-        router.refresh();
+        setTimeout(() => {
+          router.push('/cashier');
+        }, 1500); // 1.5 second delay before redirecting to scan the next card
       } else {
         setError(data.error || 'Failed to mark as used');
       }
@@ -45,7 +47,7 @@ export default function ScanAction({ passId }: { passId: string, usesLeft: numbe
   if (success) {
     return (
       <div style={{ padding: '1rem', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--success)', borderRadius: '8px', fontWeight: 'bold' }}>
-        Successfully Marked as Used!
+        Successfully Marked as Used! Redirecting to scanner...
       </div>
     );
   }
@@ -61,7 +63,7 @@ export default function ScanAction({ passId }: { passId: string, usesLeft: numbe
           value={movieName}
           onChange={(e) => setMovieName(e.target.value)}
           placeholder="e.g. Avengers: Endgame"
-          style={{ width: '100%', padding: '1rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.3)', color: 'white' }}
+          className="portal-input"
         />
       </div>
       
@@ -71,12 +73,12 @@ export default function ScanAction({ passId }: { passId: string, usesLeft: numbe
           type="time" 
           value={showTime}
           onChange={(e) => setShowTime(e.target.value)}
-          style={{ width: '100%', padding: '1rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.3)', color: 'white' }}
+          className="portal-input"
         />
       </div>
 
       <button 
-        className="btn btn-success" 
+        className="portal-btn portal-btn-success" 
         style={{ width: '100%', fontSize: '1.25rem', padding: '1rem', marginTop: '1rem' }} 
         onClick={handleMarkUsed}
         disabled={loading}
