@@ -261,13 +261,21 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
   useEffect(() => {
     const handleResize = () => {
       const width = window.innerWidth;
-      if (width < 680) {
+      const height = window.innerHeight;
+      
+      // If portrait screen (height > width) and less than desktop breakpoint
+      if (width < 680 && height > width) {
         setIsMobile(true);
-        // Scale down to fit the screen
-        setMobileScale((width * 0.9) / 650);
+        // Card will be rotated 90deg, so its visual footprint is 380px wide and 650px tall.
+        // We calculate scale to fit the screen width (width - 40 for padding)
+        const availableWidth = width - 40;
+        const availableHeight = height - 200; // Leave room for buttons at bottom
+        const scale = Math.min(1, availableWidth / 380, availableHeight / 650);
+        setMobileScale(scale);
       } else {
         setIsMobile(false);
-        setMobileScale(1);
+        const availableWidth = width - 40;
+        setMobileScale(Math.min(1, availableWidth / 650));
       }
     };
     handleResize();
@@ -286,10 +294,12 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
       
       {/* Outer wrapper for the Flip Card */}
       <div style={{ 
-          width: '100%', 
+          width: '100%',
+          height: isMobile ? `${650 * mobileScale}px` : `${380 * mobileScale}px`,
           display: 'flex', 
-          justifyContent: 'center', 
-          marginBottom: '2rem',
+          justifyContent: 'center',
+          alignItems: 'center',
+          marginBottom: '3rem',
           perspective: '2500px'
       }}>
         
@@ -301,12 +311,11 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
             height: '380px', 
             position: 'relative',
             transform: isMobile 
-              ? `scale(${mobileScale}) rotateY(${isFlipped ? 180 : 0}deg)` 
-              : `rotateY(${isFlipped ? 180 : 0}deg)`,
+              ? `scale(${mobileScale}) rotate(90deg) rotateX(${isFlipped ? 180 : 0}deg)` 
+              : `scale(${mobileScale}) rotateY(${isFlipped ? 180 : 0}deg)`,
             transformOrigin: 'center center',
             transformStyle: 'preserve-3d',
             transition: 'transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.1)',
-            marginBottom: isMobile ? `${380 * (mobileScale - 1)}px` : '0',
             cursor: 'pointer'
         }}>
 
