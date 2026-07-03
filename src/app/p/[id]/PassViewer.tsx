@@ -268,8 +268,8 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
         setIsMobile(true);
         // Card will be rotated 90deg, so its visual footprint is 380px wide.
         // We only scale to fit the screen width, allowing the user to scroll vertically if needed.
-        const availableWidth = width - 10; // Minimal padding
-        const scale = Math.min(1.2, availableWidth / 380); // Allow it to slightly scale up if the phone is wider than 380px
+        const availableWidth = width - 50; // Add 25px padding on each side so edges are clearly visible
+        const scale = Math.min(1.0, availableWidth / 380); // Cap scale at 1.0 so it doesn't get overly huge
         setMobileScale(scale);
       } else {
         setIsMobile(false);
