@@ -191,6 +191,9 @@ export default function CashierPage() {
 
       if (res.ok) {
         setPassData(data);
+        if (data.emailSent === false) {
+          setError('Pass generated, but email failed to send (check server logs)');
+        }
       } else {
         setError(data.error || 'Failed to generate pass');
       }

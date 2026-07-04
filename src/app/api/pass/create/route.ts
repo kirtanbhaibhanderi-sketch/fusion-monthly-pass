@@ -93,12 +93,13 @@ export async function POST(req: Request) {
       }
     });
 
+    let emailSent = false;
     if (!isPendingRequest) {
       console.log(`[MOCK] Sending WhatsApp to ${phone} with digital card for ${name}`);
       const publicUrl = `${baseUrl}/p/${id}`;
 
       try {
-        await sendDigitalPassEmail(
+        emailSent = await sendDigitalPassEmail(
           email, 
           name, 
           publicUrl, 
@@ -111,7 +112,7 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({ success: true, pass });
+    return NextResponse.json({ success: true, pass, emailSent });
   } catch (error) {
     console.error('Error creating pass:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
