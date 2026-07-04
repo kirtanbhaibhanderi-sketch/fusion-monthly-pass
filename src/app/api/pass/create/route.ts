@@ -55,23 +55,6 @@ export async function POST(req: Request) {
     const baseUrl = process.env.BASE_URL || `${protocol}://${host}`;
     const scanUrl = `${baseUrl}/scan?id=${id}`;
     
-    // Generate QR code as Data URI using external API
-    const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(scanUrl)}`;
-    let qrCodeUrl = scanUrl; // fallback
-    try {
-      const qrRes = await fetch(qrApiUrl);
-      if (qrRes.ok) {
-        const arrayBuffer = await qrRes.arrayBuffer();
-        const base64 = Buffer.from(arrayBuffer).toString('base64');
-        qrCodeUrl = `data:image/png;base64,${base64}`;
-      }
-    } catch (err) {
-      console.error("Failed to fetch QR code from API:", err);
-    }
-
-    // Fetch the system settings just to be safe if pricePaid isn't sent properly
-    const settings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
-
     // Determine the actual cinemaId to use. If cashier generated, use their cinema. Else use the URL one.
     let finalCinemaId = cinemaId || null;
     if (session && session.userId) {
@@ -85,6 +68,9 @@ export async function POST(req: Request) {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 30);
 
+    // Fetch the system settings just to be safe if pricePaid isn't sent properly
+    const settings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
+
     // Create the pass in database
     const pass = await prisma.pass.create({
       data: {
@@ -93,7 +79,7 @@ export async function POST(req: Request) {
         dob: new Date(dob),
         phone,
         email,
-        qrCodeUrl,
+        qrCodeUrl: scanUrl,
         totalLimit: 4,
         usesLeft: 4,
         isPaid: isPendingRequest ? false : true, // Set to false if pending
@@ -108,19 +94,21 @@ export async function POST(req: Request) {
     });
 
     if (!isPendingRequest) {
-      // MOCK: Sending WhatsApp
       console.log(`[MOCK] Sending WhatsApp to ${phone} with digital card for ${name}`);
       const publicUrl = `${baseUrl}/p/${id}`;
 
-      // AUTOMATED EMAIL: Send Digital Card
-      await sendDigitalPassEmail(
-        email, 
-        name, 
-        publicUrl, 
-        qrCodeUrl, 
-        expiresAt,
-        pass.cinema?.name || 'Fusion Cinemas'
-      );
+      try {
+        await sendDigitalPassEmail(
+          email, 
+          name, 
+          publicUrl, 
+          scanUrl, 
+          expiresAt,
+          pass.cinema?.name || 'Fusion Cinemas'
+        );
+      } catch (emailErr) {
+        console.error('Failed to send verification email for Cashier generation:', emailErr);
+      }
     }
 
     return NextResponse.json({ success: true, pass });
