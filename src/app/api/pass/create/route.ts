@@ -94,12 +94,13 @@ export async function POST(req: Request) {
     });
 
     let emailSent = false;
+    let emailError = 'Unknown error';
     if (!isPendingRequest) {
       console.log(`[MOCK] Sending WhatsApp to ${phone} with digital card for ${name}`);
       const publicUrl = `${baseUrl}/p/${id}`;
 
       try {
-        emailSent = await sendDigitalPassEmail(
+        const emailResult = await sendDigitalPassEmail(
           email, 
           name, 
           publicUrl, 
@@ -107,12 +108,17 @@ export async function POST(req: Request) {
           expiresAt,
           pass.cinema?.name || 'Fusion Cinemas'
         );
-      } catch (emailErr) {
+        emailSent = emailResult.success;
+        if (!emailResult.success) {
+          emailError = emailResult.error || 'Failed to send';
+        }
+      } catch (emailErr: any) {
         console.error('Failed to send verification email for Cashier generation:', emailErr);
+        emailError = emailErr.message || 'System crash during email send';
       }
     }
 
-    return NextResponse.json({ success: true, pass, emailSent });
+    return NextResponse.json({ success: true, pass, emailSent, emailError });
   } catch (error) {
     console.error('Error creating pass:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

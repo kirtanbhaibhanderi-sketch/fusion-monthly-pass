@@ -4,12 +4,12 @@ export async function sendDigitalPassEmail(email: string, name: string, publicUr
   if (!process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
     if (process.env.NODE_ENV === 'production') {
       console.error("[EMAIL FAILED] SMTP_EMAIL or SMTP_PASSWORD is not configured in Vercel Environment Variables!");
-      return false; // Return false so the UI knows it failed
+      return { success: false, error: 'SMTP credentials not configured on Vercel' };
     }
     console.log(`[MOCK EMAIL] To: ${email}`);
     console.log(`[MOCK EMAIL] Subject: Your ${cinemaName} VIP Monthly Pass is Ready!`);
     console.log(`[MOCK EMAIL] Link: ${publicUrl}`);
-    return true;
+    return { success: true };
   }
 
   const transporter = nodemailer.createTransport({
@@ -67,9 +67,9 @@ export async function sendDigitalPassEmail(email: string, name: string, publicUr
       html: htmlContent,
     });
     console.log(`Email sent: ${info.messageId}`);
-    return true;
-  } catch (error) {
+    return { success: true };
+  } catch (error: any) {
     console.error("Failed to send email:", error);
-    return false;
+    return { success: false, error: error.message || 'Unknown SMTP Error' };
   }
 }
