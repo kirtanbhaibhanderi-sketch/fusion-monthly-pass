@@ -1,8 +1,11 @@
 import nodemailer from 'nodemailer';
 
 export async function sendDigitalPassEmail(email: string, name: string, publicUrl: string, qrCodeUrl: string, expiresAt: Date, cinemaName: string) {
-  // If no SMTP settings are provided, fallback to logging (so it doesn't crash locally)
   if (!process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
+    if (process.env.NODE_ENV === 'production') {
+      console.error("[EMAIL FAILED] SMTP_EMAIL or SMTP_PASSWORD is not configured in Vercel Environment Variables!");
+      return false; // Return false so the UI knows it failed
+    }
     console.log(`[MOCK EMAIL] To: ${email}`);
     console.log(`[MOCK EMAIL] Subject: Your ${cinemaName} VIP Monthly Pass is Ready!`);
     console.log(`[MOCK EMAIL] Link: ${publicUrl}`);
