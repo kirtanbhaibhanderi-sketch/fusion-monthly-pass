@@ -10,7 +10,9 @@ export async function sendDigitalPassEmail(email: string, name: string, publicUr
   }
 
   const transporter = nodemailer.createTransport({
-    service: 'gmail', // Standard fallback, can configure custom host if needed
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: parseInt(process.env.SMTP_PORT || '465'),
+    secure: true, // true for 465, false for other ports
     auth: {
       user: process.env.SMTP_EMAIL,
       pass: process.env.SMTP_PASSWORD,
