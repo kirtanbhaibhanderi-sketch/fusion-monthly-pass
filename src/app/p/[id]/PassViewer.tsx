@@ -546,6 +546,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
 
         </div>
       </div>
+      </div>
 
       {error && <div style={{ color: '#ef4444', marginBottom: '1rem', fontWeight: 'bold' }}>{error}</div>}
 
