@@ -172,7 +172,8 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
 
       // If mock mode was returned by backend
       if (data.id && data.id.startsWith('order_mock_')) {
-        await finalizeRenewal(data.id, 'pay_mock_' + Math.random().toString(36).substring(7), 'mock_sig');
+        // eslint-disable-next-line react-hooks/purity
+        await finalizeRenewal(data.id, 'pay_mock_' + Date.now().toString(), 'mock_sig');
         return;
       }
 
@@ -328,224 +329,190 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
               cursor: 'pointer'
           }}>
 
-          {/* FRONT OF THE CARD */}
-          <div style={{
-            position: 'absolute',
-            inset: 0,
-            backfaceVisibility: 'hidden',
-            WebkitBackfaceVisibility: 'hidden',
-            background: 'linear-gradient(135deg, #0f172a 0%, #020617 100%)',
-            borderRadius: '24px',
-            overflow: 'hidden',
-            display: 'flex',
-            color: 'white',
-            fontFamily: "'Inter', sans-serif",
-            boxShadow: isFlipped ? 'none' : '0 30px 60px -15px rgba(0, 0, 0, 1), inset 0 0 0 1px rgba(251, 191, 36, 0.4), inset 0 2px 20px rgba(255,255,255,0.05)'
-          }}>
-            {/* Premium Gold Glow Accent */}
-            <div style={{ position: 'absolute', top: '-30%', right: '-20%', width: '80%', height: '160%', background: 'radial-gradient(ellipse at right center, rgba(251, 191, 36, 0.12) 0%, transparent 70%)', pointerEvents: 'none', zIndex: 0 }}></div>
-
-            {/* EXPIRED WATERMARK */}
-            {isExpired && (
-              <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 10, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                <div style={{ border: '4px solid #ef4444', color: '#ef4444', padding: '1rem 2rem', transform: 'rotate(-15deg)', fontSize: '3rem', fontWeight: '900', letterSpacing: '8px', borderRadius: '12px', boxShadow: 'inset 0 0 10px rgba(239, 68, 68, 0.5), 0 0 10px rgba(239, 68, 68, 0.5)' }}>
-                  EXPIRED
+            {/* FRONT OF THE CARD */}
+            <div style={{
+              position: 'absolute',
+              inset: 0,
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+              background: '#0a0a0c', // Dark matte black
+              borderRadius: '24px',
+              border: '1px solid rgba(251, 191, 36, 0.4)',
+              boxShadow: isFlipped ? 'none' : '0 20px 40px -10px rgba(0,0,0,0.8)',
+              overflow: 'hidden',
+              display: 'flex',
+              color: 'white',
+              fontFamily: "'Inter', sans-serif",
+              padding: '2rem'
+            }}>
+              {/* Left Column */}
+              <div style={{ flex: '1.8', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingRight: '2rem' }}>
+                
+                {/* Header (Logo + Text) */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  {displayLogoUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={displayLogoUrl} alt="Logo" style={{ height: '40px', objectFit: 'contain' }} />
+                  ) : (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src="/fusion-logo-transparent.png" alt="Logo" style={{ height: '40px', objectFit: 'contain' }} />
+                  )}
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ color: '#fbbf24', fontSize: '1.2rem', fontWeight: '800', letterSpacing: '2px', lineHeight: '1.1' }}>MONTHLY PASS</span>
+                    <span style={{ color: '#9ca3af', fontSize: '0.7rem', fontWeight: '600', letterSpacing: '1px' }}>EXCLUSIVE VIP PASS</span>
+                  </div>
                 </div>
-              </div>
-            )}
 
-            <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', padding: '2.5rem' }}>
-              
-              {/* TOP ROW: Name (Left) and Branding (Right) */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%' }}>
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: '0.8rem', color: '#9ca3af', fontWeight: '600', letterSpacing: '3px', textTransform: 'uppercase', marginBottom: '0.4rem' }}>
-                    Pass Holder
+                {/* Center (Big 4 + Text) */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginTop: '1rem' }}>
+                  <span style={{ color: '#fbbf24', fontSize: '6rem', fontWeight: '900', lineHeight: '1', textShadow: '0 4px 15px rgba(251,191,36,0.3)' }}>
+                    {pass.totalLimit}
                   </span>
-                  <span style={{ 
-                    fontSize: '1.8rem', 
-                    fontWeight: '800', 
-                    letterSpacing: '4px', 
-                    color: '#e5e7eb',
-                    textTransform: 'uppercase',
-                    textShadow: '2px 2px 4px rgba(0,0,0,0.8), -1px -1px 1px rgba(255,255,255,0.1)'
-                  }}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '1.4rem', fontWeight: '800', letterSpacing: '1px' }}>MOVIES</span>
+                    <span style={{ fontSize: '1rem', color: '#9ca3af', fontWeight: '500' }}>PER MONTH</span>
+                  </div>
+                </div>
+
+                {/* Footer (Valid Thru) */}
+                <div style={{ display: 'flex', flexDirection: 'column', marginTop: '1rem' }}>
+                  <span style={{ color: '#fbbf24', fontSize: '0.65rem', fontWeight: '700', letterSpacing: '1px' }}>VALID THRU</span>
+                  <span style={{ fontSize: '1.1rem', fontWeight: '600', letterSpacing: '1px' }}>
+                    {expiresAt ? expiresAt.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'N/A'}
+                  </span>
+                </div>
+
+              </div>
+
+              {/* Vertical Divider */}
+              <div style={{ width: '1px', background: 'rgba(255,255,255,0.1)', margin: '0.5rem 0' }}></div>
+
+              {/* Right Column */}
+              <div style={{ flex: '1', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingLeft: '2rem' }}>
+                
+                {/* Header (Pass Holder) */}
+                <div style={{ display: 'flex', flexDirection: 'column', marginTop: '0.5rem' }}>
+                  <span style={{ color: '#9ca3af', fontSize: '0.65rem', fontWeight: '600', letterSpacing: '1px', marginBottom: '0.3rem' }}>PASS HOLDER</span>
+                  <span style={{ fontSize: '1.6rem', fontWeight: '800', lineHeight: '1.2', textTransform: 'uppercase', wordBreak: 'break-word' }}>
                     {pass.name}
                   </span>
                 </div>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', textAlign: 'right' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.4rem' }}>
-                    {displayLogoUrl ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={displayLogoUrl} alt="Fusion Cinemas Logo" style={{ height: '55px', objectFit: 'contain' }} />
-                    ) : (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src="/fusion-logo-transparent.png" alt="Fusion Cinemas Logo" style={{ height: '75px', objectFit: 'contain' }} />
-                    )}
-                  </div>
-                </div>
-              </div>
 
-              {/* BOTTOM ROW: QR Code (Left) and Allowance (Right) */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', width: '100%' }}>
-                <div style={{ 
-                  background: '#ffffff', 
-                  padding: '0.5rem', 
-                  borderRadius: '16px', 
-                  display: 'inline-block',
-                  boxShadow: '0 20px 40px rgba(0,0,0,0.8), 0 0 0 1px rgba(251, 191, 36, 0.4)'
-                }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={pass.qrCodeUrl} alt="QR Code" style={{ width: '140px', height: '140px', display: 'block' }} />
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, padding: '0 1.5rem', paddingBottom: '0.5rem' }}>
-                  <h3 style={{ margin: 0, fontSize: '0.75rem', letterSpacing: '5px', fontWeight: '700', color: '#fbbf24', textTransform: 'uppercase', textAlign: 'center', textShadow: '0 2px 6px rgba(0,0,0,0.8)' }}>
-                    Exclusive VIP PASS
-                  </h3>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                  <span style={{ fontSize: '0.65rem', color: '#9ca3af', fontWeight: '600', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '0.2rem' }}>
-                    Allowance
-                  </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span style={{ 
-                      fontSize: '2rem', 
-                      fontWeight: '900', 
-                      lineHeight: '1',
-                      background: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                    }}>
-                      {pass.totalLimit}
-                    </span>
-                    <span style={{ fontSize: '0.9rem', fontWeight: '700', color: '#ffffff', letterSpacing: '1px', lineHeight: '1.2' }}>
-                      MOVIES<br/><span style={{fontSize: '0.65rem', color: '#9ca3af'}}>PER MONTH</span>
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          {/* BACK OF THE CARD */}
-          <div style={{
-            position: 'absolute',
-            inset: 0,
-            backfaceVisibility: 'hidden',
-            WebkitBackfaceVisibility: 'hidden',
-            transform: 'rotateY(180deg)',
-            background: 'linear-gradient(135deg, #0f172a 0%, #020617 100%)',
-            borderRadius: '24px',
-            overflow: 'hidden',
-            display: 'flex',
-            flexDirection: 'column',
-            color: 'white',
-            fontFamily: "'Inter', sans-serif",
-            boxShadow: isFlipped ? '0 30px 60px -15px rgba(0, 0, 0, 1), inset 0 0 0 1px rgba(251, 191, 36, 0.4), inset 0 2px 20px rgba(255,255,255,0.05)' : 'none'
-          }}>
-            {/* Premium Gold Glow Accent */}
-            <div style={{ position: 'absolute', top: '-30%', left: '-20%', width: '80%', height: '160%', background: 'radial-gradient(ellipse at left center, rgba(251, 191, 36, 0.08) 0%, transparent 70%)', pointerEvents: 'none', zIndex: 0 }}></div>
-
-            {/* EXPIRED WATERMARK */}
-            {isExpired && (
-              <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 10, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                <div style={{ border: '4px solid #ef4444', color: '#ef4444', padding: '1rem 2rem', transform: 'rotate(-15deg)', fontSize: '3rem', fontWeight: '900', letterSpacing: '8px', borderRadius: '12px', boxShadow: 'inset 0 0 10px rgba(239, 68, 68, 0.5), 0 0 10px rgba(239, 68, 68, 0.5)' }}>
-                  EXPIRED
-                </div>
-              </div>
-            )}
-
-            {/* Signature Strip */}
-            <div style={{ width: '100%', padding: '0 2.5rem', marginTop: '2.5rem', display: 'flex', position: 'relative', zIndex: 1 }}>
-              <div style={{ flex: 1, height: '35px', background: 'repeating-linear-gradient(45deg, #fff, #fff 10px, #f8fafc 10px, #f8fafc 20px)', borderRadius: '4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 1rem', color: '#0f172a', boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.6)' }}>
-                <span style={{ fontSize: '1.3rem', fontFamily: "'Brush Script MT', 'Dancing Script', cursive, sans-serif", fontStyle: 'italic' }}>
-                  {pass.name}
-                </span>
-                <span style={{ fontSize: '0.75rem', fontFamily: 'monospace', fontWeight: 'bold', letterSpacing: '1px', color: '#475569' }}>
+                {/* Footer (ID Badge) */}
+                <div style={{ background: '#fbbf24', color: '#000', padding: '0.5rem 1rem', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', marginTop: '1rem', fontWeight: '800', letterSpacing: '1px', fontSize: '0.9rem' }}>
                   ID: {pass.id.split('-')[0].toUpperCase()}
-                </span>
+                </div>
+
               </div>
             </div>
 
-            <div style={{ padding: '1.5rem 2.5rem 2rem 2.5rem', flex: 1, display: 'flex', flexDirection: 'column', overflowY: 'hidden', position: 'relative', zIndex: 1 }}>
-              
-              <div style={{ display: 'flex', gap: '2rem', height: '100%' }}>
+            {/* NEW BACK OF THE CARD */}
+            <div style={{
+              position: 'absolute',
+              inset: 0,
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+              transform: isMobile ? 'rotateX(180deg)' : 'rotateY(180deg)',
+              background: '#0a0a0c',
+              borderRadius: '24px',
+              border: '1px solid rgba(251, 191, 36, 0.4)',
+              boxShadow: isFlipped ? '0 20px 40px -10px rgba(0,0,0,0.8)' : 'none',
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column',
+              color: 'white',
+              fontFamily: "'Inter', sans-serif",
+              padding: '1.5rem 2rem'
+            }}>
+              {/* Tap to flip hint */}
+              <div style={{ textAlign: 'center', color: '#9ca3af', fontSize: '0.6rem', fontWeight: '600', letterSpacing: '2px', marginBottom: '1rem' }}>
+                TAP THE CARD TO FLIP
+              </div>
+
+              {/* Main Content Area */}
+              <div style={{ display: 'flex', flex: 1, gap: '2rem' }}>
                 
-                {/* Left Column: Tickets & History */}
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                {/* Left: QR Code */}
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ background: '#fff', padding: '0.5rem', borderRadius: '12px' }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={pass.qrCodeUrl} alt="QR Code" style={{ width: '120px', height: '120px', display: 'block' }} />
+                  </div>
+                </div>
+
+                {/* Middle: Details */}
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                   
-                  {/* Tickets Remaining Progress */}
-                  <div style={{ marginBottom: '1.5rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '0.4rem' }}>
-                      <span style={{ fontSize: '0.7rem', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '2px', fontWeight: '600' }}>Tickets Left</span>
-                      <span style={{ fontSize: '1.2rem', fontWeight: '900', color: pass.usesLeft > 0 ? '#fbbf24' : '#ef4444' }}>{pass.usesLeft} <span style={{fontSize: '0.8rem', color: '#6b7280'}}>/ {pass.totalLimit}</span></span>
+                  {/* Tickets Left */}
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '0.3rem' }}>
+                      <span style={{ fontSize: '0.7rem', color: '#fbbf24', fontWeight: '600', letterSpacing: '1px' }}>TICKETS LEFT</span>
+                      <span style={{ fontSize: '0.9rem', color: '#fbbf24', fontWeight: '700' }}>{pass.usesLeft} / {pass.totalLimit}</span>
                     </div>
-                    <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', overflow: 'hidden' }}>
-                      <div style={{ width: `${Math.min(100, Math.max(0, (pass.usesLeft / pass.totalLimit) * 100))}%`, height: '100%', background: pass.usesLeft > 0 ? 'linear-gradient(90deg, #d97706, #fbbf24)' : '#ef4444', borderRadius: '3px', transition: 'width 0.5s ease-out' }}></div>
+                    <div style={{ height: '4px', background: 'rgba(255,255,255,0.1)', borderRadius: '2px', overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${Math.min(100, Math.max(0, (pass.usesLeft / pass.totalLimit) * 100))}%`, background: '#fbbf24', borderRadius: '2px' }}></div>
                     </div>
-                    {expiresAt && (
-                      <div style={{ marginTop: '0.5rem', display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                        <span>Valid Thru</span>
-                        <span style={{ color: isExpired ? '#ef4444' : '#9ca3af' }}>{expiresAt.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: '2-digit' })}</span>
-                      </div>
-                    )}
                   </div>
 
-                  {/* Usage History (Compact) */}
-                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '0.65rem', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '2px', marginBottom: '0.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.25rem' }}>Recent Activity</span>
-                    
+                  {/* Valid Thru */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '0.7rem', color: '#fbbf24', fontWeight: '600', letterSpacing: '1px' }}>VALID THRU</span>
+                    <span style={{ fontSize: '0.8rem', fontWeight: '600' }}>
+                      {expiresAt ? expiresAt.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'N/A'}
+                    </span>
+                  </div>
+
+                  <div style={{ height: '1px', background: 'rgba(255,255,255,0.1)' }}></div>
+
+                  {/* Recent Activity */}
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '0.7rem', color: '#fbbf24', fontWeight: '600', letterSpacing: '1px', marginBottom: '0.3rem' }}>RECENT ACTIVITY</span>
                     {(!pass.usageLogs || pass.usageLogs.length === 0) ? (
-                      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <span style={{ fontSize: '0.7rem', color: '#4b5563', fontStyle: 'italic' }}>No activity recorded</span>
-                      </div>
+                      <span style={{ fontSize: '0.7rem', color: '#9ca3af' }}>No activity recorded</span>
                     ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', maxHeight: '80px', overflowY: 'auto', paddingRight: '0.5rem' }}>
-                        {pass.usageLogs.slice(0, 3).map((log: any) => (
-                          <div key={log.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem' }}>
-                            <span style={{ color: '#e5e7eb', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '120px' }}>{log.movieName || 'Movie Scan'}</span>
-                            <span style={{ color: '#9ca3af', fontFamily: 'monospace' }}>{new Date(log.usedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                        {pass.usageLogs.slice(0, 2).map((log: any) => (
+                          <div key={log.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#e5e7eb' }}>
+                            <span>{log.movieName || 'Movie Scan'}</span>
+                            <span style={{ color: '#9ca3af' }}>{new Date(log.usedAt).toLocaleDateString()}</span>
                           </div>
                         ))}
-                        {pass.usageLogs.length > 3 && (
-                          <div style={{ fontSize: '0.6rem', color: '#6b7280', textAlign: 'center', marginTop: '0.2rem' }}>+ {pass.usageLogs.length - 3} more</div>
-                        )}
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Right Column: Terms */}
-                <div style={{ flex: 1, borderLeft: '1px solid rgba(255,255,255,0.1)', paddingLeft: '2rem', display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: '0.65rem', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '2px', marginBottom: '0.75rem' }}>Terms & Conditions</span>
-                  <ul style={{ fontSize: '0.55rem', color: '#9ca3af', lineHeight: '1.6', margin: 0, padding: 0, listStyleType: 'none', display: 'flex', flexDirection: 'column', gap: '0.4rem', textAlign: 'justify' }}>
-                    <li><strong style={{color:'#cbd5e1'}}>1. Non-Transferable:</strong> Valid only for the named Pass Holder. Must present matching Photo ID.</li>
-                    <li><strong style={{color:'#cbd5e1'}}>2. Screening Limits:</strong> Valid for regular 2D screenings. IMAX/3D requires upgrade fee.</li>
-                    <li><strong style={{color:'#cbd5e1'}}>3. Expiration:</strong> Unused tickets expire strictly at the end of the 30-day cycle.</li>
-                    <li><strong style={{color:'#cbd5e1'}}>4. Revocation:</strong> Management reserves the right to revoke pass for misuse without refund.</li>
-                  </ul>
-                  
-                  <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', opacity: 0.5 }}>
-                    {displayLogoUrl ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={displayLogoUrl} alt="Logo" style={{ height: '25px', objectFit: 'contain', filter: 'grayscale(100%) brightness(200%)' }} />
-                    ) : (
-                      <span style={{ fontSize: '0.7rem', fontWeight: '800', letterSpacing: '1px' }}>FUSION</span>
-                    )}
-                    <span style={{ fontSize: '0.45rem', letterSpacing: '1px', marginTop: '0.2rem' }}>ISSUED BY {(pass.cinema?.name || 'FUSION CINEMAS').toUpperCase()}</span>
-                  </div>
+                {/* Right: Vertical Signature */}
+                <div style={{ width: '30px', display: 'flex', justifyContent: 'center', alignItems: 'center', borderLeft: '1px solid rgba(255,255,255,0.1)' }}>
+                  <span style={{ 
+                    fontFamily: "'Dancing Script', cursive", 
+                    fontSize: '1.2rem', 
+                    color: '#e5e7eb',
+                    whiteSpace: 'nowrap',
+                    transform: 'rotate(-90deg)', // text reads from bottom to top
+                  }}>
+                    {pass.name.toLowerCase()}
+                  </span>
                 </div>
 
               </div>
+
+              {/* Bottom: Terms */}
+              <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                <span style={{ fontSize: '0.65rem', color: '#fbbf24', fontWeight: '600', letterSpacing: '1px', marginBottom: '0.4rem', display: 'block' }}>TERMS & CONDITIONS</span>
+                <ul style={{ margin: 0, padding: 0, listStyleType: 'none', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.3rem', fontSize: '0.5rem', color: '#9ca3af', lineHeight: '1.4' }}>
+                  <li><strong style={{color:'#fff'}}>1.</strong> Valid only for the named Pass Holder. Must present matching Photo ID.</li>
+                  <li><strong style={{color:'#fff'}}>2.</strong> Valid for regular 2D screenings. IMAX/3D requires upgrade fee.</li>
+                  <li><strong style={{color:'#fff'}}>3.</strong> Unused tickets expire strictly at the end of the 30-day cycle.</li>
+                  <li><strong style={{color:'#fff'}}>4.</strong> Management reserves the right to revoke pass for misuse.</li>
+                </ul>
+              </div>
+
             </div>
+
           </div>
 
         </div>
-      </div>
       </div>
 
       {error && <div style={{ color: '#ef4444', marginBottom: '1rem', fontWeight: 'bold' }}>{error}</div>}
