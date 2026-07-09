@@ -7,11 +7,13 @@ export default function TermsPage() {
         <h2 style={{ marginTop: '2rem', marginBottom: '1rem' }}>1. Introduction</h2>
         <p>Welcome to Fusion Cinemas. By purchasing a VIP Monthly Pass, you agree to these terms and conditions.</p>
         
-        <h2 style={{ marginTop: '2rem', marginBottom: '1rem' }}>2. Pass Usage</h2>
-        <p>The VIP Monthly Pass allows you to watch up to 4 movies per month. Passes are non-transferable and must only be used by the registered owner.</p>
-        
-        <h2 style={{ marginTop: '2rem', marginBottom: '1rem' }}>3. Restrictions</h2>
-        <p>Passes cannot be used for special events, private screenings, or 3D/IMAX showings unless explicitly stated otherwise.</p>
+        <h2 style={{ marginTop: '2rem', marginBottom: '1rem' }}>2. Pass Usage & Restrictions</h2>
+        <ul style={{ paddingLeft: '1.5rem', lineHeight: '1.8' }}>
+          <li>One booking per screening.</li>
+          <li>Non-transferable and non-refundable.</li>
+          <li>Fusion Cinemas reserves the right to revoke misuse without refund.</li>
+          <li>Unused movie credits expire at month-end and do not roll over.</li>
+        </ul>
         
         <h2 style={{ marginTop: '2rem', marginBottom: '1rem' }}>4. Payment</h2>
         <p>All payments are processed securely via Razorpay. The monthly subscription fee will be charged automatically unless cancelled.</p>

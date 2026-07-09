@@ -501,10 +501,10 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
               <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
                 <span style={{ fontSize: '0.65rem', color: '#fbbf24', fontWeight: '600', letterSpacing: '1px', marginBottom: '0.4rem', display: 'block' }}>TERMS & CONDITIONS</span>
                 <ul style={{ margin: 0, padding: 0, listStyleType: 'none', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.3rem', fontSize: '0.5rem', color: '#9ca3af', lineHeight: '1.4' }}>
-                  <li><strong style={{color:'#fff'}}>1.</strong> Valid only for the named Pass Holder. Must present matching Photo ID.</li>
-                  <li><strong style={{color:'#fff'}}>2.</strong> Valid for regular 2D screenings. IMAX/3D requires upgrade fee.</li>
-                  <li><strong style={{color:'#fff'}}>3.</strong> Unused tickets expire strictly at the end of the 30-day cycle.</li>
-                  <li><strong style={{color:'#fff'}}>4.</strong> Management reserves the right to revoke pass for misuse.</li>
+                  <li><strong style={{color:'#fff'}}>1.</strong> One booking per screening.</li>
+                  <li><strong style={{color:'#fff'}}>2.</strong> Non-transferable and non-refundable.</li>
+                  <li><strong style={{color:'#fff'}}>3.</strong> Fusion Cinemas reserves the right to revoke misuse without refund.</li>
+                  <li><strong style={{color:'#fff'}}>4.</strong> Unused movie credits expire at month-end and do not roll over.</li>
                 </ul>
               </div>
 
