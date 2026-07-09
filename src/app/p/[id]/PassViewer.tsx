@@ -352,10 +352,10 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                   {displayLogoUrl ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={displayLogoUrl} alt="Logo" style={{ height: '52px', objectFit: 'contain' }} />
+                    <img src={displayLogoUrl} alt="Logo" style={{ height: '70px', objectFit: 'contain' }} />
                   ) : (
                     /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src="/fusion-logo-transparent.png" alt="Logo" style={{ height: '52px', objectFit: 'contain' }} />
+                    <img src="/fusion-logo-transparent.png" alt="Logo" style={{ height: '70px', objectFit: 'contain' }} />
                   )}
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ color: '#fbbf24', fontSize: '1.2rem', fontWeight: '800', letterSpacing: '2px', lineHeight: '1.1' }}>MONTHLY PASS</span>
