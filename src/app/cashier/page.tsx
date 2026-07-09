@@ -692,10 +692,10 @@ export default function CashierPage() {
                       <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.3rem' }}>
                         {passData.pass.cinema?.customLogoUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={passData.pass.cinema.customLogoUrl} alt="Logo" style={{ height: '35px', objectFit: 'contain' }} />
+                          <img src={passData.pass.cinema.customLogoUrl} alt="Logo" style={{ height: '70px', objectFit: 'contain' }} />
                         ) : (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src="/fusion-logo-transparent.png" alt="Logo" style={{ height: '55px', objectFit: 'contain' }} />
+                          <img src="/fusion-logo-transparent.png" alt="Logo" style={{ height: '70px', objectFit: 'contain' }} />
                         )}
                       </div>
                     </div>
