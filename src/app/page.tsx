@@ -36,11 +36,12 @@ function CheckoutContent() {
     email: '',
   });
 
-  const [step, setStep] = useState(1); // 1 = form, 2 = payment, 3 = success
+  const [step, setStep] = useState(1); // 1 = form, 1.5 = otp, 2 = payment, 3 = success
   const [passData, setPassData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPopup, setShowPopup] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -103,7 +104,7 @@ function CheckoutContent() {
     }
   }, [cinemaId]);
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (!formData.name || !formData.dob || !formData.phone || !formData.email) {
       setError('Please fill all fields');
       return;
@@ -122,7 +123,49 @@ function CheckoutContent() {
     setFormData({ ...formData, phone: finalPhone });
 
     setError('');
-    setStep(2);
+    setLoading(true);
+
+    try {
+      const res = await fetch('/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: formData.email, cinemaName: settings.cinemaName }),
+      });
+      const data = await res.json();
+      
+      if (!res.ok) throw new Error(data.error || 'Failed to send OTP');
+      
+      setStep(1.5);
+    } catch (err: any) {
+      setError(err.message || 'Could not send verification code');
+    }
+    setLoading(false);
+  };
+
+  const handleVerifyOtp = async () => {
+    if (!otpCode || otpCode.length !== 6) {
+      setError('Please enter a valid 6-digit code');
+      return;
+    }
+    
+    setError('');
+    setLoading(true);
+
+    try {
+      const res = await fetch('/api/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: formData.email, otp: otpCode }),
+      });
+      const data = await res.json();
+      
+      if (!res.ok) throw new Error(data.error || 'Invalid OTP');
+      
+      setStep(2);
+    } catch (err: any) {
+      setError(err.message || 'Verification failed');
+    }
+    setLoading(false);
   };
 
   const handleSubmitRequest = async () => {
@@ -362,9 +405,38 @@ function CheckoutContent() {
                   <input className="ux-input" type="email" id="email" name="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
                 </div>
 
-                <button type="button" className="btn" style={{ width: '100%', marginTop: '0.5rem', background: settings.themeColor, color: '#000' }} onClick={() => handleNext()}>
-                  Continue to Checkout
+                <button type="button" className="btn" style={{ width: '100%', marginTop: '0.5rem', background: settings.themeColor, color: '#000', opacity: loading ? 0.7 : 1 }} onClick={() => handleNext()} disabled={loading}>
+                  {loading ? 'Sending Code...' : 'Continue'}
                 </button>
+              </div>
+            )}
+
+            {step === 1.5 && (
+              <div>
+                <h2 className="title" style={{ color: 'var(--text-color)' }}>Verify Your Email</h2>
+                <p className="subtitle" style={{ marginBottom: '1.5rem', fontSize: '0.95rem' }}>We sent a 6-digit code to {formData.email}</p>
+
+                {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem', fontSize: '0.9rem' }}>{error}</div>}
+
+                <div className="input-group" style={{ marginBottom: '1.5rem' }}>
+                  <label htmlFor="otp" style={{ color: 'var(--text-color)', display: 'block' }}>Verification Code</label>
+                  <input className="ux-input" type="text" id="otp" value={otpCode} onChange={(e) => setOtpCode(e.target.value)} placeholder="123456" maxLength={6} style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)', textAlign: 'center', fontSize: '1.5rem', letterSpacing: '8px' }} />
+                </div>
+
+                <div style={{ display: 'flex', gap: '1rem' }}>
+                  <button type="button" className="btn btn-secondary" style={{ flex: 1, padding: '0.8rem' }} onClick={() => setStep(1)} disabled={loading}>
+                    Back
+                  </button>
+                  <button type="button" className="btn" style={{ flex: 2, background: settings.themeColor, color: '#000', opacity: loading ? 0.7 : 1 }} onClick={() => handleVerifyOtp()} disabled={loading}>
+                    {loading ? 'Verifying...' : 'Verify Code'}
+                  </button>
+                </div>
+                
+                <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+                  <button type="button" onClick={() => handleNext()} style={{ background: 'none', border: 'none', color: settings.themeColor, cursor: 'pointer', fontSize: '0.85rem' }} disabled={loading}>
+                    Didn't receive it? Resend Code
+                  </button>
+                </div>
               </div>
             )}
 
