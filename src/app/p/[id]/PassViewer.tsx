@@ -412,7 +412,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
               inset: 0,
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
-              transform: isMobile ? 'rotateX(180deg)' : 'rotateY(180deg)',
+              transform: 'rotateY(180deg)',
               background: '#0a0a0c',
               borderRadius: '24px',
               border: '1px solid rgba(251, 191, 36, 0.4)',
