@@ -43,23 +43,29 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('Could not get 2d context');
 
-      // 1. Background (dark slate gradient)
-      const grad = ctx.createLinearGradient(0, 0, 1300, 760);
-      grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(1, '#020617');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1300, 760);
+      // 1. Background (dark matte black, rounded corners)
+      ctx.fillStyle = '#0a0a0c';
+      if (ctx.roundRect) {
+        ctx.beginPath();
+        ctx.roundRect(0, 0, 1300, 760, 48); // 48px radius for high-res
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        // Clip to rounded rectangle for inner contents
+        ctx.clip();
+      } else {
+        ctx.fillRect(0, 0, 1300, 760);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(2, 2, 1296, 756);
+      }
 
-      // 2. Yellow Border
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(2, 2, 1296, 756);
-
-      // 3. Load Fonts if possible, else fallback to standard sans-serif
       ctx.textBaseline = 'top';
 
-      // 4. Draw Logo
+      // 2. Logo and Header (Top Left)
       const logoUrl = displayLogoUrl || '/fusion-logo-transparent.png';
+      let logoRightEdge = 250;
       try {
         const logo = new Image();
         logo.crossOrigin = 'anonymous';
@@ -69,29 +75,84 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
           logo.onerror = reject;
         });
         
-        // Calculate aspect ratio
         const aspect = logo.width / logo.height;
-        const drawHeight = 100;
+        const drawHeight = 120;
         const drawWidth = drawHeight * aspect;
-        ctx.drawImage(logo, 1300 - 60 - drawWidth, 60, drawWidth, drawHeight);
+        ctx.drawImage(logo, 80, 80, drawWidth, drawHeight);
+        logoRightEdge = 80 + drawWidth + 40;
       } catch (e) {
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 40px sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText('VIP CINEMAS', 1300 - 60, 80);
+        ctx.font = 'bold 50px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('VIP CINEMAS', 80, 100);
+        logoRightEdge = 80 + 350 + 40;
       }
 
-      // 5. Pass Holder Name (Top Left)
+      // Header Text next to Logo
       ctx.textAlign = 'left';
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '800 45px sans-serif';
+      ctx.fillText('MONTHLY PASS', logoRightEdge, 90);
+      
       ctx.fillStyle = '#9ca3af';
       ctx.font = '600 24px sans-serif';
-      ctx.fillText('PASS HOLDER', 60, 60);
+      ctx.fillText('EXCLUSIVE VIP PASS', logoRightEdge, 145);
 
-      ctx.fillStyle = '#e5e7eb';
-      ctx.font = '800 60px sans-serif';
-      ctx.fillText(pass.name.toUpperCase(), 60, 100);
+      // 3. Big Allowance Number (Center Left)
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 160px sans-serif';
+      ctx.fillText(pass.totalLimit.toString(), 80, 320);
 
-      // 6. QR Code (Bottom Left)
+      // Measure the width of the number to place the text next to it
+      const numberWidth = ctx.measureText(pass.totalLimit.toString()).width;
+      
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 50px sans-serif';
+      ctx.fillText('MOVIES', 80 + numberWidth + 40, 345);
+      
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '600 30px sans-serif';
+      ctx.fillText('PER MONTH', 80 + numberWidth + 40, 405);
+
+      // 4. Valid Thru (Bottom Left)
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '700 24px sans-serif';
+      ctx.fillText('VALID THRU', 80, 580);
+      
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 45px sans-serif';
+      const validText = expiresAt ? expiresAt.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'N/A';
+      ctx.fillText(validText, 80, 620);
+
+      // Vertical Divider
+      ctx.fillStyle = 'rgba(255,255,255,0.1)';
+      ctx.fillRect(800, 80, 2, 600);
+
+      // 5. Pass Holder Name (Top Right)
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '600 24px sans-serif';
+      ctx.fillText('PASS HOLDER', 1300 - 80, 80);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 70px sans-serif';
+      ctx.fillText(pass.name.toUpperCase(), 1300 - 80, 115, 400); // 400px max width
+
+      // 6. ID Badge (Top Right under Name)
+      ctx.fillStyle = '#fbbf24';
+      if (ctx.roundRect) {
+         ctx.beginPath();
+         ctx.roundRect(1300 - 80 - 250, 210, 250, 60, 16);
+         ctx.fill();
+      } else {
+         ctx.fillRect(1300 - 80 - 250, 210, 250, 60);
+      }
+      ctx.fillStyle = '#000000';
+      ctx.textAlign = 'center';
+      ctx.font = '800 30px sans-serif';
+      ctx.fillText(`ID: ${pass.id.split('-')[0].toUpperCase()}`, 1300 - 80 - 125, 225);
+
+      // 7. QR Code (Bottom Right)
       try {
         const qr = new Image();
         qr.crossOrigin = 'anonymous';
@@ -102,35 +163,21 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
         });
         
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(60, 760 - 60 - 260, 260, 260);
-        ctx.drawImage(qr, 70, 760 - 50 - 260, 240, 240);
+        const qrSize = 340;
+        const qrX = 1300 - 80 - qrSize;
+        const qrY = 760 - 80 - qrSize;
+        
+        if (ctx.roundRect) {
+           ctx.beginPath();
+           ctx.roundRect(qrX, qrY, qrSize, qrSize, 32);
+           ctx.fill();
+        } else {
+           ctx.fillRect(qrX, qrY, qrSize, qrSize);
+        }
+        ctx.drawImage(qr, qrX + 25, qrY + 25, qrSize - 50, qrSize - 50);
       } catch (e) {
         console.warn('QR failed to load on canvas', e);
       }
-
-      // 7. VIP Pass Text (Bottom Center)
-      ctx.fillStyle = '#fbbf24';
-      ctx.textAlign = 'center';
-      ctx.font = '700 28px sans-serif';
-      ctx.fillText('EXCLUSIVE VIP PASS', 1300 / 2, 760 - 100);
-
-      // 8. Allowance (Bottom Right)
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#9ca3af';
-      ctx.font = '600 24px sans-serif';
-      ctx.fillText('ALLOWANCE', 1300 - 60, 760 - 60 - 160);
-
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = '900 120px sans-serif';
-      ctx.fillText(pass.totalLimit.toString(), 1300 - 190, 760 - 60 - 130);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 32px sans-serif';
-      ctx.fillText('MOVIES', 1300 - 60, 760 - 60 - 65);
-      
-      ctx.fillStyle = '#9ca3af';
-      ctx.font = '600 20px sans-serif';
-      ctx.fillText('PER MONTH', 1300 - 60, 760 - 60 - 25);
 
       const dataUrl = canvas.toDataURL('image/png', 1.0);
       
