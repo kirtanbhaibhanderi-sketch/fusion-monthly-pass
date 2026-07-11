@@ -434,7 +434,7 @@ function CheckoutContent() {
                 
                 <div style={{ textAlign: 'center', marginTop: '1rem' }}>
                   <button type="button" onClick={() => handleNext()} style={{ background: 'none', border: 'none', color: settings.themeColor, cursor: 'pointer', fontSize: '0.85rem' }} disabled={loading}>
-                    Didn't receive it? Resend Code
+                    Didn&apos;t receive it? Resend Code
                   </button>
                 </div>
               </div>
