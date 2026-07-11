@@ -485,13 +485,15 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                 {/* Right: Vertical Signature */}
                 <div style={{ width: '30px', display: 'flex', justifyContent: 'center', alignItems: 'center', borderLeft: '1px solid rgba(255,255,255,0.1)' }}>
                   <span style={{ 
-                    fontFamily: "'Dancing Script', cursive", 
-                    fontSize: '1.2rem', 
-                    color: '#e5e7eb',
+                    fontFamily: "'Inter', sans-serif", 
+                    fontSize: '1rem', 
+                    fontWeight: '700',
+                    color: '#9ca3af',
                     whiteSpace: 'nowrap',
+                    letterSpacing: '2px',
                     transform: 'rotate(-90deg)', // text reads from bottom to top
                   }}>
-                    {pass.name.toLowerCase()}
+                    {pass.name.toUpperCase()}
                   </span>
                 </div>
 
