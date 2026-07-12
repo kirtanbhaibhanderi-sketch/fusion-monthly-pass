@@ -1,0 +1,21 @@
+cmd.exe /c "echo y | npx vercel env rm NEXT_PUBLIC_RAZORPAY_KEY_ID development"
+cmd.exe /c "echo y | npx vercel env rm NEXT_PUBLIC_RAZORPAY_KEY_ID preview"
+cmd.exe /c "echo y | npx vercel env rm NEXT_PUBLIC_RAZORPAY_KEY_ID production"
+cmd.exe /c "echo y | npx vercel env rm RAZORPAY_KEY_ID development"
+cmd.exe /c "echo y | npx vercel env rm RAZORPAY_KEY_ID preview"
+cmd.exe /c "echo y | npx vercel env rm RAZORPAY_KEY_ID production"
+cmd.exe /c "echo y | npx vercel env rm RAZORPAY_KEY_SECRET development"
+cmd.exe /c "echo y | npx vercel env rm RAZORPAY_KEY_SECRET preview"
+cmd.exe /c "echo y | npx vercel env rm RAZORPAY_KEY_SECRET production"
+
+cmd.exe /c "echo rzp_live_T7phesQmfw0GmR | npx vercel env add NEXT_PUBLIC_RAZORPAY_KEY_ID development"
+cmd.exe /c "echo rzp_live_T7phesQmfw0GmR | npx vercel env add NEXT_PUBLIC_RAZORPAY_KEY_ID preview"
+cmd.exe /c "echo rzp_live_T7phesQmfw0GmR | npx vercel env add NEXT_PUBLIC_RAZORPAY_KEY_ID production"
+
+cmd.exe /c "echo rzp_live_T7phesQmfw0GmR | npx vercel env add RAZORPAY_KEY_ID development"
+cmd.exe /c "echo rzp_live_T7phesQmfw0GmR | npx vercel env add RAZORPAY_KEY_ID preview"
+cmd.exe /c "echo rzp_live_T7phesQmfw0GmR | npx vercel env add RAZORPAY_KEY_ID production"
+
+cmd.exe /c "echo 3NMkCyPY5hBSOHYMhiCeYM66 | npx vercel env add RAZORPAY_KEY_SECRET development"
+cmd.exe /c "echo 3NMkCyPY5hBSOHYMhiCeYM66 | npx vercel env add RAZORPAY_KEY_SECRET preview"
+cmd.exe /c "echo 3NMkCyPY5hBSOHYMhiCeYM66 | npx vercel env add RAZORPAY_KEY_SECRET production"

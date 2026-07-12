@@ -73,3 +73,49 @@ export async function sendDigitalPassEmail(email: string, name: string, publicUr
     return { success: false, error: error.message || 'Unknown SMTP Error' };
   }
 }
+
+export async function sendOtpEmail(email: string, otp: string, cinemaName: string) {
+  if (!process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
+    console.log(`[MOCK OTP EMAIL] To: ${email} | Code: ${otp}`);
+    return { success: true };
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: parseInt(process.env.SMTP_PORT || '465'),
+    secure: true,
+    auth: {
+      user: process.env.SMTP_EMAIL,
+      pass: process.env.SMTP_PASSWORD,
+    },
+  });
+
+  const htmlContent = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+      <div style="background-color: #111827; padding: 2rem; text-align: center;">
+        <h1 style="color: #fbbf24; margin: 0; font-size: 24px;">VERIFY YOUR EMAIL</h1>
+        <p style="color: #ffffff; margin-top: 8px;">${cinemaName}</p>
+      </div>
+      <div style="padding: 2rem; background-color: #ffffff; text-align: center;">
+        <p style="color: #4b5563; font-size: 16px;">Here is your verification code for your VIP Pass checkout:</p>
+        <div style="background-color: #f3f4f6; margin: 1.5rem auto; padding: 1rem; border-radius: 8px; width: fit-content;">
+          <h2 style="color: #111827; font-size: 32px; letter-spacing: 4px; margin: 0;">${otp}</h2>
+        </div>
+        <p style="color: #6b7280; font-size: 14px;">This code expires in 10 minutes. If you didn't request this, you can ignore this email.</p>
+      </div>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: `"${cinemaName}" <${process.env.SMTP_EMAIL}>`,
+      to: email,
+      subject: `${otp} is your verification code`,
+      html: htmlContent,
+    });
+    return { success: true };
+  } catch (error: any) {
+    console.error("Failed to send OTP email:", error);
+    return { success: false, error: error.message };
+  }
+}

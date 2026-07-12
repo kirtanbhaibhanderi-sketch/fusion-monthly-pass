@@ -296,7 +296,7 @@ function CheckoutContent() {
     '--card-bg': isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.05)',
   } as React.CSSProperties;
 
-  const displayLogoUrl = settings.customLogoUrl || null;
+  const displayLogoUrl = settings.customLogoUrl || '/fusion-logo-transparent.png';
 
   return (
     <main 
@@ -322,20 +322,14 @@ function CheckoutContent() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           {displayLogoUrl && (
             /* eslint-disable-next-line @next/next/no-img-element */
-            <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '50px', objectFit: 'contain', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
+            <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '65px', objectFit: 'contain', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
           )}
-          {settings.cinemaName && !displayLogoUrl && (
+          {settings.cinemaName && (
             <h2 style={{ margin: 0, fontSize: '1.8rem', fontWeight: '900', letterSpacing: '-0.5px', color: 'var(--text-color)', textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>
               {settings.cinemaName}
             </h2>
           )}
         </div>
-        
-        {settings.cinemaName && (
-          <div style={{ marginTop: '0.75rem', background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)', padding: '0.4rem 1rem', borderRadius: '20px', display: 'inline-block', color: settings.themeColor, fontWeight: 'bold', fontSize: '0.85rem', border: '1px solid rgba(255,255,255,0.1)' }}>
-            📍 Valid at {settings.cinemaName}
-          </div>
-        )}
       </div>
       
       <div style={{ paddingTop: '2rem', width: '100%' }}>
@@ -454,9 +448,15 @@ function CheckoutContent() {
                     <span style={{ color: '#9ca3af' }}>Plan</span>
                     <span style={{ fontWeight: 'bold', color: 'var(--text-color)' }}>VIP Unlimited</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', alignItems: 'center' }}>
                     <span style={{ color: '#9ca3af' }}>Valid At</span>
-                    <span style={{ fontWeight: 'bold', color: 'var(--text-color)' }}>{settings.cinemaName || 'All Fusion Cinemas'}</span>
+                    <span style={{ fontWeight: 'bold', color: 'var(--text-color)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      {displayLogoUrl && (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img src={displayLogoUrl} alt="Logo" style={{ height: '21px', borderRadius: '2px' }} />
+                      )}
+                      {settings.cinemaName || 'All Fusion Cinemas'}
+                    </span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
                     <span style={{ color: '#9ca3af' }}>Total</span>

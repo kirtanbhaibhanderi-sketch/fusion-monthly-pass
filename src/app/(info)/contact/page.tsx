@@ -9,7 +9,7 @@ export default function ContactPage() {
           <strong>Email:</strong> fusioncinemas4@gmail.com
         </div>
         <div style={{ marginBottom: '1rem' }}>
-          <strong>Phone:</strong> +91 7622048621
+          <strong>Phone:</strong> +91 9106504001
         </div>
         <div style={{ marginBottom: '1rem' }}>
           <strong>Address:</strong> bs. tandoor restarunt, nr, parul university, waghodia-vadodara road, vadodara

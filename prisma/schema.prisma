@@ -9,70 +9,65 @@ datasource db {
 }
 
 model Cinema {
-  id        String   @id @default(uuid())
-  name      String   @unique
-  createdAt DateTime @default(now())
-
-  price           Float?
+  id              String   @id @default(uuid())
+  name            String   @unique
+  createdAt       DateTime @default(now())
   currency        String?
   customBannerUrl String?
   customLogoUrl   String?
+  price           Float?
   themeColor      String?  @default("#fbbf24")
   themeStyle      String?  @default("DARK")
   whatsappNumber  String?
-  upiId           String?
   address         String?
-  googleMapsUrl   String?
   supportEmail    String?
-
-  users     User[]
-  passes    Pass[]
+  upiId           String?
+  googleMapsUrl   String?
+  passes          Pass[]
+  users           User[]
 }
 
 model User {
   id           String   @id @default(uuid())
   username     String   @unique
   passwordHash String
-  role         String   @default("CASHIER") // "ADMIN", "OWNER", or "CASHIER"
-  cinemaId     String?  // If they are an OWNER or CASHIER, they are assigned to a cinema
+  role         String   @default("CASHIER")
+  cinemaId     String?
   createdAt    DateTime @default(now())
-  
-  cinema       Cinema?  @relation(fields: [cinemaId], references: [id])
   passes       Pass[]   @relation("CashierPasses")
+  cinema       Cinema?  @relation(fields: [cinemaId], references: [id])
 }
 
 model Pass {
-  id          String   @id @default(uuid())
-  name        String
-  dob         DateTime
-  phone       String
-  email       String
-  qrCodeUrl   String?
-  totalLimit  Int      @default(4)
-  usesLeft    Int      @default(4)
-  isPaid          Boolean  @default(false)
-  pricePaid       Float    @default(0)
-  razorpayOrderId String?
+  id                String     @id @default(uuid())
+  name              String
+  dob               DateTime
+  phone             String
+  email             String
+  qrCodeUrl         String?
+  totalLimit        Int        @default(4)
+  usesLeft          Int        @default(4)
+  isPaid            Boolean    @default(false)
+  pricePaid         Float      @default(0)
+  cashierId         String?
+  cinemaId          String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  expiresAt         DateTime?
+  razorpayOrderId   String?
   razorpayPaymentId String?
-  cashierId       String?  // The ID of the cashier who generated this pass
-  cinemaId        String?  // The ID of the cinema this pass was generated for
-  expiresAt       DateTime? // Expiration date for the pass
-  
-  cashier     User?    @relation("CashierPasses", fields: [cashierId], references: [id])
-  cinema      Cinema?  @relation(fields: [cinemaId], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  usageLogs   UsageLog[]
+  cashier           User?      @relation("CashierPasses", fields: [cashierId], references: [id])
+  cinema            Cinema?    @relation(fields: [cinemaId], references: [id])
+  usageLogs         UsageLog[]
 }
 
 model UsageLog {
   id        String   @id @default(uuid())
   passId    String
-  pass      Pass     @relation(fields: [passId], references: [id])
   usedAt    DateTime @default(now())
   movieName String?
   showTime  String?
+  pass      Pass     @relation(fields: [passId], references: [id])
 }
 
 model SystemSettings {
@@ -82,4 +77,12 @@ model SystemSettings {
   upiId     String   @default("samparkpandya@okaxis")
   adminPin  String   @default("1234")
   updatedAt DateTime @updatedAt
+}
+
+model OtpVerification {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  otp       String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }
