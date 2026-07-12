@@ -119,3 +119,59 @@ export async function sendOtpEmail(email: string, otp: string, cinemaName: strin
     return { success: false, error: error.message };
   }
 }
+
+export async function sendPassUsageEmail(email: string, name: string, cinemaName: string, usesLeft: number) {
+  if (!process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
+    console.log(`[MOCK EMAIL] To: ${email} | Subject: Enjoy the movie!`);
+    return { success: true };
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: parseInt(process.env.SMTP_PORT || '465'),
+    secure: true,
+    auth: {
+      user: process.env.SMTP_EMAIL,
+      pass: process.env.SMTP_PASSWORD,
+    },
+  });
+
+  const htmlContent = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+      <div style="background-color: #111827; padding: 2rem; text-align: center;">
+        <h1 style="color: #fbbf24; margin: 0; font-size: 24px;">ENJOY THE SHOW! 🍿</h1>
+        <p style="color: #ffffff; margin-top: 8px;">${cinemaName}</p>
+      </div>
+      
+      <div style="padding: 2rem; background-color: #ffffff;">
+        <h2 style="color: #111827; margin-top: 0;">Hi ${name},</h2>
+        <p style="color: #4b5563; font-size: 16px; line-height: 1.5;">
+          Your VIP Monthly Pass was just scanned successfully! We hope you have a fantastic time watching your movie at ${cinemaName}. 
+        </p>
+        
+        <div style="background-color: #f3f4f6; padding: 1.5rem; border-radius: 8px; text-align: center; margin-top: 2rem;">
+          <p style="margin: 0; color: #4b5563; font-size: 14px;"><strong>Remaining Movies on Pass:</strong></p>
+          <p style="margin: 4px 0 0 0; color: #111827; font-weight: bold; font-size: 20px;">${usesLeft}</p>
+        </div>
+        
+        <p style="color: #6b7280; font-size: 14px; margin-top: 2rem; text-align: center;">
+          Sit back, relax, and enjoy the entertainment!<br>
+          - The ${cinemaName} Team
+        </p>
+      </div>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: `"${cinemaName}" <${process.env.SMTP_EMAIL}>`,
+      to: email,
+      subject: \`Enjoy your movie at \${cinemaName}! 🍿\`,
+      html: htmlContent,
+    });
+    return { success: true };
+  } catch (error: any) {
+    console.error("Failed to send usage email:", error);
+    return { success: false, error: error.message };
+  }
+}

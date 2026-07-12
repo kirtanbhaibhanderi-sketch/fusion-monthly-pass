@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
+import { sendPassUsageEmail } from '@/lib/email';
 
 export async function POST(req: Request) {
   try {
@@ -16,7 +17,8 @@ export async function POST(req: Request) {
     }
 
     const pass = await prisma.pass.findUnique({
-      where: { id: passId }
+      where: { id: passId },
+      include: { cinema: true }
     });
 
     if (!pass) {
@@ -56,6 +58,12 @@ export async function POST(req: Request) {
         }
       })
     ]);
+
+    // Send the usage email in the background
+    const cinemaName = pass.cinema?.name || 'Fusion Cinemas';
+    sendPassUsageEmail(pass.email, pass.name, cinemaName, pass.usesLeft - 1).catch(err => {
+      console.error('Failed to send pass usage email:', err);
+    });
 
     return NextResponse.json({ success: true });
   } catch (error) {
