@@ -8,7 +8,7 @@ import crypto from 'crypto';
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { name, dob, phone, email, pricePaid, cinemaId, isCashier, razorpay_order_id, razorpay_payment_id, razorpay_signature } = body;
+    const { name, dob, phone, email, pricePaid, cinemaId, isCashier, razorpay_order_id, razorpay_payment_id, razorpay_signature, customLimit } = body;
 
     if (!name || !dob || !phone || !email) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
@@ -71,6 +71,12 @@ export async function POST(req: Request) {
     // Fetch the system settings just to be safe if pricePaid isn't sent properly
     const settings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
 
+    // Determine the totalLimit
+    let assignedLimit = settings?.totalLimit || 4;
+    if (isCashier && Number(pricePaid) === 0 && customLimit) {
+      assignedLimit = Number(customLimit);
+    }
+
     // Create the pass in database
     const pass = await prisma.pass.create({
       data: {
@@ -80,8 +86,8 @@ export async function POST(req: Request) {
         phone,
         email,
         qrCodeUrl: scanUrl,
-        totalLimit: 4,
-        usesLeft: 4,
+        totalLimit: assignedLimit,
+        usesLeft: assignedLimit,
         isPaid: isPendingRequest ? false : true, // Set to false if pending
         pricePaid: pricePaid ? Number(pricePaid) : (settings?.price || 449),
         cashierId: session ? session.userId : null,

@@ -15,6 +15,7 @@ export default function CashierPage() {
 
   const [paymentVerified, setPaymentVerified] = useState(false);
   const [isComplimentary, setIsComplimentary] = useState(false);
+  const [customLimit, setCustomLimit] = useState(4);
   const [passData, setPassData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -185,7 +186,13 @@ export default function CashierPage() {
       const res = await fetch('/api/pass/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, phone: finalPhone, isCashier: true, pricePaid: isComplimentary ? 0 : settings.price }),
+        body: JSON.stringify({ 
+          ...formData, 
+          phone: finalPhone, 
+          isCashier: true, 
+          pricePaid: isComplimentary ? 0 : settings.price,
+          customLimit: isComplimentary ? customLimit : undefined 
+        }),
       });
       const data = await res.json();
 
@@ -636,6 +643,21 @@ export default function CashierPage() {
                       {isComplimentary ? '✓ Complimentary Pass' : '🎁 Mark as Complimentary'}
                     </div>
                   </div>
+                  
+                  {isComplimentary && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', padding: '1rem', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px dashed rgba(255,255,255,0.2)' }}>
+                      <label style={{ fontSize: '0.9rem', color: '#fbbf24', fontWeight: 'bold', textAlign: 'center' }}>How many movies is this valid for?</label>
+                      <input 
+                         type="number" 
+                         min="1" 
+                         max="30" 
+                         value={customLimit} 
+                         onChange={(e) => setCustomLimit(parseInt(e.target.value) || 1)} 
+                         className="ux-input" 
+                         style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', background: 'rgba(0,0,0,0.5)', color: 'white', border: '1px solid rgba(255,255,255,0.1)', textAlign: 'center', fontSize: '1.2rem', fontWeight: 'bold' }} 
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <button className="portal-btn portal-btn-success" style={{ width: '100%', marginTop: 'auto', padding: '1rem', fontSize: '1.1rem' }} onClick={handleGenerate} disabled={loading}>
