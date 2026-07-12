@@ -166,7 +166,7 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
     await transporter.sendMail({
       from: `"${cinemaName}" <${process.env.SMTP_EMAIL}>`,
       to: email,
-      subject: \`Enjoy your movie at \${cinemaName}! 🍿\`,
+      subject: `Enjoy your movie at ${cinemaName}! 🍿`,
       html: htmlContent,
     });
     return { success: true };
