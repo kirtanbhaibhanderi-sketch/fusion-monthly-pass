@@ -18,6 +18,8 @@ export default function CashierPage() {
   const [customLimit, setCustomLimit] = useState(4);
   const [passData, setPassData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState('');
   const [error, setError] = useState('');
   const [showScanner, setShowScanner] = useState(false);
   const [showCashierTools, setShowCashierTools] = useState(false);
@@ -170,19 +172,64 @@ export default function CashierPage() {
 
     setLoading(true);
     setError('');
-    
-    // Auto-prepend country code (+91) if it doesn't start with a '+'
-    let finalPhone = formData.phone.trim();
-    if (finalPhone && !finalPhone.startsWith('+')) {
-      finalPhone = finalPhone.replace(/^0+/, '');
-      if (finalPhone.length === 12 && finalPhone.startsWith('91')) {
-        finalPhone = '+' + finalPhone;
-      } else {
-        finalPhone = '+91' + finalPhone;
-      }
-    }
-    
+
     try {
+      // Step 1: Send OTP to verify email
+      const res = await fetch('/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: formData.email, cinemaName: settings.name }),
+      });
+      const data = await res.json();
+      
+      if (res.ok) {
+        setOtpSent(true);
+        setSettingsSuccess(`OTP sent to ${formData.email}`);
+      } else {
+        setError(data.error || 'Failed to send OTP');
+      }
+    } catch (err) {
+      setError('An error occurred while sending OTP');
+    }
+    setLoading(false);
+  };
+
+  const handleVerifyAndGenerate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!otp) {
+      setError('Please enter the OTP');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+
+    try {
+      // Step 2: Verify OTP
+      const verifyRes = await fetch('/api/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: formData.email, otp }),
+      });
+      const verifyData = await verifyRes.json();
+
+      if (!verifyRes.ok) {
+        setError(verifyData.error || 'Invalid OTP');
+        setLoading(false);
+        return;
+      }
+
+      // Step 3: Create Pass
+      let finalPhone = formData.phone.trim();
+      if (finalPhone && !finalPhone.startsWith('+')) {
+        finalPhone = finalPhone.replace(/^0+/, '');
+        if (finalPhone.length === 12 && finalPhone.startsWith('91')) {
+          finalPhone = '+' + finalPhone;
+        } else {
+          finalPhone = '+91' + finalPhone;
+        }
+      }
+
       const res = await fetch('/api/pass/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -198,6 +245,8 @@ export default function CashierPage() {
 
       if (res.ok) {
         setPassData(data);
+        setOtpSent(false); // Reset
+        setOtp('');
         if (data.emailSent === false) {
           setError(`Pass generated, but email failed: ${data.emailError || 'Unknown Error'}`);
         }
@@ -660,9 +709,32 @@ export default function CashierPage() {
                   )}
                 </div>
 
-                <button className="portal-btn portal-btn-success" style={{ width: '100%', marginTop: 'auto', padding: '1rem', fontSize: '1.1rem' }} onClick={handleGenerate} disabled={loading}>
-                  {loading ? 'Generating...' : 'Generate Pass'}
-                </button>
+                {!otpSent ? (
+                  <button className="portal-btn portal-btn-success" style={{ width: '100%', marginTop: 'auto', padding: '1rem', fontSize: '1.1rem' }} onClick={handleGenerate} disabled={loading}>
+                    {loading ? 'Sending OTP...' : 'Generate Pass (Send OTP)'}
+                  </button>
+                ) : (
+                  <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '1rem', background: 'rgba(251, 191, 36, 0.1)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(251, 191, 36, 0.3)' }}>
+                    <h3 style={{ color: '#fbbf24', textAlign: 'center', margin: 0 }}>Verify Customer Email</h3>
+                    <p style={{ textAlign: 'center', color: '#9ca3af', fontSize: '0.85rem' }}>Ask the customer for the 6-digit code sent to <strong>{formData.email}</strong></p>
+                    <input 
+                      type="text" 
+                      placeholder="Enter 6-Digit OTP" 
+                      value={otp} 
+                      onChange={(e) => setOtp(e.target.value)} 
+                      maxLength={6}
+                      style={{ padding: '1rem', textAlign: 'center', fontSize: '1.5rem', letterSpacing: '8px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.5)', color: 'white' }}
+                    />
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                      <button className="portal-btn portal-btn-secondary" style={{ flex: 1, padding: '1rem' }} onClick={() => { setOtpSent(false); setOtp(''); }} disabled={loading}>
+                        Cancel
+                      </button>
+                      <button className="portal-btn portal-btn-success" style={{ flex: 2, padding: '1rem', fontSize: '1.1rem' }} onClick={handleVerifyAndGenerate} disabled={loading}>
+                        {loading ? 'Verifying...' : 'Verify & Create Pass'}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           ) : (

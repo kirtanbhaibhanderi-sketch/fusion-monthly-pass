@@ -175,3 +175,64 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
     return { success: false, error: error.message };
   }
 }
+
+export async function sendRenewalPromptEmail(email: string, name: string, cinemaName: string, passId: string, publicUrl: string) {
+  if (!process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
+    console.log(`[MOCK EMAIL] To: ${email} | Subject: Time to Renew Your ${cinemaName} Pass!`);
+    return { success: true };
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: parseInt(process.env.SMTP_PORT || '465'),
+    secure: true,
+    auth: {
+      user: process.env.SMTP_EMAIL,
+      pass: process.env.SMTP_PASSWORD,
+    },
+  });
+
+  const renewUrl = `${publicUrl}/renew`;
+
+  const htmlContent = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+      <div style="background-color: #111827; padding: 2rem; text-align: center;">
+        <h1 style="color: #fbbf24; margin: 0; font-size: 24px;">TIME TO RENEW! ⏳</h1>
+        <p style="color: #ffffff; margin-top: 8px;">${cinemaName}</p>
+      </div>
+      
+      <div style="padding: 2rem; background-color: #ffffff;">
+        <h2 style="color: #111827; margin-top: 0;">Hi ${name},</h2>
+        <p style="color: #4b5563; font-size: 16px; line-height: 1.5;">
+          We hope you've been enjoying your VIP Monthly Pass! 
+          <br><br>
+          You have just used the last available movie ticket on your current pass. To keep enjoying VIP benefits without losing your permanent card, you can easily renew it right now!
+        </p>
+        
+        <div style="text-align: center; margin: 2rem 0;">
+          <a href="${renewUrl}" style="background-color: #fbbf24; color: #000000; padding: 14px 28px; text-decoration: none; font-weight: bold; font-size: 16px; border-radius: 8px; display: inline-block;">
+            Renew My Pass
+          </a>
+        </div>
+        
+        <p style="color: #6b7280; font-size: 14px; margin-top: 2rem; text-align: center;">
+          By renewing, your existing digital card will instantly reactivate with 4 new movies and a fresh 30-day expiration date!<br><br>
+          - The ${cinemaName} Team
+        </p>
+      </div>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: `"${cinemaName}" <${process.env.SMTP_EMAIL}>`,
+      to: email,
+      subject: `Time to Renew Your ${cinemaName} Pass! ⏳`,
+      html: htmlContent,
+    });
+    return { success: true };
+  } catch (error: any) {
+    console.error("Failed to send renewal email:", error);
+    return { success: false, error: error.message };
+  }
+}

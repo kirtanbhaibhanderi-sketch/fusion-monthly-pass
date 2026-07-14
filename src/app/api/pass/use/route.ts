@@ -44,7 +44,24 @@ export async function POST(req: Request) {
       }
     }
 
-    // Prevent too many uses on same day (Cooldown check)
+    // Feature: Strict Calendar Day Usage Limit
+    // Compare dates in Indian Standard Time (IST) to allow a user who watched a late night movie to watch a morning movie the next day.
+    const mostRecentUsage = await prisma.usageLog.findFirst({
+      where: { passId },
+      orderBy: { usedAt: 'desc' }
+    });
+
+    if (mostRecentUsage) {
+      const lastUsedDateIST = new Date(mostRecentUsage.usedAt).toLocaleDateString("en-IN", { timeZone: 'Asia/Kolkata' });
+      const todayIST = new Date().toLocaleDateString("en-IN", { timeZone: 'Asia/Kolkata' });
+      
+      if (lastUsedDateIST === todayIST) {
+        return NextResponse.json(
+          { error: 'This pass has already been used today. Please try again tomorrow.' }, 
+          { status: 400 }
+        );
+      }
+    }
     await prisma.$transaction([
       prisma.pass.update({
         where: { id: passId },
@@ -61,9 +78,25 @@ export async function POST(req: Request) {
 
     // Send the usage email in the background
     const cinemaName = pass.cinema?.name || 'Fusion Cinemas';
-    sendPassUsageEmail(pass.email, pass.name, cinemaName, pass.usesLeft - 1).catch(err => {
-      console.error('Failed to send pass usage email:', err);
-    });
+    const remainingUses = pass.usesLeft - 1;
+    
+    if (remainingUses === 0) {
+      // Send Renewal Prompt Email
+      const host = req.headers.get('host') || 'localhost:3000';
+      const protocol = req.headers.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
+      const baseUrl = process.env.BASE_URL || `${protocol}://${host}`;
+      const publicUrl = `${baseUrl}/p/${pass.id}`;
+      
+      const { sendRenewalPromptEmail } = await import('@/lib/email');
+      sendRenewalPromptEmail(pass.email, pass.name, cinemaName, pass.id, publicUrl).catch(err => {
+        console.error('Failed to send renewal prompt email:', err);
+      });
+    } else {
+      // Send regular Usage Email
+      sendPassUsageEmail(pass.email, pass.name, cinemaName, remainingUses).catch(err => {
+        console.error('Failed to send pass usage email:', err);
+      });
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

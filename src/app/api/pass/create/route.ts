@@ -16,6 +16,24 @@ export async function POST(req: Request) {
 
     const isPendingRequest = body.isPaid === false;
     
+    // Feature: Duplicate Pass Prevention (Permanence)
+    // Ensure customers maintain a single, permanent digital card ID and force them into the automated renewal workflow.
+    const existingPass = await prisma.pass.findFirst({
+      where: {
+        OR: [
+          { email: email },
+          { phone: phone }
+        ]
+      }
+    });
+
+    if (existingPass) {
+      return NextResponse.json(
+        { error: 'A digital card is already registered to this email or phone number. Please renew the existing card instead.' }, 
+        { status: 400 }
+      );
+    }
+    
     const { getSession } = await import('@/lib/auth');
     const session = await getSession();
 
