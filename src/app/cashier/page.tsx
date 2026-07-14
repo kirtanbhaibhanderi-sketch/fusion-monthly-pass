@@ -677,7 +677,14 @@ export default function CashierPage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
                   <div 
                     style={{ background: paymentVerified ? 'rgba(16, 185, 129, 0.1)' : 'var(--background)', border: `1px solid ${paymentVerified ? 'var(--success)' : 'var(--border)'}`, padding: '1rem', borderRadius: '12px', textAlign: 'center', cursor: 'pointer', opacity: isComplimentary ? 0.5 : 1 }} 
-                    onClick={() => { if (!isComplimentary) setPaymentVerified(!paymentVerified) }}
+                    onClick={() => { 
+                      if (!paymentVerified) {
+                        setPaymentVerified(true);
+                        setIsComplimentary(false);
+                      } else {
+                        setPaymentVerified(false);
+                      }
+                    }}
                   >
                     <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: paymentVerified ? 'var(--success)' : 'var(--foreground)' }}>
                       {paymentVerified ? '✓ Payment Verified' : '💵 Verify Soundbox Payment'}
@@ -686,7 +693,14 @@ export default function CashierPage() {
 
                   <div 
                     style={{ background: isComplimentary ? 'rgba(59, 130, 246, 0.1)' : 'var(--background)', border: `1px solid ${isComplimentary ? '#3b82f6' : 'var(--border)'}`, padding: '1rem', borderRadius: '12px', textAlign: 'center', cursor: 'pointer', opacity: paymentVerified ? 0.5 : 1 }} 
-                    onClick={() => { if (!paymentVerified) setIsComplimentary(!isComplimentary) }}
+                    onClick={() => { 
+                      if (!isComplimentary) {
+                        setIsComplimentary(true);
+                        setPaymentVerified(false);
+                      } else {
+                        setIsComplimentary(false);
+                      }
+                    }}
                   >
                     <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: isComplimentary ? '#3b82f6' : 'var(--foreground)' }}>
                       {isComplimentary ? '✓ Complimentary Pass' : '🎁 Mark as Complimentary'}
