@@ -725,6 +725,14 @@ export default function CashierPage() {
                       maxLength={6}
                       style={{ padding: '1rem', textAlign: 'center', fontSize: '1.5rem', letterSpacing: '8px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.5)', color: 'white' }}
                     />
+                    <button 
+                      type="button" 
+                      onClick={handleGenerate} 
+                      disabled={loading}
+                      style={{ background: 'transparent', border: 'none', color: '#fbbf24', fontSize: '0.8rem', cursor: 'pointer', textDecoration: 'underline', marginTop: '-0.5rem', alignSelf: 'center' }}
+                    >
+                      {loading ? 'Sending...' : 'Didn\'t receive it? Resend Code'}
+                    </button>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                       <button className="portal-btn portal-btn-secondary" style={{ flex: 1, padding: '1rem' }} onClick={() => { setOtpSent(false); setOtp(''); }} disabled={loading}>
                         Cancel
