@@ -613,99 +613,99 @@ export default function AdminDashboard() {
 
           {/* SETTINGS TAB */}
           {activeTab === 'SETTINGS' && (
-            <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+            <div className="animate-fade-in flex-col" style={{ gap: '2rem' }}>
               <div className="admin-glass-panel">
                 
                 <form onSubmit={handleUpdateSettings}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3rem' }}>
+                  <div className="admin-settings-grid">
                     
                     {/* General Settings Column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                      <h4 style={{ color: '#fbbf24', margin: '0 0 0.5rem 0', fontSize: '1.1rem', letterSpacing: '1px', textTransform: 'uppercase' }}>General & Financial</h4>
+                    <div className="flex-col" style={{ gap: '0.5rem' }}>
+                      <h4 className="admin-section-title">General & Financial</h4>
                       
-                      <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Cinema Name</label>
-                        <input type="text" value={settings.cinemaName} onChange={(e) => setSettings({...settings, cinemaName: e.target.value})} placeholder="e.g. Fusion Cinemas" style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                      <div className="admin-form-group">
+                        <label className="admin-label">Cinema Name</label>
+                        <input type="text" className="admin-input" value={settings.cinemaName} onChange={(e) => setSettings({...settings, cinemaName: e.target.value})} placeholder="e.g. Fusion Cinemas" />
                       </div>
 
-                      <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Pass Price & Currency</label>
-                        <div style={{ display: 'flex', gap: '1rem' }}>
-                          <select value={settings.currency} onChange={(e) => setSettings({...settings, currency: e.target.value})} style={{ width: '120px', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}>
+                      <div className="admin-form-group">
+                        <label className="admin-label">Pass Price & Currency</label>
+                        <div className="flex-center" style={{ gap: '1rem', alignItems: 'stretch' }}>
+                          <select className="admin-input" style={{ width: '120px' }} value={settings.currency} onChange={(e) => setSettings({...settings, currency: e.target.value})}>
                             <option value="INR">INR (₹)</option>
                             <option value="USD">USD ($)</option>
                             <option value="EUR">EUR (€)</option>
                           </select>
-                          <input type="number" step="0.01" value={settings.price} onChange={(e) => setSettings({...settings, price: parseFloat(e.target.value)})} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                          <input type="number" step="0.01" className="admin-input" value={settings.price} onChange={(e) => setSettings({...settings, price: parseFloat(e.target.value)})} />
                         </div>
                       </div>
 
-                      <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Receiving UPI ID / Bank Tag</label>
-                        <input type="text" value={settings.upiId} onChange={(e) => setSettings({...settings, upiId: e.target.value})} placeholder="e.g. yourupi@bank" style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                      <div className="admin-form-group">
+                        <label className="admin-label">Receiving UPI ID / Bank Tag</label>
+                        <input type="text" className="admin-input" value={settings.upiId} onChange={(e) => setSettings({...settings, upiId: e.target.value})} placeholder="e.g. yourupi@bank" />
                         <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.8rem', color: '#64748b' }}>Used to generate the auto-pay QR code on checkout.</p>
                       </div>
 
-                      <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Physical Address</label>
-                        <textarea value={settings.address} onChange={(e) => setSettings({...settings, address: e.target.value})} placeholder="Full address..." style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none', minHeight: '100px', resize: 'vertical' }} />
+                      <div className="admin-form-group">
+                        <label className="admin-label">Physical Address</label>
+                        <textarea className="admin-input admin-textarea" value={settings.address} onChange={(e) => setSettings({...settings, address: e.target.value})} placeholder="Full address..." />
                       </div>
                       
-                      <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Google Maps Location URL</label>
-                        <input type="url" value={settings.googleMapsUrl} onChange={(e) => setSettings({...settings, googleMapsUrl: e.target.value})} placeholder="https://maps.google.com/..." style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                      <div className="admin-form-group">
+                        <label className="admin-label">Google Maps Location URL</label>
+                        <input type="url" className="admin-input" value={settings.googleMapsUrl} onChange={(e) => setSettings({...settings, googleMapsUrl: e.target.value})} placeholder="https://maps.google.com/..." />
                       </div>
 
                     </div>
 
                     {/* Branding Settings Column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                      <h4 style={{ color: '#fbbf24', margin: '0 0 0.5rem 0', fontSize: '1.1rem', letterSpacing: '1px', textTransform: 'uppercase' }}>Brand & Aesthetics</h4>
+                    <div className="flex-col" style={{ gap: '0.5rem' }}>
+                      <h4 className="admin-section-title">Brand & Aesthetics</h4>
 
-                      <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Brand Accent Color</label>
+                      <div className="admin-form-group">
+                        <label className="admin-label">Brand Accent Color</label>
                         <div className="flex-center" style={{ gap: '1rem' }}>
-                          <div style={{ padding: '0.5rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <input type="color" value={settings.themeColor} onChange={(e) => setSettings({...settings, themeColor: e.target.value})} style={{ width: '40px', height: '40px', cursor: 'pointer', padding: '0', border: 'none', background: 'transparent' }} />
+                          <div style={{ padding: '0.5rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifySelf: 'center' }}>
+                            <input type="color" value={settings.themeColor} onChange={(e) => setSettings({...settings, themeColor: e.target.value})} style={{ width: '35px', height: '35px', cursor: 'pointer', padding: '0', border: 'none', background: 'transparent' }} />
                           </div>
-                          <input type="text" value={settings.themeColor} onChange={(e) => setSettings({...settings, themeColor: e.target.value})} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none', fontFamily: 'monospace' }} />
+                          <input type="text" className="admin-input" style={{ fontFamily: 'monospace' }} value={settings.themeColor} onChange={(e) => setSettings({...settings, themeColor: e.target.value})} />
                         </div>
                       </div>
 
-                      <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Checkout Theme Style</label>
-                        <select value={settings.themeStyle} onChange={(e) => setSettings({...settings, themeStyle: e.target.value})} style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}>
+                      <div className="admin-form-group">
+                        <label className="admin-label">Checkout Theme Style</label>
+                        <select className="admin-input" value={settings.themeStyle} onChange={(e) => setSettings({...settings, themeStyle: e.target.value})}>
                           <option value="DARK">Premium Dark (Recommended)</option>
                           <option value="LIGHT">Clean Light Mode</option>
                         </select>
                       </div>
 
-                      <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Custom Logo Image URL</label>
-                        <input type="text" value={settings.customLogoUrl} onChange={(e) => setSettings({...settings, customLogoUrl: e.target.value})} placeholder="https://..." style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                      <div className="admin-form-group">
+                        <label className="admin-label">Custom Logo Image URL</label>
+                        <input type="text" className="admin-input" value={settings.customLogoUrl} onChange={(e) => setSettings({...settings, customLogoUrl: e.target.value})} placeholder="https://..." />
                         {settings.customLogoUrl && (
-                          <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', display: 'inline-block' }}>
+                          <div className="admin-image-preview">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={settings.customLogoUrl} alt="Logo Preview" style={{ height: '40px', objectFit: 'contain' }} />
                           </div>
                         )}
                       </div>
 
-                      <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Custom Header Banner URL</label>
-                        <input type="text" value={settings.customBannerUrl} onChange={(e) => setSettings({...settings, customBannerUrl: e.target.value})} placeholder="https://..." style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                      <div className="admin-form-group">
+                        <label className="admin-label">Custom Header Banner URL</label>
+                        <input type="text" className="admin-input" value={settings.customBannerUrl} onChange={(e) => setSettings({...settings, customBannerUrl: e.target.value})} placeholder="https://..." />
                       </div>
 
-                      <h4 style={{ color: '#fbbf24', margin: '1rem 0 0.5rem 0', fontSize: '1.1rem', letterSpacing: '1px', textTransform: 'uppercase' }}>Contact Info</h4>
+                      <h4 className="admin-section-title" style={{ marginTop: '1rem' }}>Contact Info</h4>
 
-                      <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>WhatsApp Support Number</label>
-                        <input type="text" value={settings.whatsappNumber} onChange={(e) => setSettings({...settings, whatsappNumber: e.target.value})} placeholder="+91..." style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                      <div className="admin-form-group">
+                        <label className="admin-label">WhatsApp Support Number</label>
+                        <input type="text" className="admin-input" value={settings.whatsappNumber} onChange={(e) => setSettings({...settings, whatsappNumber: e.target.value})} placeholder="+91..." />
                       </div>
                       
-                      <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Support Email</label>
-                        <input type="email" value={settings.supportEmail} onChange={(e) => setSettings({...settings, supportEmail: e.target.value})} placeholder="support@..." style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }} />
+                      <div className="admin-form-group">
+                        <label className="admin-label">Support Email</label>
+                        <input type="email" className="admin-input" value={settings.supportEmail} onChange={(e) => setSettings({...settings, supportEmail: e.target.value})} placeholder="support@..." />
                       </div>
 
                     </div>
@@ -717,7 +717,6 @@ export default function AdminDashboard() {
                     </button>
                   </div>
                 </form>
-
               </div>
             </div>
           )}
