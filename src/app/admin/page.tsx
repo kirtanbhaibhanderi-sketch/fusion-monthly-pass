@@ -374,7 +374,7 @@ export default function AdminDashboard() {
 
         <div style={{ position: 'relative', zIndex: 1, maxWidth: '1200px', margin: '0 auto' }}>
           
-          <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '3rem' }}>
+          <header className="flex-center mb-4" style={{ justifyContent: 'space-between' }}>
             <div>
               <h1 style={{ fontSize: '2.5rem', fontWeight: '800', margin: '0 0 0.5rem 0', color: '#ffffff' }}>
                 {activeTab === 'OVERVIEW' && 'Financial Overview'}
@@ -664,7 +664,7 @@ export default function AdminDashboard() {
 
                       <div>
                         <label style={{ display: 'block', marginBottom: '0.5rem', color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Brand Accent Color</label>
-                        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                        <div className="flex-center" style={{ gap: '1rem' }}>
                           <div style={{ padding: '0.5rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             <input type="color" value={settings.themeColor} onChange={(e) => setSettings({...settings, themeColor: e.target.value})} style={{ width: '40px', height: '40px', cursor: 'pointer', padding: '0', border: 'none', background: 'transparent' }} />
                           </div>

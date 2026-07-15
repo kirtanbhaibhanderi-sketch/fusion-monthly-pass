@@ -338,9 +338,9 @@ export default function CashierPage() {
         .ux-input:focus { border-color: #fbbf24 !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2) !important; outline: none; }
         @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
       `}} />
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+      <div className="flex-center" style={{ justifyContent: 'space-between', marginBottom: '2rem' }}>
         <h1 className="portal-header" style={{ marginBottom: '0' }}>{userRole === 'OWNER' ? '👑 Owner Portal' : '🧑‍💼 Cashier Portal'}</h1>
-        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+        <div className="flex-center" style={{ gap: '1rem' }}>
           {userRole === 'OWNER' && (
             <button className="portal-btn portal-btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => setShowCashierTools(!showCashierTools)}>
               {showCashierTools ? 'Hide Cashier Mode' : '🧑‍💼 Open Cashier Mode'}
@@ -364,8 +364,8 @@ export default function CashierPage() {
 
 
       {userRole === 'OWNER' && stats && (
-        <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem' }}>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem', color: '#e5e7eb' }}>Detailed Analytics</h3>
+        <div className="portal-card animate-fade-in mb-4">
+          <h3 className="mb-3" style={{ fontSize: '1.25rem', fontWeight: '600', color: '#e5e7eb' }}>Detailed Analytics</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1.5rem', marginBottom: '1rem' }}>
             <div className="portal-stat">
               <div className="portal-stat-value">{stats.stats.totalCards}</div>
@@ -393,8 +393,8 @@ export default function CashierPage() {
 
       {/* PENDING PASSES SECTION */}
       {userRole === 'OWNER' && pendingPasses.length > 0 && (
-        <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem', border: '1px solid rgba(251, 191, 36, 0.3)', boxShadow: '0 0 20px rgba(251, 191, 36, 0.1)' }}>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem', color: '#fbbf24', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div className="portal-card animate-fade-in mb-4" style={{ border: '1px solid rgba(251, 191, 36, 0.3)', boxShadow: '0 0 20px rgba(251, 191, 36, 0.1)' }}>
+          <h3 className="flex-center mb-3" style={{ fontSize: '1.25rem', fontWeight: '600', color: '#fbbf24', justifyContent: 'flex-start', gap: '0.5rem' }}>
             ⚠️ Pending Online Approvals
           </h3>
           <div style={{ overflowX: 'auto' }}>
@@ -439,8 +439,8 @@ export default function CashierPage() {
       )}
 
       {userRole === 'OWNER' && stats && stats.recentPasses && (
-        <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem' }}>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '1.5rem', color: '#e5e7eb' }}>VIP Pass Holders</h3>
+        <div className="portal-card animate-fade-in mb-4">
+          <h3 className="mb-3" style={{ fontSize: '1.25rem', fontWeight: '600', color: '#e5e7eb' }}>VIP Pass Holders</h3>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
