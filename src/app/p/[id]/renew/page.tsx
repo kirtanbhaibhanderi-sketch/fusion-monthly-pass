@@ -105,17 +105,6 @@ export default function RenewPage() {
   // -------------------------------------------------------------
   // UI CONSTANTS FOR CONSISTENCY
   // -------------------------------------------------------------
-  const bgStyle = {
-    minHeight: '100vh', 
-    display: 'flex', 
-    alignItems: 'center', 
-    justifyContent: 'center', 
-    backgroundColor: '#020617', // Match Digital Card background exactly
-    color: 'white', 
-    padding: '1rem', 
-    position: 'relative' as 'relative', 
-    overflow: 'hidden'
-  };
 
   const AmbientLights = () => (
     <>
@@ -124,24 +113,10 @@ export default function RenewPage() {
     </>
   );
 
-  const glassCardStyle = {
-    position: 'relative' as 'relative', 
-    zIndex: 1, 
-    background: 'rgba(255, 255, 255, 0.03)', 
-    backdropFilter: 'blur(24px)',
-    WebkitBackdropFilter: 'blur(24px)',
-    padding: '2.5rem', 
-    borderRadius: '24px', 
-    border: '1px solid rgba(255, 255, 255, 0.08)', 
-    maxWidth: '420px', 
-    width: '100%',
-    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
-  };
-
   if (loading) {
     return (
-      <main style={bgStyle}>
-        <div style={{ ...glassCardStyle, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '4rem 2rem' }}>
+      <main className="renew-bg">
+        <div className="renew-glass-card" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '4rem 2rem' }}>
           <div style={{ width: '40px', height: '40px', border: '3px solid rgba(251, 191, 36, 0.3)', borderTopColor: '#fbbf24', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
           <p style={{ marginTop: '1.5rem', color: '#9ca3af', letterSpacing: '1px', fontSize: '0.9rem', fontWeight: '500' }}>Initializing Secure Checkout...</p>
           <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
@@ -152,8 +127,8 @@ export default function RenewPage() {
 
   if (error && !passData) {
     return (
-      <main style={bgStyle}>
-        <div style={{ ...glassCardStyle, textAlign: 'center' }}>
+      <main className="renew-bg">
+        <div className="renew-glass-card" style={{ textAlign: 'center' }}>
           <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>⚠️</div>
           <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '0.5rem', color: '#f87171' }}>Connection Failed</h2>
           <p style={{ fontSize: '0.9rem', color: '#9ca3af' }}>{error}</p>
@@ -164,9 +139,9 @@ export default function RenewPage() {
 
   if (success) {
     return (
-      <main style={bgStyle}>
+      <main className="renew-bg">
         <AmbientLights />
-        <div style={{ ...glassCardStyle, textAlign: 'center', border: '1px solid rgba(74, 222, 128, 0.2)', background: 'rgba(74, 222, 128, 0.05)' }}>
+        <div className="renew-glass-card" style={{ textAlign: 'center', border: '1px solid rgba(74, 222, 128, 0.2)', background: 'rgba(74, 222, 128, 0.05)' }}>
           <div style={{ fontSize: '4rem', marginBottom: '1.5rem', animation: 'bounce 2s infinite' }}>🎉</div>
           <h1 style={{ color: '#4ade80', marginBottom: '1rem', fontSize: '2rem', fontWeight: '900', letterSpacing: '-0.5px' }}>Renewal Successful!</h1>
           <p style={{ color: '#d1d5db', marginBottom: '2.5rem', lineHeight: '1.6' }}>Your digital card has been permanently extended and reloaded with new tickets!</p>
@@ -181,10 +156,10 @@ export default function RenewPage() {
   }
 
   return (
-    <main style={bgStyle}>
+    <main className="renew-bg">
       <AmbientLights />
       
-      <div style={glassCardStyle}>
+      <div className="renew-glass-card">
         
         <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '64px', height: '64px', borderRadius: '20px', background: `linear-gradient(135deg, ${orderData?.themeColor || '#fbbf24'} 0%, #d97706 100%)`, marginBottom: '1.5rem', boxShadow: `0 10px 25px -5px ${orderData?.themeColor || '#fbbf24'}88` }}>

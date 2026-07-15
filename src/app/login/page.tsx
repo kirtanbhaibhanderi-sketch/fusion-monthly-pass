@@ -93,7 +93,7 @@ function LoginForm() {
   const displayLogoUrl = settings.customLogoUrl || null;
 
   return (
-    <div className="container" style={{ ...themeStyles, backgroundColor: 'var(--bg-color)', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div className="container flex-center flex-col" style={{ ...themeStyles, backgroundColor: 'var(--bg-color)', minHeight: '100vh' }}>
       <style dangerouslySetInnerHTML={{__html: `
         .ux-input { transition: all 0.2s; padding: 1rem; border-radius: 12px; outline: none; width: 100%; }
         .ux-input:focus { border-color: ${settings.themeColor} !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2) !important; }
@@ -101,7 +101,7 @@ function LoginForm() {
       <div className="glass-panel animate-fade-in" style={{ maxWidth: '400px', width: '100%', textAlign: 'center', background: 'var(--card-bg)' }}>
         
         {displayLogoUrl && (
-          <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'center' }}>
+          <div className="flex-center mb-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '50px', objectFit: 'contain', borderRadius: '8px' }} />
           </div>
@@ -112,11 +112,11 @@ function LoginForm() {
         
         <p className="subtitle">Enter your credentials to continue</p>
       
-      {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem' }}>{error}</div>}
+      {error && <div className="text-center mb-2" style={{ color: 'var(--danger)' }}>{error}</div>}
 
       <form onSubmit={handleLogin}>
-        <div className="input-group" style={{ textAlign: 'left', marginBottom: '1rem' }}>
-          <label htmlFor="username" style={{ color: 'var(--text-color)', display: 'block', marginBottom: '0.5rem' }}>Username</label>
+        <div className="input-group mb-2 text-left">
+          <label htmlFor="username" className="mb-1" style={{ color: 'var(--text-color)', display: 'block' }}>Username</label>
           <input 
             className="ux-input"
             type="text" 
@@ -128,8 +128,8 @@ function LoginForm() {
             autoFocus
           />
         </div>
-        <div className="input-group" style={{ textAlign: 'left', marginBottom: '1.5rem' }}>
-          <label htmlFor="password" style={{ color: 'var(--text-color)', display: 'block', marginBottom: '0.5rem' }}>Password</label>
+        <div className="input-group mb-3 text-left">
+          <label htmlFor="password" className="mb-1" style={{ color: 'var(--text-color)', display: 'block' }}>Password</label>
           <input 
             className="ux-input"
             type="password" 
@@ -140,7 +140,7 @@ function LoginForm() {
             style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }}
           />
         </div>
-        <button type="submit" className="btn" style={{ width: '100%', marginTop: '1rem', background: settings.themeColor, color: '#000' }} disabled={loading}>
+        <button type="submit" className="btn w-full mt-2" style={{ background: settings.themeColor, color: '#000' }} disabled={loading}>
           {loading ? 'Authenticating...' : 'Sign In'}
         </button>
       </form>
