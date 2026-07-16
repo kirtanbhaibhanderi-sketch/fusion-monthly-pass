@@ -18,7 +18,7 @@ export default function AdminDashboard() {
   const [userCinemaId, setUserCinemaId] = useState('');
   
   const [staff, setStaff] = useState<any[]>([]);
-  const [newStaff, setNewStaff] = useState({ username: '', password: '', cinemaId: '', role: 'CASHIER' });
+  const [newStaff, setNewStaff] = useState({ username: '', password: '', email: '', cinemaId: '', role: 'CASHIER' });
   const [activeTab, setActiveTab] = useState('OVERVIEW'); // OVERVIEW, LOCATIONS, SETTINGS, GREETINGS
 
   // Greetings State
@@ -308,7 +308,7 @@ export default function AdminDashboard() {
 
   const handleAddStaff = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newStaff.username || !newStaff.password || !newStaff.cinemaId) {
+    if (!newStaff.username || !newStaff.password || !newStaff.cinemaId || !newStaff.email) {
       setError('All fields are required');
       return;
     }
@@ -324,7 +324,7 @@ export default function AdminDashboard() {
         // Optimistically add to staff list, we need to find the cinema name to display it
         const assignedCinema = cinemas.find(c => c.id === newStaff.cinemaId);
         setStaff([{ ...data.user, cinema: assignedCinema }, ...staff]);
-        setNewStaff({ username: '', password: '', cinemaId: userRole === 'OWNER' ? userCinemaId : (cinemas[0]?.id || ''), role: 'CASHIER' });
+        setNewStaff({ username: '', password: '', email: '', cinemaId: userRole === 'OWNER' ? userCinemaId : (cinemas[0]?.id || ''), role: 'CASHIER' });
         setSuccess('Account added successfully!');
       } else {
         setError(data.error || 'Failed to add cashier');
@@ -635,6 +635,15 @@ export default function AdminDashboard() {
                           onChange={(e) => setNewStaff({...newStaff, password: e.target.value})} 
                           placeholder="Password" 
                           style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
+                        />
+                        <input 
+                          className="ux-input"
+                          type="email" 
+                          value={newStaff.email} 
+                          onChange={(e) => setNewStaff({...newStaff, email: e.target.value})} 
+                          placeholder="Email (for password reset)" 
+                          style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
+                          required
                         />
                         <select 
                           className="ux-input"

@@ -31,6 +31,7 @@ model User {
   id           String   @id @default(uuid())
   username     String   @unique
   passwordHash String
+  email        String?  @unique
   role         String   @default("CASHIER")
   cinemaId     String?
   createdAt    DateTime @default(now())

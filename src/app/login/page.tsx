@@ -129,7 +129,10 @@ function LoginForm() {
           />
         </div>
         <div className="input-group mb-3 text-left">
-          <label htmlFor="password" className="mb-1" style={{ color: 'var(--text-color)', display: 'block' }}>Password</label>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
+            <label htmlFor="password" style={{ color: 'var(--text-color)' }}>Password</label>
+            <a href="/forgot-password" style={{ fontSize: '0.8rem', color: settings.themeColor, textDecoration: 'none' }}>Forgot Password?</a>
+          </div>
           <input 
             className="ux-input"
             type="password" 

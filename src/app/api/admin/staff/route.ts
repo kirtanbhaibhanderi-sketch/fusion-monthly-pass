@@ -44,10 +44,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Owner not assigned to a cinema' }, { status: 403 });
     }
 
-    const { username, password, cinemaId, role } = await req.json();
+    const { username, password, email, cinemaId, role } = await req.json();
 
-    if (!username || !password || !cinemaId) {
-      return NextResponse.json({ error: 'Username, password, and cinema assignment are required' }, { status: 400 });
+    if (!username || !password || !email || !cinemaId) {
+      return NextResponse.json({ error: 'Username, password, email, and cinema assignment are required' }, { status: 400 });
     }
 
     // Owner restrictions
@@ -64,6 +64,7 @@ export async function POST(req: Request) {
       data: {
         username,
         passwordHash: hashPassword(password),
+        email,
         role: assignedRole,
         cinemaId
       },
