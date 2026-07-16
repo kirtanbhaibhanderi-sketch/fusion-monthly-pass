@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import movieGreetings from '../config/movieGreetings.json';
 
 export async function sendDigitalPassEmail(email: string, name: string, publicUrl: string, qrCodeUrl: string, expiresAt: Date, cinemaName: string) {
   if (!process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
@@ -120,7 +121,7 @@ export async function sendOtpEmail(email: string, otp: string, cinemaName: strin
   }
 }
 
-export async function sendPassUsageEmail(email: string, name: string, cinemaName: string, usesLeft: number) {
+export async function sendPassUsageEmail(email: string, name: string, cinemaName: string, movieName: string) {
   if (!process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
     console.log(`[MOCK EMAIL] To: ${email} | Subject: Enjoy the movie!`);
     return { success: true };
@@ -142,6 +143,15 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
     timeZone: 'Asia/Kolkata'
   }).format(new Date());
 
+  // Template engine
+  const rawGreetings: Record<string, string> = movieGreetings;
+  const templateStr = rawGreetings[movieName] || rawGreetings["default"] || "Enjoy your movie!";
+  
+  const parsedGreeting = templateStr
+    .replace(/\{\{NAME\}\}/g, name)
+    .replace(/\{\{MOVIE\}\}/g, movieName || "the movie")
+    .replace(/\{\{TIME\}\}/g, formattedTime);
+
   const htmlContent = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
       <div style="background-color: #111827; padding: 2rem; text-align: center;">
@@ -150,19 +160,11 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
       </div>
       
       <div style="padding: 2rem; background-color: #ffffff;">
-        <h2 style="color: #111827; margin-top: 0;">Hi ${name},</h2>
-        <p style="color: #4b5563; font-size: 16px; line-height: 1.6;">
-          We are so thrilled to have you joining us today! Grab your favorite snacks, find your seat, and get ready for an incredible cinematic experience.
-          <br><br>
-          Being a VIP member means you always get the best of what we have to offer, and we truly appreciate you spending your time with us at ${cinemaName}.
+        <p style="color: #4b5563; font-size: 16px; line-height: 1.6; margin-top: 0;">
+          ${parsedGreeting}
         </p>
-
-        <div style="background-color: #fcf8e3; border-left: 4px solid #fbbf24; padding: 1rem; margin-top: 2rem; color: #8a6d3b; font-size: 14px;">
-          <em>Just a quick VIP note: You checked in with us on <strong>${formattedTime}</strong>, and you still have <strong>${usesLeft}</strong> movies waiting for you on your VIP pass!</em>
-        </div>
         
         <p style="color: #6b7280; font-size: 14px; margin-top: 2rem; text-align: center;">
-          Enjoy the show!<br>
           - The ${cinemaName} Team
         </p>
       </div>

@@ -1,0 +1,5 @@
+{
+  "Deadpool & Wolverine": "Hi {{NAME}}! Get ready for maximum effort in {{MOVIE}}! Just a quick note: you checked in at {{TIME}}. Enjoy the chimichangas and the show!",
+  "Inside Out 2": "Hello {{NAME}}! We hope you have a heartwarming and wonderful time watching {{MOVIE}}. You checked in with us at {{TIME}}. Enjoy the emotional rollercoaster!",
+  "default": "Hi {{NAME}}, we are thrilled to have you joining us today for {{MOVIE}}! You successfully checked in on {{TIME}}. Grab your favorite snacks, find your seat, and get ready for an incredible cinematic experience."
+}

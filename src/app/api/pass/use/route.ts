@@ -93,10 +93,11 @@ export async function POST(req: Request) {
       });
     } else {
       // Send regular Usage Email
-      sendPassUsageEmail(pass.email, pass.name, cinemaName, remainingUses).catch(err => {
+      sendPassUsageEmail(pass.email, pass.name, cinemaName, movieName || '').catch(err => {
         console.error('Failed to send pass usage email:', err);
       });
     }
+
 
     return NextResponse.json({ success: true });
   } catch (error) {
