@@ -136,6 +136,12 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
     },
   });
 
+  const formattedTime = new Intl.DateTimeFormat('en-IN', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+    timeZone: 'Asia/Kolkata'
+  }).format(new Date());
+
   const htmlContent = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
       <div style="background-color: #111827; padding: 2rem; text-align: center;">
@@ -146,8 +152,12 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
       <div style="padding: 2rem; background-color: #ffffff;">
         <h2 style="color: #111827; margin-top: 0;">Hi ${name},</h2>
         <p style="color: #4b5563; font-size: 16px; line-height: 1.5;">
-          Your VIP Monthly Pass was just scanned successfully! We hope you have a fantastic time watching your movie at ${cinemaName}. 
+          Your VIP Monthly Pass was just successfully scanned. We hope you have a fantastic time watching your movie at ${cinemaName}!
         </p>
+
+        <div style="margin-top: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #e5e7eb;">
+          <p style="margin: 0; color: #6b7280; font-size: 14px;"><strong>Scan Time:</strong> ${formattedTime}</p>
+        </div>
         
         <div style="background-color: #f3f4f6; padding: 1.5rem; border-radius: 8px; text-align: center; margin-top: 2rem;">
           <p style="margin: 0; color: #4b5563; font-size: 14px;"><strong>Remaining Movies on Pass:</strong></p>
