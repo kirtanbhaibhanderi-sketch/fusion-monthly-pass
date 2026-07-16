@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import movieGreetings from '../config/movieGreetings.json';
+import { prisma } from '@/lib/prisma';
 
 export async function sendDigitalPassEmail(email: string, name: string, publicUrl: string, qrCodeUrl: string, expiresAt: Date, cinemaName: string) {
   if (!process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
@@ -143,9 +143,26 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
     timeZone: 'Asia/Kolkata'
   }).format(new Date());
 
-  // Template engine
-  const rawGreetings: Record<string, string> = movieGreetings;
-  const templateStr = rawGreetings[movieName] || rawGreetings["default"] || "Enjoy your movie!";
+  // Template engine: Fetch from database
+  let templateStr = "Enjoy your movie!";
+  try {
+    const greeting = await prisma.movieGreeting.findUnique({
+      where: { movieName: movieName }
+    });
+    
+    if (greeting) {
+      templateStr = greeting.message;
+    } else {
+      const defaultGreeting = await prisma.movieGreeting.findUnique({
+        where: { movieName: 'default' }
+      });
+      if (defaultGreeting) {
+        templateStr = defaultGreeting.message;
+      }
+    }
+  } catch (dbError) {
+    console.error("Failed to fetch custom greeting from database:", dbError);
+  }
   
   const parsedGreeting = templateStr
     .replace(/\{\{NAME\}\}/g, name)

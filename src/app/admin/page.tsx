@@ -19,8 +19,12 @@ export default function AdminDashboard() {
   
   const [staff, setStaff] = useState<any[]>([]);
   const [newStaff, setNewStaff] = useState({ username: '', password: '', cinemaId: '', role: 'CASHIER' });
-  const [activeTab, setActiveTab] = useState('OVERVIEW'); // OVERVIEW, LOCATIONS, SETTINGS
+  const [activeTab, setActiveTab] = useState('OVERVIEW'); // OVERVIEW, LOCATIONS, SETTINGS, GREETINGS
 
+  // Greetings State
+  const [greetings, setGreetings] = useState<any[]>([]);
+  const [newGreetingMovie, setNewGreetingMovie] = useState('');
+  const [newGreetingMessage, setNewGreetingMessage] = useState('');
   // Settings Form (Global & Cinema Specific)
   const [settings, setSettings] = useState({
     price: 449,
@@ -94,6 +98,10 @@ export default function AdminDashboard() {
         const settingsRes = await fetch('/api/admin/settings');
         const settingsData = await settingsRes.json();
         setSettings(prev => ({ ...prev, price: settingsData.price, currency: settingsData.currency, upiId: settingsData.upiId }));
+
+        const greetingsRes = await fetch('/api/admin/greetings');
+        const greetingsData = await greetingsRes.json();
+        if (greetingsRes.ok) setGreetings(greetingsData.greetings || []);
       } catch (err) {
         console.error(err);
       }
@@ -243,6 +251,61 @@ export default function AdminDashboard() {
     setLoading(false);
   };
 
+  const handleAddGreeting = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newGreetingMovie || !newGreetingMessage) {
+      setError('Movie name and message are required');
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/greetings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ movieName: newGreetingMovie, message: newGreetingMessage })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        // Replace existing greeting for the same movie if it exists, otherwise add new
+        setGreetings(prev => {
+          const existingIndex = prev.findIndex(g => g.movieName === data.greeting.movieName);
+          if (existingIndex >= 0) {
+            const newGreetings = [...prev];
+            newGreetings[existingIndex] = data.greeting;
+            return newGreetings;
+          }
+          return [data.greeting, ...prev];
+        });
+        setNewGreetingMovie('');
+        setNewGreetingMessage('');
+        setSuccess('Greeting saved successfully!');
+      } else {
+        setError(data.error || 'Failed to save greeting');
+      }
+    } catch {
+      setError('Connection error');
+    }
+    setLoading(false);
+  };
+
+  const handleDeleteGreeting = async (id: string) => {
+    if (!window.confirm('Are you sure you want to delete this greeting?')) return;
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/admin/greetings?id=${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok) {
+        setGreetings(greetings.filter(g => g.id !== id));
+        setSuccess('Greeting deleted successfully');
+      } else {
+        setError(data.error || 'Failed to delete greeting');
+      }
+    } catch {
+      setError('Connection error');
+    }
+    setLoading(false);
+  };
+
   const handleAddStaff = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newStaff.username || !newStaff.password || !newStaff.cinemaId) {
@@ -353,6 +416,19 @@ export default function AdminDashboard() {
           >
             🎨 Branding & Settings
           </button>
+
+          <button 
+            className="sidebar-btn"
+            onClick={() => setActiveTab('GREETINGS')}
+            style={{ 
+              display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '12px',
+              backgroundColor: activeTab === 'GREETINGS' ? 'rgba(251, 191, 36, 0.1)' : 'transparent',
+              color: activeTab === 'GREETINGS' ? '#fbbf24' : '#cbd5e1',
+              border: 'none', cursor: 'pointer', textAlign: 'left', fontWeight: activeTab === 'GREETINGS' ? '700' : '500',
+            }}
+          >
+            ✉️ Email Greetings
+          </button>
         </nav>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: 'auto' }}>
@@ -380,11 +456,13 @@ export default function AdminDashboard() {
                 {activeTab === 'OVERVIEW' && 'Financial Overview'}
                 {activeTab === 'LOCATIONS' && 'Locations & Staff Management'}
                 {activeTab === 'SETTINGS' && 'System Configuration'}
+                {activeTab === 'GREETINGS' && 'Automated Email Greetings'}
               </h1>
               <p style={{ color: '#94a3b8', fontSize: '1.1rem', margin: 0 }}>
                 {activeTab === 'OVERVIEW' && 'Real-time revenue analytics and transaction history.'}
                 {activeTab === 'LOCATIONS' && 'Manage your cinema branches and cashier accounts.'}
                 {activeTab === 'SETTINGS' && 'Customize your checkout experience and landing page.'}
+                {activeTab === 'GREETINGS' && 'Create personalized email messages for specific movies.'}
               </p>
             </div>
             {activeTab === 'OVERVIEW' && (
@@ -717,6 +795,71 @@ export default function AdminDashboard() {
                     </button>
                   </div>
                 </form>
+              </div>
+            </div>
+          )}
+
+          {/* GREETINGS TAB */}
+          {activeTab === 'GREETINGS' && (
+            <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
+              <div className="admin-glass-panel">
+                <h2 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#f8fafc', marginBottom: '1.5rem' }}>Create New Greeting</h2>
+                <form onSubmit={handleAddGreeting} style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1.5rem' }}>
+                  <div>
+                    <label style={{ display: 'block', color: '#cbd5e1', fontSize: '0.9rem', marginBottom: '0.5rem', fontWeight: '500' }}>Movie Name</label>
+                    <input 
+                      type="text" 
+                      className="admin-input" 
+                      placeholder="e.g. Deadpool & Wolverine (or 'default')"
+                      value={newGreetingMovie} 
+                      onChange={e => setNewGreetingMovie(e.target.value)} 
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', color: '#cbd5e1', fontSize: '0.9rem', marginBottom: '0.5rem', fontWeight: '500' }}>Email Message</label>
+                    <textarea 
+                      className="admin-input" 
+                      placeholder="Hi {{NAME}}, time for maximum effort! You checked in at {{TIME}}."
+                      value={newGreetingMessage} 
+                      onChange={e => setNewGreetingMessage(e.target.value)}
+                      rows={4}
+                      style={{ resize: 'vertical' }}
+                    />
+                    <div style={{ marginTop: '0.5rem', fontSize: '0.85rem', color: '#94a3b8' }}>
+                      Available tags: <code style={{ color: '#fbbf24' }}>{`{{NAME}}`}</code>, <code style={{ color: '#fbbf24' }}>{`{{MOVIE}}`}</code>, <code style={{ color: '#fbbf24' }}>{`{{TIME}}`}</code>
+                    </div>
+                  </div>
+                  <button type="submit" className="portal-btn portal-btn-primary" disabled={loading} style={{ alignSelf: 'start', padding: '0.75rem 2rem' }}>
+                    {loading ? 'Saving...' : 'Save Greeting'}
+                  </button>
+                </form>
+              </div>
+
+              <div className="admin-glass-panel">
+                <h2 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#f8fafc', marginBottom: '1.5rem' }}>Active Greetings</h2>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  {greetings.length === 0 ? (
+                    <div style={{ color: '#94a3b8', padding: '2rem', textAlign: 'center', backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: '12px' }}>
+                      No custom greetings found. Add one above!
+                    </div>
+                  ) : (
+                    greetings.map((g) => (
+                      <div key={g.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '1.5rem', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: '1.2rem', fontWeight: '700', color: '#fbbf24', marginBottom: '0.5rem' }}>{g.movieName}</div>
+                          <div style={{ color: '#cbd5e1', whiteSpace: 'pre-wrap', lineHeight: '1.5', fontSize: '0.95rem' }}>{g.message}</div>
+                        </div>
+                        <button 
+                          onClick={() => handleDeleteGreeting(g.id)}
+                          className="portal-btn portal-btn-danger"
+                          style={{ padding: '0.5rem 1rem', fontSize: '0.8rem', marginLeft: '2rem' }}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
             </div>
           )}
