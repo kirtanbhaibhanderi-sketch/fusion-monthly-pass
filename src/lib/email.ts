@@ -145,27 +145,24 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
   const htmlContent = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
       <div style="background-color: #111827; padding: 2rem; text-align: center;">
-        <h1 style="color: #fbbf24; margin: 0; font-size: 24px;">ENJOY THE SHOW! 🍿</h1>
+        <h1 style="color: #fbbf24; margin: 0; font-size: 24px;">WELCOME TO THE MOVIES! 🍿</h1>
         <p style="color: #ffffff; margin-top: 8px;">${cinemaName}</p>
       </div>
       
       <div style="padding: 2rem; background-color: #ffffff;">
         <h2 style="color: #111827; margin-top: 0;">Hi ${name},</h2>
-        <p style="color: #4b5563; font-size: 16px; line-height: 1.5;">
-          Your VIP Monthly Pass was just successfully scanned. We hope you have a fantastic time watching your movie at ${cinemaName}!
+        <p style="color: #4b5563; font-size: 16px; line-height: 1.6;">
+          We are so thrilled to have you joining us today! Grab your favorite snacks, find your seat, and get ready for an incredible cinematic experience.
+          <br><br>
+          Being a VIP member means you always get the best of what we have to offer, and we truly appreciate you spending your time with us at ${cinemaName}.
         </p>
 
-        <div style="margin-top: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #e5e7eb;">
-          <p style="margin: 0; color: #6b7280; font-size: 14px;"><strong>Scan Time:</strong> ${formattedTime}</p>
-        </div>
-        
-        <div style="background-color: #f3f4f6; padding: 1.5rem; border-radius: 8px; text-align: center; margin-top: 2rem;">
-          <p style="margin: 0; color: #4b5563; font-size: 14px;"><strong>Remaining Movies on Pass:</strong></p>
-          <p style="margin: 4px 0 0 0; color: #111827; font-weight: bold; font-size: 20px;">${usesLeft}</p>
+        <div style="background-color: #fcf8e3; border-left: 4px solid #fbbf24; padding: 1rem; margin-top: 2rem; color: #8a6d3b; font-size: 14px;">
+          <em>Just a quick VIP note: You checked in with us on <strong>${formattedTime}</strong>, and you still have <strong>${usesLeft}</strong> movies waiting for you on your VIP pass!</em>
         </div>
         
         <p style="color: #6b7280; font-size: 14px; margin-top: 2rem; text-align: center;">
-          Sit back, relax, and enjoy the entertainment!<br>
+          Enjoy the show!<br>
           - The ${cinemaName} Team
         </p>
       </div>
