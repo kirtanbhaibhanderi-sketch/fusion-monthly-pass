@@ -90,7 +90,7 @@ export async function POST(req: Request) {
     const settings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
 
     // Determine the totalLimit
-    let assignedLimit = settings?.totalLimit || 4;
+    let assignedLimit = 4;
     if (isCashier && Number(pricePaid) === 0 && customLimit) {
       assignedLimit = Number(customLimit);
     }

@@ -64,7 +64,7 @@ export async function POST(req: Request) {
       .sign(JWT_SECRET);
 
     // Set cookie
-    cookies().set('reset_token', token, {
+    (await cookies()).set('reset_token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',

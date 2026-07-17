@@ -18,7 +18,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Email, OTP, and new password are required' }, { status: 400 });
     }
 
-    const token = cookies().get('reset_token')?.value;
+    const cookieStore = await cookies();
+    const token = cookieStore.get('reset_token')?.value;
 
     if (!token) {
       return NextResponse.json({ error: 'Reset session expired. Please request a new OTP.' }, { status: 400 });
@@ -51,7 +52,8 @@ export async function POST(req: Request) {
     });
 
     // Clear the reset cookie
-    cookies().delete('reset_token');
+    const cookieStoreDelete = await cookies();
+    cookieStoreDelete.delete('reset_token');
 
     return NextResponse.json({ success: true });
   } catch (error) {
