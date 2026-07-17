@@ -15,9 +15,9 @@ export default async function ScanPage({
 
   if (!session) {
     return (
-      <div className="container" style={{ textAlign: 'center', marginTop: '4rem' }}>
-        <h1 className="title" style={{ color: 'var(--danger)' }}>Unauthorized Access</h1>
-        <p style={{ marginBottom: '2rem' }}>You must be logged in as Staff to validate passes.</p>
+      <div className="container text-center mt-4rem">
+        <h1 className="title text-danger">Unauthorized Access</h1>
+        <p className="mb-2rem">You must be logged in as Staff to validate passes.</p>
         <a href={`/login?redirect=${encodeURIComponent(`/scan?id=${id || ''}`)}`} className="btn btn-secondary">Go to Login</a>
       </div>
     );
@@ -26,9 +26,9 @@ export default async function ScanPage({
 
   if (!id) {
     return (
-      <div className="container" style={{ textAlign: 'center', marginTop: '4rem' }}>
+      <div className="container text-center mt-4rem">
         <ScanFeedback isValid={false} message="Invalid QR Code" />
-        <h1 className="title" style={{ color: 'var(--danger)' }}>Invalid QR Code</h1>
+        <h1 className="title text-danger">Invalid QR Code</h1>
         <p>No Pass ID provided in the URL.</p>
       </div>
     );
@@ -41,9 +41,9 @@ export default async function ScanPage({
 
   if (!pass) {
     return (
-      <div className="container" style={{ textAlign: 'center', marginTop: '4rem' }}>
+      <div className="container text-center mt-4rem">
         <ScanFeedback isValid={false} message="Pass Not Found" />
-        <h1 className="title" style={{ color: 'var(--danger)' }}>Pass Not Found</h1>
+        <h1 className="title text-danger">Pass Not Found</h1>
         <p>The scanned pass ID does not exist in the system.</p>
       </div>
     );
@@ -51,9 +51,9 @@ export default async function ScanPage({
 
   if (!pass.isPaid) {
     return (
-      <div className="container" style={{ textAlign: 'center', marginTop: '4rem' }}>
+      <div className="container text-center mt-4rem">
         <ScanFeedback isValid={false} message="Pass Not Paid" />
-        <h1 className="title" style={{ color: 'var(--danger)' }}>Pass Not Paid</h1>
+        <h1 className="title text-danger">Pass Not Paid</h1>
         <p>This pass has not been paid for yet.</p>
       </div>
     );
@@ -70,20 +70,20 @@ export default async function ScanPage({
 
   return (
     <div className="container" style={{ maxWidth: '600px', margin: '4rem auto' }}>
-      <div className="portal-card animate-fade-in" style={{ textAlign: 'center' }}>
-        <h1 className="portal-header" style={{ justifyContent: 'center' }}>📷 Pass Validation</h1>
+      <div className="portal-card animate-fade-in text-center">
+        <h1 className="portal-header justify-center">📷 Pass Validation</h1>
         
-        <div style={{ margin: '2rem 0', padding: '1.5rem', background: 'var(--background)', borderRadius: '12px' }}>
-          <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{pass.name}</h2>
-          <p style={{ color: '#9ca3af' }}>{pass.email}</p>
-          <p style={{ color: '#9ca3af' }}>Phone: {pass.phone}</p>
-          <div style={{ marginTop: '1rem', padding: '0.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', display: 'inline-block' }}>
+        <div className="mb-2rem mt-2rem text-left" style={{ padding: '1.5rem', background: 'var(--background)', borderRadius: '12px' }}>
+          <h2 className="mb-0-5rem" style={{ fontSize: '1.5rem' }}>{pass.name}</h2>
+          <p className="text-muted">{pass.email}</p>
+          <p className="text-muted">Phone: {pass.phone}</p>
+          <div className="mt-1rem" style={{ padding: '0.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', display: 'inline-block' }}>
             <span style={{ color: '#fbbf24', fontWeight: 'bold' }}>Valid Thru: </span>
             {computedExpiresAt ? computedExpiresAt.toLocaleDateString() : 'N/A'}
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '2rem' }}>
+        <div className="mt-2rem" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
           <div className="portal-stat">
             <div className="portal-stat-value">{pass.totalLimit}</div>
             <div className="portal-stat-label">Total Uses</div>
@@ -96,7 +96,7 @@ export default async function ScanPage({
           </div>
         </div>
 
-        <div style={{ marginTop: '2rem' }}>
+        <div className="mt-2rem">
           {isCurrentlyExpired ? (
             <>
               <ScanFeedback isValid={false} message="Pass Expired" />

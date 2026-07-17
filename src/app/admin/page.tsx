@@ -347,7 +347,7 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#020617', color: '#f8fafc', fontFamily: "'Inter', sans-serif" }}>
+    <div className="flex" style={{ minHeight: '100vh', backgroundColor: '#020617', color: '#f8fafc', fontFamily: "'Inter', sans-serif" }}>
       <style dangerouslySetInnerHTML={{__html: `
         .sidebar-btn { transition: all 0.2s; }
         .sidebar-btn:hover { background-color: rgba(255,255,255,0.05); color: #f8fafc !important; }
@@ -360,21 +360,19 @@ export default function AdminDashboard() {
         @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
       `}} />
       {/* Sidebar Navigation */}
-      <aside style={{ 
+      <aside className="flex flex-col" style={{ 
         width: '280px', 
         backgroundColor: '#0f172a', 
         borderRight: '1px solid rgba(255,255,255,0.05)', 
-        display: 'flex', 
-        flexDirection: 'column',
         padding: '2rem 1.5rem',
         boxShadow: '10px 0 30px rgba(0,0,0,0.5)',
         zIndex: 10
       }}>
-        <div style={{ marginBottom: '3rem', paddingLeft: '0.5rem' }}>
+        <div className="mb-3rem" style={{ paddingLeft: '0.5rem' }}>
           <h2 style={{ color: '#fbbf24', fontSize: '1.5rem', fontWeight: '800', letterSpacing: '1px', margin: 0 }}>
             {userRole === 'OWNER' ? '🎬 CINEMA HQ' : '⚙️ FUSION ADMIN'}
           </h2>
-          <p style={{ color: '#94a3b8', fontSize: '0.8rem', marginTop: '0.5rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Management Console</p>
+          <p className="mt-0-5rem" style={{ color: '#94a3b8', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Management Console</p>
         </div>
 
         <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1 }}>

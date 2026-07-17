@@ -46,40 +46,40 @@ export default function ScanAction({ passId }: { passId: string, usesLeft: numbe
 
   if (success) {
     return (
-      <div style={{ padding: '1rem', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--success)', borderRadius: '8px', fontWeight: 'bold' }}>
+      <div className="mb-1rem text-success font-bold" style={{ padding: '1rem', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '8px' }}>
         Successfully Marked as Used! Redirecting to scanner...
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      {error && <div style={{ color: 'var(--danger)', fontWeight: 'bold' }}>{error}</div>}
+    <div className="flex flex-col gap-1rem">
+      {error && <div className="text-danger font-bold">{error}</div>}
       
-      <div style={{ textAlign: 'left' }}>
-        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#9ca3af' }}>Movie Name</label>
+      <div className="text-left">
+        <label className="mb-0-5rem text-muted" style={{ display: 'block' }}>Movie Name</label>
         <input 
           type="text" 
           value={movieName}
           onChange={(e) => setMovieName(e.target.value)}
           placeholder="e.g. Avengers: Endgame"
-          className="portal-input"
+          className="portal-input w-full"
         />
       </div>
       
-      <div style={{ textAlign: 'left' }}>
-        <label style={{ display: 'block', marginBottom: '0.5rem', color: '#9ca3af' }}>Show Time</label>
+      <div className="text-left">
+        <label className="mb-0-5rem text-muted" style={{ display: 'block' }}>Show Time</label>
         <input 
           type="time" 
           value={showTime}
           onChange={(e) => setShowTime(e.target.value)}
-          className="portal-input"
+          className="portal-input w-full"
         />
       </div>
 
       <button 
-        className="portal-btn portal-btn-success" 
-        style={{ width: '100%', fontSize: '1.25rem', padding: '1rem', marginTop: '1rem' }} 
+        className="portal-btn portal-btn-success w-full mt-1rem" 
+        style={{ fontSize: '1.25rem', padding: '1rem' }} 
         onClick={handleMarkUsed}
         disabled={loading}
       >
