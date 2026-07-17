@@ -80,8 +80,13 @@ export async function POST(req: Request) {
     const cinemaName = pass.cinema?.name || 'Fusion Cinemas';
     const remainingUses = pass.usesLeft - 1;
     
+    // 1. ALWAYS send the regular Usage Email (Greeting)
+    sendPassUsageEmail(pass.email, pass.name, cinemaName, movieName || '').catch(err => {
+      console.error('Failed to send pass usage email:', err);
+    });
+
+    // 2. If it's the last use, ALSO send the Renewal Prompt Email
     if (remainingUses === 0) {
-      // Send Renewal Prompt Email
       const host = req.headers.get('host') || 'localhost:3000';
       const protocol = req.headers.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
       const baseUrl = process.env.BASE_URL || `${protocol}://${host}`;
@@ -90,11 +95,6 @@ export async function POST(req: Request) {
       const { sendRenewalPromptEmail } = await import('@/lib/email');
       sendRenewalPromptEmail(pass.email, pass.name, cinemaName, pass.id, publicUrl).catch(err => {
         console.error('Failed to send renewal prompt email:', err);
-      });
-    } else {
-      // Send regular Usage Email
-      sendPassUsageEmail(pass.email, pass.name, cinemaName, movieName || '').catch(err => {
-        console.error('Failed to send pass usage email:', err);
       });
     }
 
