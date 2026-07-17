@@ -31,10 +31,6 @@ export default function CashierPage() {
     name: 'Fusion Cinemas',
     price: 449,
     currency: 'INR',
-    customBannerUrl: '',
-    customLogoUrl: '',
-    themeColor: '#fbbf24',
-    themeStyle: 'DARK',
     whatsappNumber: '',
     upiId: '',
     address: '',
@@ -74,10 +70,6 @@ export default function CashierPage() {
                     name: sData.cinema.name || 'Fusion Cinemas',
                     price: sData.cinema.price || 449,
                     currency: sData.cinema.currency || 'INR',
-                    customBannerUrl: sData.cinema.customBannerUrl || '',
-                    customLogoUrl: sData.cinema.customLogoUrl || '',
-                    themeColor: sData.cinema.themeColor || '#fbbf24',
-                    themeStyle: sData.cinema.themeStyle || 'DARK',
                     whatsappNumber: sData.cinema.whatsappNumber || '',
                     upiId: sData.cinema.upiId || '',
                     address: sData.cinema.address || '',
@@ -487,8 +479,8 @@ export default function CashierPage() {
 
       {userRole === 'OWNER' && (
         <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem' }}>
-          <h2 style={{ marginBottom: '1.5rem' }}>My Cinema Branding & Theme</h2>
-          <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>Customize your specific cinema&apos;s landing page and pass price.</p>
+          <h2 style={{ marginBottom: '1.5rem' }}>My Cinema Settings</h2>
+          <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>Customize your specific cinema&apos;s details and pass price.</p>
 
           <form onSubmit={handleSaveSettings}>
             <div className="input-group">
@@ -511,26 +503,6 @@ export default function CashierPage() {
                   style={{ flex: 1 }}
                 />
               </div>
-            </div>
-
-            <div className="input-group">
-              <label>Custom Banner Image URL</label>
-              <input 
-                type="text" 
-                value={settings.customBannerUrl} 
-                onChange={(e) => setSettings({...settings, customBannerUrl: e.target.value})} 
-                placeholder="https://example.com/banner.jpg" 
-              />
-            </div>
-            
-            <div className="input-group">
-              <label>Custom Logo Image URL</label>
-              <input 
-                type="text" 
-                value={settings.customLogoUrl} 
-                onChange={(e) => setSettings({...settings, customLogoUrl: e.target.value})} 
-                placeholder="https://example.com/logo.png" 
-              />
             </div>
 
             <div className="input-group">
@@ -593,41 +565,8 @@ export default function CashierPage() {
               />
             </div>
 
-            <div className="responsive-grid">
-              <div className="input-group">
-                <label>Theme Primary Color</label>
-                <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                  <input 
-                    type="color" 
-                    value={settings.themeColor} 
-                    onChange={(e) => setSettings({...settings, themeColor: e.target.value})} 
-                    style={{ width: '50px', height: '50px', padding: '0', background: 'transparent', border: 'none', cursor: 'pointer' }}
-                  />
-                  <input 
-                    type="text" 
-                    value={settings.themeColor} 
-                    onChange={(e) => setSettings({...settings, themeColor: e.target.value})} 
-                    placeholder="#fbbf24" 
-                    style={{ flex: 1 }}
-                  />
-                </div>
-              </div>
-
-              <div className="input-group">
-                <label>Landing Page Theme Style</label>
-                <select 
-                  value={settings.themeStyle} 
-                  onChange={(e) => setSettings({...settings, themeStyle: e.target.value})}
-                  style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
-                >
-                  <option value="DARK">Dark Mode (Default)</option>
-                  <option value="LIGHT">Light Mode (Clean)</option>
-                </select>
-              </div>
-            </div>
-
             <button type="submit" className="portal-btn portal-btn-success" style={{ width: '100%', marginTop: '1rem' }}>
-              {settingsSuccess && !settingsError ? 'Saved successfully!' : 'Save Theme & Settings'}
+              {settingsSuccess && !settingsError ? 'Saved successfully!' : 'Save Settings'}
             </button>
           </form>
         </div>
@@ -805,15 +744,10 @@ export default function CashierPage() {
                     
                     {/* Prominent Fusion Cinemas Branding (Top Right) */}
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', textAlign: 'right' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.3rem' }}>
-                        {passData.pass.cinema?.customLogoUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={passData.pass.cinema.customLogoUrl} alt="Logo" style={{ height: '70px', objectFit: 'contain' }} />
-                        ) : (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src="/fusion-logo-transparent.png" alt="Logo" style={{ height: '70px', objectFit: 'contain' }} />
-                        )}
-                      </div>
+                        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.3rem' }}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="/fusion-logo-transparent.png" alt="Logo" style={{ height: '70px', objectFit: 'contain' }} />
+                        </div>
                     </div>
 
                   </div>

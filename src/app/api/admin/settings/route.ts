@@ -18,10 +18,6 @@ export async function GET() {
       whatsappNumber: defaultCinema?.whatsappNumber || '',
       cinemaName: defaultCinema?.name || 'Fusion Cinemas',
       address: defaultCinema?.address || '',
-      customBannerUrl: defaultCinema?.customBannerUrl || '',
-      customLogoUrl: defaultCinema?.customLogoUrl || '',
-      themeColor: defaultCinema?.themeColor || '#fbbf24',
-      themeStyle: defaultCinema?.themeStyle || 'DARK',
       googleMapsUrl: defaultCinema?.googleMapsUrl || '',
       defaultCinemaId: defaultCinema?.id || null,
       supportEmail: defaultCinema?.supportEmail || ''
@@ -42,7 +38,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { newPrice, newCurrency, newUpiId, whatsappNumber, cinemaName, customLogoUrl, customBannerUrl, address, supportEmail, googleMapsUrl, themeColor, themeStyle } = body;
+    const { newPrice, newCurrency, newUpiId, whatsappNumber, cinemaName, address, supportEmail, googleMapsUrl } = body;
 
     const settings = await prisma.systemSettings.findUnique({
       where: { id: 'global' },
@@ -66,13 +62,9 @@ export async function POST(req: Request) {
         data: {
           whatsappNumber: whatsappNumber !== undefined ? whatsappNumber : defaultCinema.whatsappNumber,
           name: cinemaName || defaultCinema.name,
-          customLogoUrl: customLogoUrl !== undefined ? customLogoUrl : defaultCinema.customLogoUrl,
-          customBannerUrl: customBannerUrl !== undefined ? customBannerUrl : defaultCinema.customBannerUrl,
           address: address !== undefined ? address : defaultCinema.address,
           supportEmail: supportEmail !== undefined ? supportEmail : defaultCinema.supportEmail,
           googleMapsUrl: googleMapsUrl !== undefined ? googleMapsUrl : defaultCinema.googleMapsUrl,
-          themeColor: themeColor || defaultCinema.themeColor,
-          themeStyle: themeStyle || defaultCinema.themeStyle,
           price: newPrice !== undefined ? Number(newPrice) : defaultCinema.price,
           currency: newCurrency || defaultCinema.currency,
           upiId: newUpiId || defaultCinema.upiId

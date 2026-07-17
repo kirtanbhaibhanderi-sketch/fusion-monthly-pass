@@ -21,17 +21,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
   const daysUntilExpiration = expiresAt ? Math.ceil((expiresAt.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) : 999;
   const needsRenewal = isExpired || daysUntilExpiration <= 5;
 
-  // Extract theme from cinema
-  const themeColor = pass.cinema?.themeColor || '#fbbf24';
-  const isLight = pass.cinema?.themeStyle === 'LIGHT';
-  const themeStyles = {
-    '--primary-color': themeColor,
-    '--bg-color': isLight ? '#f3f4f6' : '#0a0a0a',
-    '--text-color': isLight ? '#111827' : '#ffffff',
-    '--card-bg': isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.05)',
-  } as React.CSSProperties;
 
-  const displayLogoUrl = pass.cinema?.customLogoUrl || null;
 
   const handleDownload = async () => {
     try {
@@ -64,7 +54,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
       ctx.textBaseline = 'top';
 
       // 2. Logo and Header (Top Left)
-      const logoUrl = displayLogoUrl || '/fusion-logo-transparent.png';
+      const logoUrl = '/fusion-logo-transparent.png';
       let logoRightEdge = 250;
       try {
         const logo = new Image();
@@ -239,9 +229,6 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
           name: pass.name,
           email: pass.email,
           contact: pass.phone
-        },
-        theme: {
-          color: data.themeColor
         }
       };
 
@@ -331,7 +318,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
   }, []);
 
   return (
-    <div className="container" style={{ ...themeStyles, backgroundColor: '#020617', color: 'var(--text-color)', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem 1rem' }}>
+    <div className="container" style={{ backgroundColor: '#020617', color: '#ffffff', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem 1rem' }}>
       
       
 
@@ -397,13 +384,8 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                 
                 {/* Header (Logo + Text) */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                  {displayLogoUrl ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={displayLogoUrl} alt="Logo" style={{ height: '70px', objectFit: 'contain' }} />
-                  ) : (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src="/fusion-logo-transparent.png" alt="Logo" style={{ height: '70px', objectFit: 'contain' }} />
-                  )}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/fusion-logo-transparent.png" alt="Logo" style={{ height: '70px', objectFit: 'contain' }} />
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ color: '#fbbf24', fontSize: '1.2rem', fontWeight: '800', letterSpacing: '2px', lineHeight: '1.1' }}>MONTHLY PASS</span>
                     <span style={{ color: '#9ca3af', fontSize: '0.7rem', fontWeight: '600', letterSpacing: '1px' }}>EXCLUSIVE VIP PASS</span>

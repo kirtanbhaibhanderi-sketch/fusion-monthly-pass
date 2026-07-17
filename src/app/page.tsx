@@ -16,13 +16,9 @@ function CheckoutContent() {
   const [settings, setSettings] = useState({
     price: 449,
     currency: 'INR',
-    customBannerUrl: '',
-    customLogoUrl: '',
-    themeColor: '#fbbf24',
-    themeStyle: 'DARK',
     cinemaName: 'Fusion Cinemas',
-    upiId: 'samparkpandya@okaxis',
-    whatsappNumber: '9106504001',
+    whatsappNumber: '',
+    upiId: '',
     address: '',
     googleMapsUrl: '',
     supportEmail: '',
@@ -53,7 +49,6 @@ function CheckoutContent() {
       .then(data => {
         if (!data.error) {
           if (!cinemaId) {
-            // Apply fallback cinema settings
             setSettings(prev => ({
               ...prev,
               price: data.price,
@@ -62,16 +57,11 @@ function CheckoutContent() {
               whatsappNumber: data.whatsappNumber || '9106504001',
               cinemaName: data.cinemaName || 'Fusion Cinemas',
               address: data.address || '',
-              customBannerUrl: data.customBannerUrl || '',
-              customLogoUrl: data.customLogoUrl || '',
-              themeColor: data.themeColor || '#fbbf24',
-              themeStyle: data.themeStyle || 'DARK',
               googleMapsUrl: data.googleMapsUrl || '',
               supportEmail: data.supportEmail || '',
               defaultCinemaId: data.defaultCinemaId
             }));
           } else {
-            // Apply global settings only
             setSettings(prev => ({ ...prev, price: data.price, currency: data.currency, upiId: data.upiId || prev.upiId }));
           }
         }
@@ -83,21 +73,17 @@ function CheckoutContent() {
         .then(res => res.json())
         .then(data => {
           if (data.success && data.cinema) {
-            setSettings(prev => ({
-              ...prev,
+            setSettings({
               price: data.cinema.price || 449,
               currency: data.cinema.currency || 'INR',
-              customBannerUrl: data.cinema.customBannerUrl || '',
-              customLogoUrl: data.cinema.customLogoUrl || '',
-              themeColor: data.cinema.themeColor || '#fbbf24',
-              themeStyle: data.cinema.themeStyle || 'DARK',
-              cinemaName: data.cinema.name,
+              cinemaName: data.cinema.name || 'Fusion Cinemas',
               upiId: data.cinema.upiId || 'samparkpandya@okaxis',
               whatsappNumber: data.cinema.whatsappNumber || '',
               address: data.cinema.address || '',
               googleMapsUrl: data.cinema.googleMapsUrl || '',
-              supportEmail: data.cinema.supportEmail || ''
-            }));
+              supportEmail: data.cinema.supportEmail || '',
+              defaultCinemaId: null
+            });
           }
         })
         .catch(console.error);
@@ -110,7 +96,6 @@ function CheckoutContent() {
       return;
     }
 
-    // Normalize phone number to match cashier logic
     let finalPhone = formData.phone.trim();
     if (finalPhone && !finalPhone.startsWith('+')) {
       finalPhone = finalPhone.replace(/^0+/, '');
@@ -175,7 +160,6 @@ function CheckoutContent() {
     try {
       const cId = cinemaId || settings.defaultCinemaId;
 
-      // 1. Create order
       const orderRes = await fetch('/api/razorpay/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -185,9 +169,7 @@ function CheckoutContent() {
 
       if (!orderRes.ok) throw new Error(orderData.error || 'Failed to initialize payment');
 
-      // Check if it's a mock order (for testing without real API keys)
       if (orderData.id.startsWith('order_mock_')) {
-        // Show our visual mock payment window instead of bypassing instantly
         setPassData({
           orderId: orderData.id,
           formData,
@@ -199,7 +181,6 @@ function CheckoutContent() {
         return;
       }
 
-      // 2. Init Razorpay
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '', 
         amount: orderData.amount,
@@ -208,7 +189,6 @@ function CheckoutContent() {
         description: 'VIP Monthly Pass',
         order_id: orderData.id,
         handler: async function (response: any) {
-          // 3. Verify Payment
           setLoading(true);
           try {
             const verifyRes = await fetch('/api/razorpay/verify', {
@@ -224,7 +204,6 @@ function CheckoutContent() {
             const verifyData = await verifyRes.json();
             
             if (verifyRes.ok) {
-              // Redirect to digital pass directly!
               window.location.href = `/p/${verifyData.pass.id}`;
             } else {
               setError(verifyData.error || 'Payment verification failed');
@@ -239,9 +218,6 @@ function CheckoutContent() {
           name: formData.name,
           email: formData.email,
           contact: formData.phone
-        },
-        theme: {
-          color: settings.themeColor
         }
       };
 
@@ -287,45 +263,29 @@ function CheckoutContent() {
     setLoading(false);
   };
 
-  // Define theme-specific styles
-  const isLight = settings.themeStyle === 'LIGHT';
-  const themeStyles = {
-    '--primary-color': settings.themeColor,
-    '--bg-color': isLight ? '#f3f4f6' : '#0a0a0a',
-    '--text-color': isLight ? '#111827' : '#ffffff',
-    '--card-bg': isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.05)',
-  } as React.CSSProperties;
-
-  const displayLogoUrl = settings.customLogoUrl || '/fusion-logo-transparent.png';
-
   return (
     <main 
       className="container relative" 
       style={{ 
-        ...themeStyles,
-        backgroundColor: 'var(--bg-color)',
-        color: 'var(--text-color)',
+        backgroundColor: '#0a0a0a',
+        color: '#ffffff',
         minHeight: '100vh', 
         paddingTop: '2rem', 
         paddingBottom: '2rem',
-        backgroundImage: settings.customBannerUrl ? `linear-gradient(rgba(15, 23, 42, 0.8), rgba(30, 27, 75, 0.9)), url(${settings.customBannerUrl})` : 'none',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center'
+        backgroundPosition: 'center',
+        backgroundImage: 'none'
       }}
     >
       <style dangerouslySetInnerHTML={{__html: `
         .ux-input { transition: all 0.2s; padding: 1rem; border-radius: 12px; outline: none; width: 100%; margin-top: 0.5rem; }
-        .ux-input:focus { border-color: ${settings.themeColor} !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2) !important; }
+        .ux-input:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2) !important; }
       `}} />
       {/* Top Left Header / Brand */}
       <div className="brand-header" style={{ position: 'absolute', top: '1.5rem', left: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', zIndex: 50 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          {displayLogoUrl && (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '65px', objectFit: 'contain', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
-          )}
+          <img src="/fusion-logo-transparent.png" alt="Logo" style={{ height: '40px', objectFit: 'contain' }} />
           {settings.cinemaName && (
-            <h2 style={{ margin: 0, fontSize: '1.8rem', fontWeight: '900', letterSpacing: '-0.5px', color: 'var(--text-color)', textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>
+            <h2 style={{ margin: 0, fontSize: '1.8rem', fontWeight: '900', letterSpacing: '-0.5px', color: '#ffffff', textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>
               {settings.cinemaName}
             </h2>
           )}
@@ -351,55 +311,55 @@ function CheckoutContent() {
               </div>
             )}
             
-            <h1 className="hero-title" style={{ color: 'var(--text-color)' }}>Unlimited Cinema.<br/>One Monthly Pass.</h1>
+            <h1 className="hero-title" style={{ color: '#ffffff' }}>Unlimited Cinema.<br/>One Monthly Pass.</h1>
             <p className="hero-subtitle">
               Experience the magic of the movies without limits. Secure your digital pass today and skip the ticket lines forever.
             </p>
             
             <ul className="hero-feature-list">
               <li className="hero-feature-item">
-                <div className="hero-feature-icon" style={{ color: settings.themeColor }}>✓</div>
-                <span style={{ color: 'var(--text-color)' }}>Watch up to 4 premium movies a month</span>
+                <div className="hero-feature-icon" style={{ color: '#fbbf24' }}>✓</div>
+                <span style={{ color: '#ffffff' }}>Watch up to 4 premium movies a month</span>
               </li>
               <li className="hero-feature-item">
-                <div className="hero-feature-icon" style={{ color: settings.themeColor }}>✓</div>
-                <span style={{ color: 'var(--text-color)' }}>Instant Digital QR Code access</span>
+                <div className="hero-feature-icon" style={{ color: '#fbbf24' }}>✓</div>
+                <span style={{ color: '#ffffff' }}>Instant Digital QR Code access</span>
               </li>
               <li className="hero-feature-item">
-                <div className="hero-feature-icon" style={{ color: settings.themeColor }}>✓</div>
-                <span style={{ color: 'var(--text-color)' }}>Exclusive premiere invites</span>
+                <div className="hero-feature-icon" style={{ color: '#fbbf24' }}>✓</div>
+                <span style={{ color: '#ffffff' }}>Exclusive premiere invites</span>
               </li>
             </ul>
           </div>
 
           {/* Right Column: Checkout Form */}
-          <div className="glass-panel animate-fade-in" style={{ animationDelay: '0.2s', background: 'var(--card-bg)' }}>
+          <div className="glass-panel animate-fade-in" style={{ animationDelay: '0.2s', background: 'rgba(255, 255, 255, 0.05)' }}>
             
             {step === 1 && (
               <div>
-                <h2 className="title" style={{ color: 'var(--text-color)' }}>Get Your Pass</h2>
+                <h2 className="title" style={{ color: '#ffffff' }}>Get Your Pass</h2>
                 <p className="subtitle" style={{ marginBottom: '1.5rem', fontSize: '0.95rem' }}>Create your account to continue</p>
 
-                {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem', fontSize: '0.9rem' }}>{error}</div>}
+                {error && <div style={{ color: '#ef4444', marginBottom: '1rem', fontSize: '0.9rem' }}>{error}</div>}
 
                 <div className="input-group" style={{ marginBottom: '1rem' }}>
-                  <label htmlFor="name" style={{ color: 'var(--text-color)', display: 'block' }}>Full Name</label>
-                  <input className="ux-input" type="text" id="name" name="name" value={formData.name} onChange={handleChange} placeholder="John Doe" style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
+                  <label htmlFor="name" style={{ color: '#ffffff', display: 'block' }}>Full Name</label>
+                  <input className="ux-input" type="text" id="name" name="name" value={formData.name} onChange={handleChange} placeholder="John Doe" style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
                 </div>
                 <div className="input-group" style={{ marginBottom: '1rem' }}>
-                  <label htmlFor="dob" style={{ color: 'var(--text-color)', display: 'block' }}>Date of Birth</label>
-                  <input className="ux-input" type="date" id="dob" name="dob" value={formData.dob} onChange={handleChange} style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
+                  <label htmlFor="dob" style={{ color: '#ffffff', display: 'block' }}>Date of Birth</label>
+                  <input className="ux-input" type="date" id="dob" name="dob" value={formData.dob} onChange={handleChange} style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
                 </div>
                 <div className="input-group" style={{ marginBottom: '1rem' }}>
-                  <label htmlFor="phone" style={{ color: 'var(--text-color)', display: 'block' }}>Phone Number</label>
-                  <input className="ux-input" type="tel" id="phone" name="phone" value={formData.phone} onChange={handleChange} placeholder="+1 234 567 8900" style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
+                  <label htmlFor="phone" style={{ color: '#ffffff', display: 'block' }}>Phone Number</label>
+                  <input className="ux-input" type="tel" id="phone" name="phone" value={formData.phone} onChange={handleChange} placeholder="+1 234 567 8900" style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
                 </div>
                 <div className="input-group" style={{ marginBottom: '1.5rem' }}>
-                  <label htmlFor="email" style={{ color: 'var(--text-color)', display: 'block' }}>Email Address</label>
-                  <input className="ux-input" type="email" id="email" name="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
+                  <label htmlFor="email" style={{ color: '#ffffff', display: 'block' }}>Email Address</label>
+                  <input className="ux-input" type="email" id="email" name="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
                 </div>
 
-                <button type="button" className="btn" style={{ width: '100%', marginTop: '0.5rem', background: settings.themeColor, color: '#000', opacity: loading ? 0.7 : 1 }} onClick={() => handleNext()} disabled={loading}>
+                <button type="button" className="btn" style={{ width: '100%', marginTop: '0.5rem', background: '#fbbf24', color: '#000', opacity: loading ? 0.7 : 1 }} onClick={() => handleNext()} disabled={loading}>
                   {loading ? 'Sending Code...' : 'Continue'}
                 </button>
               </div>
@@ -407,27 +367,27 @@ function CheckoutContent() {
 
             {step === 1.5 && (
               <div>
-                <h2 className="title" style={{ color: 'var(--text-color)' }}>Verify Your Email</h2>
+                <h2 className="title" style={{ color: '#ffffff' }}>Verify Your Email</h2>
                 <p className="subtitle" style={{ marginBottom: '1.5rem', fontSize: '0.95rem' }}>We sent a 6-digit code to {formData.email}</p>
 
                 {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem', fontSize: '0.9rem' }}>{error}</div>}
 
                 <div className="input-group" style={{ marginBottom: '1.5rem' }}>
-                  <label htmlFor="otp" style={{ color: 'var(--text-color)', display: 'block' }}>Verification Code</label>
-                  <input className="ux-input" type="text" id="otp" value={otpCode} onChange={(e) => setOtpCode(e.target.value)} placeholder="123456" maxLength={6} style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)', textAlign: 'center', fontSize: '1.5rem', letterSpacing: '8px' }} />
+                  <label htmlFor="otp" style={{ color: '#ffffff', display: 'block' }}>Verification Code</label>
+                  <input className="ux-input" type="text" id="otp" value={otpCode} onChange={(e) => setOtpCode(e.target.value)} placeholder="123456" maxLength={6} style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)', textAlign: 'center', fontSize: '1.5rem', letterSpacing: '8px' }} />
                 </div>
 
                 <div style={{ display: 'flex', gap: '1rem' }}>
                   <button type="button" className="btn btn-secondary" style={{ flex: 1, padding: '0.8rem' }} onClick={() => setStep(1)} disabled={loading}>
                     Back
                   </button>
-                  <button type="button" className="btn" style={{ flex: 2, background: settings.themeColor, color: '#000', opacity: loading ? 0.7 : 1 }} onClick={() => handleVerifyOtp()} disabled={loading}>
+                  <button type="button" className="btn" style={{ flex: 2, background: 'var(--primary)', color: '#000', opacity: loading ? 0.7 : 1 }} onClick={() => handleVerifyOtp()} disabled={loading}>
                     {loading ? 'Verifying...' : 'Verify Code'}
                   </button>
                 </div>
                 
                 <div style={{ textAlign: 'center', marginTop: '1rem' }}>
-                  <button type="button" onClick={() => handleNext()} style={{ background: 'none', border: 'none', color: settings.themeColor, cursor: 'pointer', fontSize: '0.85rem' }} disabled={loading}>
+                  <button type="button" onClick={() => handleNext()} style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', fontSize: '0.85rem' }} disabled={loading}>
                     Didn&apos;t receive it? Resend Code
                   </button>
                 </div>
@@ -436,31 +396,27 @@ function CheckoutContent() {
 
             {step === 2 && (
               <div style={{ textAlign: 'center' }}>
-                <h2 className="title" style={{ color: 'var(--text-color)' }}>Secure Checkout</h2>
+                <h2 className="title" style={{ color: '#ffffff' }}>Secure Checkout</h2>
                 <p className="subtitle" style={{ marginBottom: '1.5rem' }}>Complete your purchase to get your VIP Pass</p>
                 
-                <div style={{ fontSize: '3rem', fontWeight: '800', color: settings.themeColor, marginBottom: '0.5rem' }}>
+                <div style={{ fontSize: '3rem', fontWeight: '800', color: 'var(--primary)', marginBottom: '0.5rem' }}>
                   {settings.currency === 'INR' ? '₹' : '$'}{settings.price}<span style={{ fontSize: '1rem', color: '#9ca3af', fontWeight: 'normal' }}> / month</span>
                 </div>
 
                 <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1.5rem', borderRadius: '16px', display: 'inline-block', marginBottom: '2rem', width: '100%' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                     <span style={{ color: '#9ca3af' }}>Plan</span>
-                    <span style={{ fontWeight: 'bold', color: 'var(--text-color)' }}>VIP Unlimited</span>
+                    <span style={{ fontWeight: 'bold', color: '#ffffff' }}>VIP Unlimited</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', alignItems: 'center' }}>
                     <span style={{ color: '#9ca3af' }}>Valid At</span>
-                    <span style={{ fontWeight: 'bold', color: 'var(--text-color)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      {displayLogoUrl && (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img src={displayLogoUrl} alt="Logo" style={{ height: '21px', borderRadius: '2px' }} />
-                      )}
+                    <span style={{ fontWeight: 'bold', color: '#ffffff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       {settings.cinemaName || 'All Fusion Cinemas'}
                     </span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
                     <span style={{ color: '#9ca3af' }}>Total</span>
-                    <span style={{ fontWeight: 'bold', color: settings.themeColor }}>{settings.currency === 'INR' ? '₹' : '$'}{settings.price}</span>
+                    <span style={{ fontWeight: 'bold', color: 'var(--primary)' }}>{settings.currency === 'INR' ? '₹' : '$'}{settings.price}</span>
                   </div>
                 </div>
                 
@@ -470,7 +426,7 @@ function CheckoutContent() {
                   <button className="btn btn-secondary" onClick={() => setStep(1)} style={{ flex: 1 }}>
                     Back
                   </button>
-                  <button className="btn btn-gold" onClick={handleSubmitRequest} disabled={loading} style={{ flex: 2, padding: '1rem', fontSize: '1.1rem', background: settings.themeColor, color: '#000' }}>
+                  <button className="btn btn-gold" onClick={handleSubmitRequest} disabled={loading} style={{ flex: 2, padding: '1rem', fontSize: '1.1rem', background: 'var(--primary)', color: '#000' }}>
                     {loading ? 'Submitting Request...' : 'Proceed to Payment'}
                   </button>
                 </div>
@@ -485,7 +441,7 @@ function CheckoutContent() {
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
           <div style={{ backgroundColor: 'var(--card-bg)', padding: '2rem', borderRadius: '16px', maxWidth: '400px', width: '90%', textAlign: 'center', border: '1px solid rgba(255,255,255,0.1)' }}>
             <h3 style={{ color: 'var(--primary-color)', fontSize: '1.5rem', marginBottom: '1rem', marginTop: 0 }}>Test Payment Window</h3>
-            <p style={{ color: 'var(--text-color)', marginBottom: '2rem', fontSize: '0.9rem', opacity: 0.8 }}>
+            <p style={{ color: '#ffffff', marginBottom: '2rem', fontSize: '0.9rem', opacity: 0.8 }}>
               You are currently using fake Razorpay keys in Vercel. 
               Click below to simulate a successful payment and generate your VIP pass!
             </p>
@@ -499,7 +455,7 @@ function CheckoutContent() {
               </button>
               <button 
                 onClick={() => setShowPopup(false)}
-                style={{ backgroundColor: 'transparent', color: 'var(--text-color)', padding: '0.8rem', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px' }}
+                style={{ backgroundColor: 'transparent', color: '#ffffff', padding: '0.8rem', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px' }}
               >
                 Cancel
               </button>
@@ -511,11 +467,11 @@ function CheckoutContent() {
       {/* Legal Footer for Razorpay Compliance */}
       <footer style={{ marginTop: '4rem', padding: '2rem 1rem', borderTop: '1px solid rgba(255,255,255,0.1)', textAlign: 'center', color: '#9ca3af', fontSize: '0.9rem' }}>
         <div style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
-          <a href="/terms" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Terms & Conditions</a>
-          <a href="/privacy" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Privacy Policy</a>
-          <a href="/refund" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Cancellation & Refund Policy</a>
-          <a href="/shipping" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Shipping & Delivery Policy</a>
-          <a href="/contact" style={{ color: 'var(--text-color)', textDecoration: 'none' }}>Contact Us</a>
+          <a href="/terms" style={{ color: '#ffffff', textDecoration: 'none' }}>Terms & Conditions</a>
+          <a href="/privacy" style={{ color: '#ffffff', textDecoration: 'none' }}>Privacy Policy</a>
+          <a href="/refund" style={{ color: '#ffffff', textDecoration: 'none' }}>Cancellation & Refund Policy</a>
+          <a href="/shipping" style={{ color: '#ffffff', textDecoration: 'none' }}>Shipping & Delivery Policy</a>
+          <a href="/contact" style={{ color: '#ffffff', textDecoration: 'none' }}>Contact Us</a>
         </div>
         <p>© {new Date().getFullYear()} {settings.cinemaName}. All rights reserved.</p>
       </footer>

@@ -61,7 +61,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       order,
       price: amount,
       cinemaName: pass.cinema?.name || 'Fusion Cinemas',
-      themeColor: pass.cinema?.themeColor || '#fbbf24',
       passDetails: pass
     });
   } catch (error: any) {

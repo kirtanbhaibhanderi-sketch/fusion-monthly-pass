@@ -13,11 +13,7 @@ model Cinema {
   name            String   @unique
   createdAt       DateTime @default(now())
   currency        String?
-  customBannerUrl String?
-  customLogoUrl   String?
   price           Float?
-  themeColor      String?  @default("#fbbf24")
-  themeStyle      String?  @default("DARK")
   whatsappNumber  String?
   address         String?
   supportEmail    String?

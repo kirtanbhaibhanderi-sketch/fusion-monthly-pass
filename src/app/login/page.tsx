@@ -13,9 +13,6 @@ function LoginForm() {
   const cinemaId = searchParams.get('cinemaId');
   
   const [settings, setSettings] = useState({
-    themeColor: '#fbbf24',
-    themeStyle: 'DARK',
-    customLogoUrl: '',
     cinemaName: ''
   });
 
@@ -27,9 +24,6 @@ function LoginForm() {
         .then(data => {
           if (data.success && data.cinema) {
             setSettings({
-              themeColor: data.cinema.themeColor || '#fbbf24',
-              themeStyle: data.cinema.themeStyle || 'DARK',
-              customLogoUrl: data.cinema.customLogoUrl || '',
               cinemaName: data.cinema.name
             });
           }
@@ -77,46 +71,29 @@ function LoginForm() {
     setLoading(false);
   };
 
-  // Define theme-specific styles
-  const isLight = settings.themeStyle === 'LIGHT';
-  const themeStyles = {
-    '--primary-color': settings.themeColor,
-    '--bg-color': isLight ? '#f3f4f6' : '#0a0a0a',
-    '--text-color': isLight ? '#111827' : '#ffffff',
-    '--card-bg': isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.05)',
-  } as React.CSSProperties;
-
   if (settingsLoading) {
     return <div style={{ color: 'white' }}>Loading Login Portal...</div>;
   }
 
-  const displayLogoUrl = settings.customLogoUrl || null;
-
   return (
-    <div className="container flex-center flex-col" style={{ ...themeStyles, backgroundColor: 'var(--bg-color)', minHeight: '100vh' }}>
+    <div className="container flex-center flex-col" style={{ backgroundColor: '#0a0a0a', minHeight: '100vh' }}>
       <style dangerouslySetInnerHTML={{__html: `
         .ux-input { transition: all 0.2s; padding: 1rem; border-radius: 12px; outline: none; width: 100%; }
-        .ux-input:focus { border-color: ${settings.themeColor} !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2) !important; }
+        .ux-input:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2) !important; }
       `}} />
-      <div className="glass-panel animate-fade-in" style={{ maxWidth: '400px', width: '100%', textAlign: 'center', background: 'var(--card-bg)' }}>
+      <div className="glass-panel animate-fade-in" style={{ maxWidth: '400px', width: '100%', textAlign: 'center', background: 'rgba(255, 255, 255, 0.05)' }}>
         
-        {displayLogoUrl && (
-          <div className="flex-center mb-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={displayLogoUrl} alt={settings.cinemaName} style={{ height: '50px', objectFit: 'contain', borderRadius: '8px' }} />
-          </div>
-        )}
-        <h2 className="title" style={{ color: 'var(--text-color)' }}>
+        <h2 className="title" style={{ color: '#ffffff' }}>
           {settings.cinemaName ? `${settings.cinemaName} Staff` : 'Staff Login'}
         </h2>
         
         <p className="subtitle">Enter your credentials to continue</p>
       
-      {error && <div className="text-center mb-2" style={{ color: 'var(--danger)' }}>{error}</div>}
+      {error && <div className="text-center mb-2" style={{ color: '#ef4444' }}>{error}</div>}
 
       <form onSubmit={handleLogin}>
         <div className="input-group mb-2 text-left">
-          <label htmlFor="username" className="mb-1" style={{ color: 'var(--text-color)', display: 'block' }}>Username</label>
+          <label htmlFor="username" className="mb-1" style={{ color: '#ffffff', display: 'block' }}>Username</label>
           <input 
             className="ux-input"
             type="text" 
@@ -124,14 +101,14 @@ function LoginForm() {
             value={username} 
             onChange={(e) => setUsername(e.target.value)} 
             placeholder="admin or cashier" 
-            style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }}
+            style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }}
             autoFocus
           />
         </div>
         <div className="input-group mb-3 text-left">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
-            <label htmlFor="password" style={{ color: 'var(--text-color)' }}>Password</label>
-            <a href="/forgot-password" style={{ fontSize: '0.8rem', color: settings.themeColor, textDecoration: 'none' }}>Forgot Password?</a>
+            <label htmlFor="password" style={{ color: '#ffffff' }}>Password</label>
+            <a href="/forgot-password" style={{ fontSize: '0.8rem', color: 'var(--primary)', textDecoration: 'none' }}>Forgot Password?</a>
           </div>
           <input 
             className="ux-input"
@@ -140,10 +117,10 @@ function LoginForm() {
             value={password} 
             onChange={(e) => setPassword(e.target.value)} 
             placeholder="••••••••" 
-            style={{ color: 'var(--text-color)', background: isLight ? '#ffffff' : 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }}
+            style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }}
           />
         </div>
-        <button type="submit" className="btn w-full mt-2" style={{ background: settings.themeColor, color: '#000' }} disabled={loading}>
+        <button type="submit" className="btn w-full mt-2" style={{ background: 'var(--primary)', color: '#000' }} disabled={loading}>
           {loading ? 'Authenticating...' : 'Sign In'}
         </button>
       </form>

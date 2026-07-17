@@ -31,14 +31,10 @@ export default function AdminDashboard() {
     currency: 'INR',
     upiId: '',
     newPin: '',
-    customBannerUrl: '',
-    customLogoUrl: '',
     whatsappNumber: '',
     address: '',
     googleMapsUrl: '',
     supportEmail: '',
-    themeColor: '#fbbf24',
-    themeStyle: 'DARK',
     cinemaName: ''
   });
 
@@ -73,14 +69,10 @@ export default function AdminDashboard() {
                    ...prev,
                    price: cinemaSettingsData.cinema.price || 449,
                    currency: cinemaSettingsData.cinema.currency || 'INR',
-                   customBannerUrl: cinemaSettingsData.cinema.customBannerUrl || '',
-                   customLogoUrl: cinemaSettingsData.cinema.customLogoUrl || '',
                    whatsappNumber: cinemaSettingsData.cinema.whatsappNumber || '',
                    address: cinemaSettingsData.cinema.address || '',
                    googleMapsUrl: cinemaSettingsData.cinema.googleMapsUrl || '',
                    supportEmail: cinemaSettingsData.cinema.supportEmail || '',
-                   themeColor: cinemaSettingsData.cinema.themeColor || '#fbbf24',
-                   themeStyle: cinemaSettingsData.cinema.themeStyle || 'DARK',
                    upiId: cinemaSettingsData.cinema.upiId || prev.upiId,
                    cinemaName: cinemaSettingsData.cinema.name || ''
                  }));
@@ -135,14 +127,10 @@ export default function AdminDashboard() {
           body: JSON.stringify({
             price: settings.price,
             currency: settings.currency,
-            customBannerUrl: settings.customBannerUrl,
-            customLogoUrl: settings.customLogoUrl,
             whatsappNumber: settings.whatsappNumber,
             address: settings.address,
             googleMapsUrl: settings.googleMapsUrl,
             supportEmail: settings.supportEmail,
-            themeColor: settings.themeColor,
-            themeStyle: settings.themeStyle,
             upiId: settings.upiId,
             name: settings.cinemaName
           })
@@ -164,13 +152,9 @@ export default function AdminDashboard() {
             newUpiId: settings.upiId,
             whatsappNumber: settings.whatsappNumber,
             cinemaName: settings.cinemaName,
-            customLogoUrl: settings.customLogoUrl,
-            customBannerUrl: settings.customBannerUrl,
             address: settings.address,
             supportEmail: settings.supportEmail,
-            googleMapsUrl: settings.googleMapsUrl,
-            themeColor: settings.themeColor,
-            themeStyle: settings.themeStyle
+            googleMapsUrl: settings.googleMapsUrl
           })
         });
         const data = await res.json();
@@ -743,45 +727,9 @@ export default function AdminDashboard() {
 
                     </div>
 
-                    {/* Branding Settings Column */}
+                    {/* Contact Info Column */}
                     <div className="flex-col" style={{ gap: '0.5rem' }}>
-                      <h4 className="admin-section-title">Brand & Aesthetics</h4>
-
-                      <div className="admin-form-group">
-                        <label className="admin-label">Brand Accent Color</label>
-                        <div className="flex-center" style={{ gap: '1rem' }}>
-                          <div style={{ padding: '0.5rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifySelf: 'center' }}>
-                            <input type="color" value={settings.themeColor} onChange={(e) => setSettings({...settings, themeColor: e.target.value})} style={{ width: '35px', height: '35px', cursor: 'pointer', padding: '0', border: 'none', background: 'transparent' }} />
-                          </div>
-                          <input type="text" className="admin-input" style={{ fontFamily: 'monospace' }} value={settings.themeColor} onChange={(e) => setSettings({...settings, themeColor: e.target.value})} />
-                        </div>
-                      </div>
-
-                      <div className="admin-form-group">
-                        <label className="admin-label">Checkout Theme Style</label>
-                        <select className="admin-input" value={settings.themeStyle} onChange={(e) => setSettings({...settings, themeStyle: e.target.value})}>
-                          <option value="DARK">Premium Dark (Recommended)</option>
-                          <option value="LIGHT">Clean Light Mode</option>
-                        </select>
-                      </div>
-
-                      <div className="admin-form-group">
-                        <label className="admin-label">Custom Logo Image URL</label>
-                        <input type="text" className="admin-input" value={settings.customLogoUrl} onChange={(e) => setSettings({...settings, customLogoUrl: e.target.value})} placeholder="https://..." />
-                        {settings.customLogoUrl && (
-                          <div className="admin-image-preview">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={settings.customLogoUrl} alt="Logo Preview" style={{ height: '40px', objectFit: 'contain' }} />
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="admin-form-group">
-                        <label className="admin-label">Custom Header Banner URL</label>
-                        <input type="text" className="admin-input" value={settings.customBannerUrl} onChange={(e) => setSettings({...settings, customBannerUrl: e.target.value})} placeholder="https://..." />
-                      </div>
-
-                      <h4 className="admin-section-title" style={{ marginTop: '1rem' }}>Contact Info</h4>
+                      <h4 className="admin-section-title">Contact Info</h4>
 
                       <div className="admin-form-group">
                         <label className="admin-label">WhatsApp Support Number</label>

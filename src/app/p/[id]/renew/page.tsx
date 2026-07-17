@@ -84,9 +84,6 @@ export default function RenewPage() {
           email: passData?.email || '',
           contact: passData?.phone || '',
         },
-        theme: {
-          color: orderData.themeColor || '#fbbf24',
-        },
       };
 
       const rzp = new (window as any).Razorpay(options);
@@ -108,8 +105,8 @@ export default function RenewPage() {
 
   const AmbientLights = () => (
     <>
-      <div style={{ position: 'absolute', top: '-10%', left: '-10%', width: '50vw', height: '50vw', borderRadius: '50%', background: orderData?.themeColor || '#fbbf24', opacity: 0.15, filter: 'blur(100px)', zIndex: 0, pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', bottom: '-10%', right: '-10%', width: '50vw', height: '50vw', borderRadius: '50%', background: orderData?.themeColor || '#fbbf24', opacity: 0.1, filter: 'blur(100px)', zIndex: 0, pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: '-10%', left: '-10%', width: '50vw', height: '50vw', borderRadius: '50%', background: '#fbbf24', opacity: 0.15, filter: 'blur(100px)', zIndex: 0, pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', bottom: '-10%', right: '-10%', width: '50vw', height: '50vw', borderRadius: '50%', background: '#fbbf24', opacity: 0.1, filter: 'blur(100px)', zIndex: 0, pointerEvents: 'none' }} />
     </>
   );
 
@@ -162,7 +159,7 @@ export default function RenewPage() {
       <div className="renew-glass-card">
         
         <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '64px', height: '64px', borderRadius: '20px', background: `linear-gradient(135deg, ${orderData?.themeColor || '#fbbf24'} 0%, #d97706 100%)`, marginBottom: '1.5rem', boxShadow: `0 10px 25px -5px ${orderData?.themeColor || '#fbbf24'}88` }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '64px', height: '64px', borderRadius: '20px', background: `linear-gradient(135deg, #fbbf24 0%, #d97706 100%)`, marginBottom: '1.5rem', boxShadow: `0 10px 25px -5px #fbbf2488` }}>
             <span style={{ fontSize: '2rem' }}>✨</span>
           </div>
           <h1 style={{ fontSize: '2.25rem', fontWeight: '900', marginBottom: '0.5rem', letterSpacing: '-1px' }}>
@@ -178,12 +175,12 @@ export default function RenewPage() {
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.05)', marginBottom: '1rem' }}>
             <span style={{ color: '#9ca3af', fontSize: '0.9rem' }}>Validity Extension</span>
-            <span style={{ fontWeight: '600', color: orderData?.themeColor || '#fbbf24' }}>+ 30 Days</span>
+            <span style={{ fontWeight: '600', color: '#fbbf24' }}>+ 30 Days</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ color: '#9ca3af', fontSize: '0.9rem' }}>Tickets Reloaded</span>
             <span style={{ fontWeight: '600', color: 'white', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', background: orderData?.themeColor || '#fbbf24', boxShadow: `0 0 10px ${orderData?.themeColor || '#fbbf24'}` }}></span>
+              <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', background: '#fbbf24', boxShadow: `0 0 10px #fbbf24` }}></span>
               {passData?.totalLimit} Movies
             </span>
           </div>
@@ -201,14 +198,14 @@ export default function RenewPage() {
           style={{ 
             width: '100%', 
             padding: '1.25rem', 
-            background: processing ? 'rgba(255,255,255,0.1)' : `linear-gradient(135deg, ${orderData?.themeColor || '#fbbf24'} 0%, #d97706 100%)`, 
+            background: processing ? 'rgba(255,255,255,0.1)' : `linear-gradient(135deg, #fbbf24 0%, #d97706 100%)`, 
             color: processing ? '#9ca3af' : '#000000', 
             borderRadius: '16px', 
             fontWeight: '800', 
             fontSize: '1.1rem', 
             cursor: processing ? 'not-allowed' : 'pointer', 
             border: 'none',
-            boxShadow: processing ? 'none' : `0 10px 20px -5px ${orderData?.themeColor || '#fbbf24'}66`,
+            boxShadow: processing ? 'none' : `0 10px 20px -5px #fbbf2466`,
             transition: 'all 0.2s ease',
             display: 'flex',
             justifyContent: 'center',
