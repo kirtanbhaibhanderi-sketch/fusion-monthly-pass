@@ -12,7 +12,7 @@ test.describe.serial('E2E Role-Based Functional Testing', () => {
     // 1. Admin Login
     await page.goto('/login');
     await page.fill('input[type="text"]', 'admin');
-    await page.fill('input[type="password"]', 'admin');
+    await page.fill('input[type="password"]', 'admin123');
     await page.click('button[type="submit"]');
 
     await expect(page).toHaveURL('/admin');
@@ -43,6 +43,7 @@ test.describe.serial('E2E Role-Based Functional Testing', () => {
     // 4. Create Owner for this Cinema
     await page.fill('input[placeholder="Username"]', `owner_${cinemaId}`);
     await page.fill('input[placeholder="Password"]', 'password123');
+    await page.fill('input[placeholder="Email (for password reset)"]', `owner_${cinemaId}@test.com`);
     await page.selectOption('select:has(option[value="OWNER"])', 'OWNER');
     await page.selectOption('select:has-text("E2E Cinema")', cinemaId);
     
@@ -68,21 +69,24 @@ test.describe.serial('E2E Role-Based Functional Testing', () => {
     await expect(page.locator('text=👑 Owner Portal')).toBeVisible();
 
     // 2. Owner should NOT see the Add Branch form
+    await page.click('button:has-text("Admin Dashboard")');
+    await expect(page).toHaveURL('/admin');
     await expect(page.locator('input[placeholder="Add New Cinema Branch..."]')).not.toBeVisible();
     
     // 3. Create Cashier using the new Staff Management UI
     try {
       await page.waitForSelector('text="Staff Directory"', { timeout: 10000 });
-      await page.fill('input[placeholder="cashier_name"]', `cashier_${cinemaId}`);
+      await page.fill('input[placeholder="Username"]', `cashier_${cinemaId}`);
     } catch (e) {
       const html = await page.content();
       require('fs').writeFileSync('failed_page_content.html', html);
       throw e;
     }
-    await page.fill('input[placeholder="cashier_name"]', `cashier_${cinemaId}`);
-    await page.fill('input[placeholder="••••••••"]', 'password123');
+    await page.fill('input[placeholder="Username"]', `cashier_${cinemaId}`);
+    await page.fill('input[placeholder="Password"]', 'password123');
+    await page.fill('input[placeholder="Email (for password reset)"]', `test@test.com`);
     
-    await page.click('button:has-text("Create Cashier Account")');
+    await page.click('button:has-text("Create Staff Account")');
     await expect(page.locator(`text=cashier_${cinemaId}`).first()).toBeVisible();
 
     await ownerContext.close();

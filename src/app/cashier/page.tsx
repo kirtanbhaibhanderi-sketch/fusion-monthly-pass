@@ -343,7 +343,7 @@ export default function CashierPage() {
               {showScanner ? 'Close Scanner' : '📷 Scan VIP Card'}
             </button>
           )}
-          {userRole === 'ADMIN' && (
+          {(userRole === 'ADMIN' || userRole === 'OWNER') && (
             <button className="portal-btn portal-btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => window.location.href = '/admin'}>
               ⚙️ Admin Dashboard
             </button>
