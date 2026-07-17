@@ -15,28 +15,10 @@ export default function InfoLayout({ children }: { children: React.ReactNode }) 
   ];
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#0a0a0c' }}>
+    <div className="layout-style-1">
       {/* Navigation Bar */}
-      <nav style={{ 
-        background: 'rgba(10, 10, 12, 0.9)', 
-        backdropFilter: 'blur(12px)', 
-        borderBottom: '1px solid rgba(255,255,255,0.05)',
-        padding: '1rem',
-        position: 'sticky',
-        top: 0,
-        zIndex: 10
-      }}>
-        <div className="container" style={{ 
-          display: 'flex', 
-          gap: '0.5rem', 
-          overflowX: 'auto', 
-          whiteSpace: 'nowrap',
-          maxWidth: '800px',
-          margin: '0 auto',
-          scrollbarWidth: 'none', // Firefox
-          msOverflowStyle: 'none', // IE
-          WebkitOverflowScrolling: 'touch' // iOS
-        }}>
+      <nav className="layout-style-2">
+        <div className="container layout-style-3">
           <style dangerouslySetInnerHTML={{__html: `
             .info-nav-container::-webkit-scrollbar {
               display: none;
@@ -62,7 +44,7 @@ export default function InfoLayout({ children }: { children: React.ReactNode }) 
             }
           `}} />
           
-          <div className="info-nav-container" style={{ display: 'flex', gap: '0.5rem', width: '100%', overflowX: 'auto' }}>
+          <div className="info-nav-container layout-style-4">
             {links.map(link => {
               const isActive = pathname === link.path;
               return (
@@ -80,7 +62,7 @@ export default function InfoLayout({ children }: { children: React.ReactNode }) 
       </nav>
 
       {/* Page Content */}
-      <main style={{ flex: 1 }}>
+      <main className="layout-style-5">
         {children}
       </main>
     </div>

@@ -47,7 +47,7 @@ export default function ScanAction({ passId, usesLeft, availableMovies = [] }: {
 
   if (success) {
     return (
-      <div className="mb-1rem text-success font-bold" style={{ padding: '1rem', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '8px' }}>
+      <div className="mb-1rem text-success font-bold scanaction-style-1">
         Successfully Marked as Used! Redirecting to scanner...
       </div>
     );
@@ -58,16 +58,15 @@ export default function ScanAction({ passId, usesLeft, availableMovies = [] }: {
       {error && <div className="text-danger font-bold">{error}</div>}
       
       <div className="text-left">
-        <label className="mb-0-5rem text-muted" style={{ display: 'block' }}>Movie Name</label>
+        <label className="mb-0-5rem text-muted scanaction-style-2">Movie Name</label>
         {availableMovies.length > 0 ? (
           <select 
             value={movieName}
             onChange={(e) => setMovieName(e.target.value)}
-            className="portal-input w-full"
-            style={{ appearance: 'none', background: 'rgba(0,0,0,0.3) url("data:image/svg+xml;utf8,<svg fill=\'%23fbbf24\' height=\'24\' viewBox=\'0 0 24 24\' width=\'24\' xmlns=\'http://www.w3.org/2000/svg\'><path d=\'M7 10l5 5 5-5z\'/><path d=\'M0 0h24v24H0z\' fill=\'none\'/></svg>") no-repeat right 10px center' }}
+            className="portal-input w-full scanaction-style-3"
           >
             {availableMovies.map((movie) => (
-              <option key={movie} value={movie} style={{ background: '#0f172a', color: 'white' }}>{movie}</option>
+              <option key={movie} value={movie} className="scanaction-style-4">{movie}</option>
             ))}
           </select>
         ) : (
@@ -82,7 +81,7 @@ export default function ScanAction({ passId, usesLeft, availableMovies = [] }: {
       </div>
       
       <div className="text-left">
-        <label className="mb-0-5rem text-muted" style={{ display: 'block' }}>Show Time</label>
+        <label className="mb-0-5rem text-muted scanaction-style-5">Show Time</label>
         <input 
           type="time" 
           value={showTime}
@@ -92,8 +91,7 @@ export default function ScanAction({ passId, usesLeft, availableMovies = [] }: {
       </div>
 
       <button 
-        className="portal-btn portal-btn-success w-full mt-1rem" 
-        style={{ fontSize: '1.25rem', padding: '1rem' }} 
+        className="portal-btn portal-btn-success w-full mt-1rem scanaction-style-6" 
         onClick={handleMarkUsed}
         disabled={loading}
       >

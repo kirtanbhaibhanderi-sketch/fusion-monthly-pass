@@ -77,21 +77,21 @@ export default async function ScanPage({
   const availableMovies = greetings.map((g: any) => g.movieName);
 
   return (
-    <div className="container" style={{ maxWidth: '600px', margin: '4rem auto' }}>
+    <div className="container scan-style-1">
       <div className="portal-card animate-fade-in text-center">
         <h1 className="portal-header justify-center">📷 Pass Validation</h1>
         
-        <div className="mb-2rem mt-2rem text-left" style={{ padding: '1.5rem', background: 'var(--background)', borderRadius: '12px' }}>
-          <h2 className="mb-0-5rem" style={{ fontSize: '1.5rem' }}>{pass.name}</h2>
+        <div className="mb-2rem mt-2rem text-left scan-style-2">
+          <h2 className="mb-0-5rem scan-style-3">{pass.name}</h2>
           <p className="text-muted">{pass.email}</p>
           <p className="text-muted">Phone: {pass.phone}</p>
-          <div className="mt-1rem" style={{ padding: '0.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', display: 'inline-block' }}>
-            <span style={{ color: '#fbbf24', fontWeight: 'bold' }}>Valid Thru: </span>
+          <div className="mt-1rem scan-style-4">
+            <span className="scan-style-5">Valid Thru: </span>
             {computedExpiresAt ? computedExpiresAt.toLocaleDateString() : 'N/A'}
           </div>
         </div>
 
-        <div className="mt-2rem" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+        <div className="mt-2rem scan-style-6">
           <div className="portal-stat">
             <div className="portal-stat-value">{pass.totalLimit}</div>
             <div className="portal-stat-label">Total Uses</div>
@@ -108,14 +108,14 @@ export default async function ScanPage({
           {isCurrentlyExpired ? (
             <>
               <ScanFeedback isValid={false} message="Pass Expired" />
-              <div style={{ padding: '1rem', background: 'rgba(239, 68, 68, 0.2)', color: '#f87171', borderRadius: '8px', fontWeight: 'bold', border: '1px solid #ef4444' }}>
+              <div className="scan-style-7">
                 🚨 PASS EXPIRED
               </div>
             </>
           ) : isExhausted ? (
             <>
               <ScanFeedback isValid={false} message="Uses Exhausted" />
-              <div style={{ padding: '1rem', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--danger)', borderRadius: '8px', fontWeight: 'bold' }}>
+              <div className="scan-style-8">
                 Pass limit exhausted. Cannot mark as used.
               </div>
             </>
@@ -127,22 +127,22 @@ export default async function ScanPage({
           )}
         </div>
 
-        <div style={{ marginTop: '3rem', textAlign: 'left' }}>
-          <h3 style={{ marginBottom: '1.5rem', color: '#e5e7eb', fontSize: '1.25rem', fontWeight: '600' }}>Usage History</h3>
+        <div className="scan-style-9">
+          <h3 className="scan-style-10">Usage History</h3>
           {pass.usageLogs.length === 0 ? (
-            <p style={{ color: '#6b7280', fontStyle: 'italic' }}>No usage history yet.</p>
+            <p className="scan-style-11">No usage history yet.</p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', position: 'relative' }}>
-              <div style={{ position: 'absolute', top: 0, bottom: 0, left: '11px', width: '2px', background: 'rgba(255,255,255,0.1)' }}></div>
+            <div className="scan-style-12">
+              <div className="scan-style-13"></div>
               {pass.usageLogs.map((log: any, index: number) => (
-                <div key={log.id} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
+                <div key={log.id} className="scan-style-14">
                   <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: index === 0 ? 'var(--success)' : 'rgba(255,255,255,0.1)', border: `4px solid var(--background)`, flexShrink: 0, marginTop: '0.25rem' }}></div>
-                  <div style={{ background: 'rgba(0,0,0,0.3)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', flex: 1 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                      <span style={{ fontWeight: '600', color: '#f3f4f6' }}>{log.movieName || 'Movie Entry'}</span>
-                      <span style={{ fontSize: '0.85rem', color: 'var(--primary)' }}>{log.showTime || 'N/A'}</span>
+                  <div className="scan-style-15">
+                    <div className="scan-style-16">
+                      <span className="scan-style-17">{log.movieName || 'Movie Entry'}</span>
+                      <span className="scan-style-18">{log.showTime || 'N/A'}</span>
                     </div>
-                    <div style={{ fontSize: '0.8rem', color: '#9ca3af' }}>{new Date(log.usedAt).toLocaleString()}</div>
+                    <div className="scan-style-19">{new Date(log.usedAt).toLocaleString()}</div>
                   </div>
                 </div>
               ))}

@@ -62,10 +62,10 @@ export default function ScanFeedback({ isValid, message }: { isValid: boolean, m
       color: 'white',
       animation: 'fadeOut 0.5s ease-out 1s forwards'
     }}>
-      <div style={{ fontSize: '100px', marginBottom: '2rem' }}>
+      <div className="scanfeedback-style-1">
         {isValid ? '✅' : '❌'}
       </div>
-      <h1 style={{ fontSize: '3rem', fontWeight: 'bold', textAlign: 'center', padding: '0 1rem' }}>
+      <h1 className="scanfeedback-style-2">
         {message}
       </h1>
       <style dangerouslySetInnerHTML={{__html: `

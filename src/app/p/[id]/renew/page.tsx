@@ -2,6 +2,13 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 
+const AmbientLights = () => (
+  <>
+    <div className="renew-style-31" />
+    <div className="renew-style-32" />
+  </>
+);
+
 export default function RenewPage() {
   const { id } = useParams() as { id: string };
   const router = useRouter();
@@ -103,19 +110,12 @@ export default function RenewPage() {
   // UI CONSTANTS FOR CONSISTENCY
   // -------------------------------------------------------------
 
-  const AmbientLights = () => (
-    <>
-      <div style={{ position: 'absolute', top: '-10%', left: '-10%', width: '50vw', height: '50vw', borderRadius: '50%', background: '#fbbf24', opacity: 0.15, filter: 'blur(100px)', zIndex: 0, pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', bottom: '-10%', right: '-10%', width: '50vw', height: '50vw', borderRadius: '50%', background: '#fbbf24', opacity: 0.1, filter: 'blur(100px)', zIndex: 0, pointerEvents: 'none' }} />
-    </>
-  );
-
   if (loading) {
     return (
       <main className="renew-bg">
-        <div className="renew-glass-card" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '4rem 2rem' }}>
-          <div style={{ width: '40px', height: '40px', border: '3px solid rgba(251, 191, 36, 0.3)', borderTopColor: '#fbbf24', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-          <p style={{ marginTop: '1.5rem', color: '#9ca3af', letterSpacing: '1px', fontSize: '0.9rem', fontWeight: '500' }}>Initializing Secure Checkout...</p>
+        <div className="renew-glass-card renew-style-1">
+          <div className="renew-style-33" />
+          <p className="renew-style-2">Initializing Secure Checkout...</p>
           <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
         </div>
       </main>
@@ -125,10 +125,10 @@ export default function RenewPage() {
   if (error && !passData) {
     return (
       <main className="renew-bg">
-        <div className="renew-glass-card" style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>⚠️</div>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '0.5rem', color: '#f87171' }}>Connection Failed</h2>
-          <p style={{ fontSize: '0.9rem', color: '#9ca3af' }}>{error}</p>
+        <div className="renew-glass-card renew-style-3">
+          <div className="renew-style-4">⚠️</div>
+          <h2 className="renew-style-5">Connection Failed</h2>
+          <p className="renew-style-6">{error}</p>
         </div>
       </main>
     );
@@ -138,13 +138,13 @@ export default function RenewPage() {
     return (
       <main className="renew-bg">
         <AmbientLights />
-        <div className="renew-glass-card" style={{ textAlign: 'center', border: '1px solid rgba(74, 222, 128, 0.2)', background: 'rgba(74, 222, 128, 0.05)' }}>
-          <div style={{ fontSize: '4rem', marginBottom: '1.5rem', animation: 'bounce 2s infinite' }}>🎉</div>
-          <h1 style={{ color: '#4ade80', marginBottom: '1rem', fontSize: '2rem', fontWeight: '900', letterSpacing: '-0.5px' }}>Renewal Successful!</h1>
-          <p style={{ color: '#d1d5db', marginBottom: '2.5rem', lineHeight: '1.6' }}>Your digital card has been permanently extended and reloaded with new tickets!</p>
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ width: '16px', height: '16px', border: '2px solid rgba(255,255,255,0.2)', borderTopColor: 'white', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-            <span style={{ fontSize: '0.9rem', color: '#9ca3af' }}>Redirecting to your wallet...</span>
+        <div className="renew-glass-card renew-style-7">
+          <div className="renew-style-8">🎉</div>
+          <h1 className="renew-style-9">Renewal Successful!</h1>
+          <p className="renew-style-10">Your digital card has been permanently extended and reloaded with new tickets!</p>
+          <div className="renew-style-11">
+            <div className="renew-style-34" />
+            <span className="renew-style-12">Redirecting to your wallet...</span>
           </div>
         </div>
         <style>{`@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }`}</style>
@@ -158,36 +158,36 @@ export default function RenewPage() {
       
       <div className="renew-glass-card">
         
-        <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '64px', height: '64px', borderRadius: '20px', background: `linear-gradient(135deg, #fbbf24 0%, #d97706 100%)`, marginBottom: '1.5rem', boxShadow: `0 10px 25px -5px #fbbf2488` }}>
-            <span style={{ fontSize: '2rem' }}>✨</span>
+        <div className="renew-style-13">
+          <div className="renew-style-14">
+            <span className="renew-style-15">✨</span>
           </div>
-          <h1 style={{ fontSize: '2.25rem', fontWeight: '900', marginBottom: '0.5rem', letterSpacing: '-1px' }}>
+          <h1 className="renew-style-16">
             VIP Renewal
           </h1>
-          <p style={{ color: '#9ca3af', fontSize: '1rem' }}>Reactivate your permanent digital card.</p>
+          <p className="renew-style-17">Reactivate your permanent digital card.</p>
         </div>
 
-        <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: '16px', padding: '1.5rem', marginBottom: '2.5rem', border: '1px solid rgba(255,255,255,0.05)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.05)', marginBottom: '1rem' }}>
-            <span style={{ color: '#9ca3af', fontSize: '0.9rem' }}>Cardholder</span>
-            <span style={{ fontWeight: '600', color: 'white' }}>{passData?.name}</span>
+        <div className="renew-style-18">
+          <div className="renew-style-19">
+            <span className="renew-style-20">Cardholder</span>
+            <span className="renew-style-21">{passData?.name}</span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.05)', marginBottom: '1rem' }}>
-            <span style={{ color: '#9ca3af', fontSize: '0.9rem' }}>Validity Extension</span>
-            <span style={{ fontWeight: '600', color: '#fbbf24' }}>+ 30 Days</span>
+          <div className="renew-style-22">
+            <span className="renew-style-23">Validity Extension</span>
+            <span className="renew-style-24">+ 30 Days</span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ color: '#9ca3af', fontSize: '0.9rem' }}>Tickets Reloaded</span>
-            <span style={{ fontWeight: '600', color: 'white', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', background: '#fbbf24', boxShadow: `0 0 10px #fbbf24` }}></span>
+          <div className="renew-style-25">
+            <span className="renew-style-26">Tickets Reloaded</span>
+            <span className="renew-style-27">
+              <span className="renew-style-28"></span>
               {passData?.totalLimit} Movies
             </span>
           </div>
         </div>
 
         {error && (
-          <div style={{ color: '#fca5a5', marginBottom: '1.5rem', padding: '1rem', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '12px', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div className="renew-style-29">
             <span>⚠️</span> {error}
           </div>
         )}
@@ -217,7 +217,7 @@ export default function RenewPage() {
         >
           {processing ? (
             <>
-              <div style={{ width: '20px', height: '20px', border: '3px solid rgba(255,255,255,0.2)', borderTopColor: 'white', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
+              <div className="renew-style-35" />
               Connecting...
             </>
           ) : (
@@ -228,7 +228,7 @@ export default function RenewPage() {
           )}
         </button>
         
-        <div style={{ textAlign: 'center', marginTop: '1.5rem', opacity: 0.5, fontSize: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+        <div className="renew-style-30">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
           Secured by Razorpay
         </div>

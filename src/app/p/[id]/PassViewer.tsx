@@ -318,11 +318,11 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
   }, []);
 
   return (
-    <div className="container" style={{ backgroundColor: '#020617', color: '#ffffff', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem 1rem' }}>
+    <div className="container passviewer-style-1">
       
       
 
-      <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontWeight: 'bold', letterSpacing: '1px', textTransform: 'uppercase', fontSize: '0.8rem' }}>
+      <p className="passviewer-style-2">
         Tap the card to flip
       </p>
       
@@ -380,33 +380,33 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
               padding: '2rem'
             }}>
               {/* Left Column */}
-              <div style={{ flex: '1.8', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingRight: '2rem' }}>
+              <div className="passviewer-style-3">
                 
                 {/* Header (Logo + Text) */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div className="passviewer-style-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/fusion-logo-transparent.png" alt="Logo" style={{ height: '70px', objectFit: 'contain' }} />
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ color: '#fbbf24', fontSize: '1.2rem', fontWeight: '800', letterSpacing: '2px', lineHeight: '1.1' }}>MONTHLY PASS</span>
-                    <span style={{ color: '#9ca3af', fontSize: '0.7rem', fontWeight: '600', letterSpacing: '1px' }}>EXCLUSIVE VIP PASS</span>
+                  <img src="/fusion-logo-transparent.png" alt="Logo" className="passviewer-style-55" />
+                  <div className="passviewer-style-5">
+                    <span className="passviewer-style-6">MONTHLY PASS</span>
+                    <span className="passviewer-style-7">EXCLUSIVE VIP PASS</span>
                   </div>
                 </div>
 
                 {/* Center (Big 4 + Text) */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginTop: '1rem' }}>
-                  <span style={{ color: '#fbbf24', fontSize: '6rem', fontWeight: '900', lineHeight: '1', textShadow: '0 4px 15px rgba(251,191,36,0.3)' }}>
+                <div className="passviewer-style-8">
+                  <span className="passviewer-style-9">
                     {pass.totalLimit}
                   </span>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '1.4rem', fontWeight: '800', letterSpacing: '1px' }}>MOVIES</span>
-                    <span style={{ fontSize: '1rem', color: '#9ca3af', fontWeight: '500' }}>PER MONTH</span>
+                  <div className="passviewer-style-10">
+                    <span className="passviewer-style-11">MOVIES</span>
+                    <span className="passviewer-style-12">PER MONTH</span>
                   </div>
                 </div>
 
                 {/* Footer (Valid Thru) */}
-                <div style={{ display: 'flex', flexDirection: 'column', marginTop: '1rem' }}>
-                  <span style={{ color: '#fbbf24', fontSize: '0.65rem', fontWeight: '700', letterSpacing: '1px' }}>VALID THRU</span>
-                  <span style={{ fontSize: '1.1rem', fontWeight: '600', letterSpacing: '1px' }}>
+                <div className="passviewer-style-13">
+                  <span className="passviewer-style-14">VALID THRU</span>
+                  <span className="passviewer-style-15">
                     {expiresAt ? expiresAt.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'N/A'}
                   </span>
                 </div>
@@ -414,21 +414,21 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
               </div>
 
               {/* Vertical Divider */}
-              <div style={{ width: '1px', background: 'rgba(255,255,255,0.1)', margin: '0.5rem 0' }}></div>
+              <div className="passviewer-style-16"></div>
 
               {/* Right Column */}
-              <div style={{ flex: '1', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingLeft: '2rem' }}>
+              <div className="passviewer-style-17">
                 
                 {/* Header (Pass Holder) */}
-                <div style={{ display: 'flex', flexDirection: 'column', marginTop: '0.5rem' }}>
-                  <span style={{ color: '#9ca3af', fontSize: '0.65rem', fontWeight: '600', letterSpacing: '1px', marginBottom: '0.3rem' }}>PASS HOLDER</span>
-                  <span style={{ fontSize: '1.6rem', fontWeight: '800', lineHeight: '1.2', textTransform: 'uppercase', wordBreak: 'break-word' }}>
+                <div className="passviewer-style-18">
+                  <span className="passviewer-style-19">PASS HOLDER</span>
+                  <span className="passviewer-style-20">
                     {pass.name}
                   </span>
                 </div>
 
                 {/* Footer (ID Badge) */}
-                <div style={{ background: '#fbbf24', color: '#000', padding: '0.5rem 1rem', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', marginTop: '1rem', fontWeight: '800', letterSpacing: '1px', fontSize: '0.9rem' }}>
+                <div className="passviewer-style-21">
                   ID: {pass.id.split('-')[0].toUpperCase()}
                 </div>
 
@@ -454,56 +454,56 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
               padding: '1.5rem 2rem'
             }}>
               {/* Tap to flip hint */}
-              <div style={{ textAlign: 'center', color: '#9ca3af', fontSize: '0.6rem', fontWeight: '600', letterSpacing: '2px', marginBottom: '1rem' }}>
+              <div className="passviewer-style-22">
                 TAP THE CARD TO FLIP
               </div>
 
               {/* Main Content Area */}
-              <div style={{ display: 'flex', flex: 1, gap: '2rem' }}>
+              <div className="passviewer-style-23">
                 
                 {/* Left: QR Code */}
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ background: '#fff', padding: '0.5rem', borderRadius: '12px' }}>
+                <div className="passviewer-style-24">
+                  <div className="passviewer-style-25">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={pass.qrCodeUrl} alt="QR Code" style={{ width: '120px', height: '120px', display: 'block' }} />
+                    <img src={pass.qrCodeUrl} alt="QR Code" className="passviewer-style-56" />
                   </div>
                 </div>
 
                 {/* Middle: Details */}
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <div className="passviewer-style-26">
                   
                   {/* Tickets Left */}
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '0.3rem' }}>
-                      <span style={{ fontSize: '0.7rem', color: '#fbbf24', fontWeight: '600', letterSpacing: '1px' }}>TICKETS LEFT</span>
-                      <span style={{ fontSize: '0.9rem', color: '#fbbf24', fontWeight: '700' }}>{pass.usesLeft} / {pass.totalLimit}</span>
+                  <div className="passviewer-style-27">
+                    <div className="passviewer-style-28">
+                      <span className="passviewer-style-29">TICKETS LEFT</span>
+                      <span className="passviewer-style-30">{pass.usesLeft} / {pass.totalLimit}</span>
                     </div>
-                    <div style={{ height: '4px', background: 'rgba(255,255,255,0.1)', borderRadius: '2px', overflow: 'hidden' }}>
+                    <div className="passviewer-style-31">
                       <div style={{ height: '100%', width: `${Math.min(100, Math.max(0, (pass.usesLeft / pass.totalLimit) * 100))}%`, background: '#fbbf24', borderRadius: '2px' }}></div>
                     </div>
                   </div>
 
                   {/* Valid Thru */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.7rem', color: '#fbbf24', fontWeight: '600', letterSpacing: '1px' }}>VALID THRU</span>
-                    <span style={{ fontSize: '0.8rem', fontWeight: '600' }}>
+                  <div className="passviewer-style-32">
+                    <span className="passviewer-style-33">VALID THRU</span>
+                    <span className="passviewer-style-34">
                       {expiresAt ? expiresAt.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'N/A'}
                     </span>
                   </div>
 
-                  <div style={{ height: '1px', background: 'rgba(255,255,255,0.1)' }}></div>
+                  <div className="passviewer-style-35"></div>
 
                   {/* Recent Activity */}
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '0.7rem', color: '#fbbf24', fontWeight: '600', letterSpacing: '1px', marginBottom: '0.3rem' }}>RECENT ACTIVITY</span>
+                  <div className="passviewer-style-36">
+                    <span className="passviewer-style-37">RECENT ACTIVITY</span>
                     {(!pass.usageLogs || pass.usageLogs.length === 0) ? (
-                      <span style={{ fontSize: '0.7rem', color: '#9ca3af' }}>No activity recorded</span>
+                      <span className="passviewer-style-38">No activity recorded</span>
                     ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                      <div className="passviewer-style-39">
                         {pass.usageLogs.slice(0, 2).map((log: any) => (
-                          <div key={log.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#e5e7eb' }}>
+                          <div key={log.id} className="passviewer-style-40">
                             <span>{log.movieName || 'Movie Scan'}</span>
-                            <span style={{ color: '#9ca3af' }}>{new Date(log.usedAt).toLocaleDateString()}</span>
+                            <span className="passviewer-style-41">{new Date(log.usedAt).toLocaleDateString()}</span>
                           </div>
                         ))}
                       </div>
@@ -512,16 +512,8 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                 </div>
 
                 {/* Right: Vertical Signature */}
-                <div style={{ width: '30px', display: 'flex', justifyContent: 'center', alignItems: 'center', borderLeft: '1px solid rgba(255,255,255,0.1)' }}>
-                  <span style={{ 
-                    fontFamily: "'Inter', sans-serif", 
-                    fontSize: '1rem', 
-                    fontWeight: '700',
-                    color: '#9ca3af',
-                    whiteSpace: 'nowrap',
-                    letterSpacing: '2px',
-                    transform: 'rotate(-90deg)', // text reads from bottom to top
-                  }}>
+                <div className="passviewer-style-42">
+                  <span className="passviewer-style-43">
                     {pass.name.toUpperCase()}
                   </span>
                 </div>
@@ -529,13 +521,13 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
               </div>
 
               {/* Bottom: Terms */}
-              <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-                <span style={{ fontSize: '0.65rem', color: '#fbbf24', fontWeight: '600', letterSpacing: '1px', marginBottom: '0.4rem', display: 'block' }}>TERMS & CONDITIONS</span>
-                <ul style={{ margin: 0, padding: 0, listStyleType: 'none', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.3rem', fontSize: '0.5rem', color: '#9ca3af', lineHeight: '1.4' }}>
-                  <li><strong style={{color:'#fff'}}>1.</strong> One booking per screening.</li>
-                  <li><strong style={{color:'#fff'}}>2.</strong> Non-transferable and non-refundable.</li>
-                  <li><strong style={{color:'#fff'}}>3.</strong> Fusion Cinemas reserves the right to revoke misuse without refund.</li>
-                  <li><strong style={{color:'#fff'}}>4.</strong> Unused movie credits expire at month-end and do not roll over.</li>
+              <div className="passviewer-style-44">
+                <span className="passviewer-style-45">TERMS & CONDITIONS</span>
+                <ul className="passviewer-style-46">
+                  <li><strong className="passviewer-style-47">1.</strong> One booking per screening.</li>
+                  <li><strong className="passviewer-style-48">2.</strong> Non-transferable and non-refundable.</li>
+                  <li><strong className="passviewer-style-49">3.</strong> Fusion Cinemas reserves the right to revoke misuse without refund.</li>
+                  <li><strong className="passviewer-style-50">4.</strong> Unused movie credits expire at month-end and do not roll over.</li>
                 </ul>
               </div>
 
@@ -546,12 +538,12 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
         </div>
       </div>
 
-      {error && <div style={{ color: '#ef4444', marginBottom: '1rem', fontWeight: 'bold' }}>{error}</div>}
+      {error && <div className="passviewer-style-51">{error}</div>}
 
       {/* Action Buttons (Outside Card) */}
-      <div style={{ display: 'flex', gap: '1rem', width: '100%', maxWidth: '650px', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' }}>
+      <div className="passviewer-style-52">
         {needsRenewal ? (
-          <button className="btn" onClick={handleRenew} disabled={renewing} style={{ flex: '1 1 100%', padding: '1rem', fontSize: '1.1rem', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', color: '#fff', borderRadius: '16px', fontWeight: '900', border: 'none',  textTransform: 'uppercase', letterSpacing: '2px', marginBottom: '0.5rem' }}>
+          <button className="btn passviewer-style-53" onClick={handleRenew} disabled={renewing}>
             {renewing ? 'Processing...' : '🔄 Renew Pass for Next Month'}
           </button>
         ) : null}
@@ -559,7 +551,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
         <button className="btn" onClick={handleDownload} disabled={downloading || isExpired} style={{ flex: '1 1 250px', padding: '1rem', fontSize: '1rem', background: isExpired ? '#374151' : 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)', color: isExpired ? '#9ca3af' : '#000', borderRadius: '16px', fontWeight: '800', border: 'none', boxShadow: isExpired ? 'none' : '0 4px 15px rgba(217, 119, 6, 0.4)', textTransform: 'uppercase', letterSpacing: '1px' }}>
           {downloading ? 'Generating...' : '↓ Save Pass to Phone'}
         </button>
-        <button className="btn" onClick={handleNativeShare} style={{ flex: '1 1 250px', padding: '1rem', fontSize: '1rem', background: 'rgba(255,255,255,0.05)', color: '#ffffff', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1px' }}>
+        <button className="btn passviewer-style-54" onClick={handleNativeShare}>
           🔗 Share VIP Link
         </button>
       </div>

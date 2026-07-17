@@ -74,30 +74,29 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#020617', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f8fafc', padding: '1rem', fontFamily: "'Inter', sans-serif" }}>
-      <div style={{ maxWidth: '400px', width: '100%', background: 'rgba(30, 41, 59, 0.5)', padding: '2.5rem', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.05)', boxShadow: '0 20px 40px rgba(0,0,0,0.5)', backdropFilter: 'blur(10px)' }}>
+    <div className="forgot-password-style-1">
+      <div className="forgot-password-style-2">
         
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: '800', marginBottom: '0.5rem' }}>Forgot Password</h1>
-          <p style={{ color: '#94a3b8', fontSize: '0.9rem' }}>
+        <div className="forgot-password-style-3">
+          <h1 className="forgot-password-style-4">Forgot Password</h1>
+          <p className="forgot-password-style-5">
             {step === 'REQUEST' ? 'Enter your email to receive a secure reset code.' : 'Enter the 6-digit code sent to your email.'}
           </p>
         </div>
 
-        {error && <div style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444', padding: '0.75rem', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.9rem', textAlign: 'center' }}>{error}</div>}
-        {success && <div style={{ background: 'rgba(16,185,129,0.1)', color: '#10b981', padding: '0.75rem', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.9rem', textAlign: 'center' }}>{success}</div>}
+        {error && <div className="forgot-password-style-6">{error}</div>}
+        {success && <div className="forgot-password-style-7">{success}</div>}
 
         {step === 'REQUEST' ? (
-          <form onSubmit={handleRequestOtp} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <form onSubmit={handleRequestOtp} className="forgot-password-style-8">
             <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '0.5rem', fontWeight: '500' }}>Email Address</label>
+              <label className="forgot-password-style-9">Email Address</label>
               <input 
                 type="email" 
-                className="ux-input"
+                className="ux-input forgot-password-style-15"
                 placeholder="cashier@cinema.com" 
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
                 disabled={loading}
               />
             </div>
@@ -106,29 +105,27 @@ export default function ForgotPasswordPage() {
             </button>
           </form>
         ) : (
-          <form onSubmit={handleVerifyReset} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <form onSubmit={handleVerifyReset} className="forgot-password-style-10">
             <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '0.5rem', fontWeight: '500' }}>6-Digit OTP</label>
+              <label className="forgot-password-style-11">6-Digit OTP</label>
               <input 
                 type="text" 
-                className="ux-input"
+                className="ux-input forgot-password-style-16"
                 placeholder="e.g. 123456" 
                 value={otp}
                 onChange={e => setOtp(e.target.value)}
-                style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none', letterSpacing: '2px', textAlign: 'center', fontSize: '1.2rem' }}
                 maxLength={6}
                 disabled={loading}
               />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '0.5rem', fontWeight: '500' }}>New Password</label>
+              <label className="forgot-password-style-12">New Password</label>
               <input 
                 type="password" 
-                className="ux-input"
+                className="ux-input forgot-password-style-17"
                 placeholder="Enter new password" 
                 value={newPassword}
                 onChange={e => setNewPassword(e.target.value)}
-                style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
                 disabled={loading}
               />
             </div>
@@ -138,8 +135,8 @@ export default function ForgotPasswordPage() {
           </form>
         )}
 
-        <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-          <a href="/login" style={{ color: '#94a3b8', fontSize: '0.85rem', textDecoration: 'none', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '2px' }}>
+        <div className="forgot-password-style-13">
+          <a href="/login" className="forgot-password-style-14">
             Back to Login
           </a>
         </div>

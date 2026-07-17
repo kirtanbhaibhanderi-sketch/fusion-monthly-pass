@@ -71,11 +71,19 @@ test.describe.serial('E2E Role-Based Functional Testing', () => {
     // 2. Owner should NOT see the Add Branch form
     await page.click('button:has-text("Admin Dashboard")');
     await expect(page).toHaveURL('/admin');
+    
+    // Wait for the stats API to load and the role to update to OWNER
+    await expect(page.locator('text=🎬 CINEMA HQ')).toBeVisible({ timeout: 15000 });
+    
+    // Navigate to Locations tab
+    await page.click('button:has-text("Locations & Staff")');
+    await expect(page.locator('text=Locations & Staff Management')).toBeVisible();
+
     await expect(page.locator('input[placeholder="Add New Cinema Branch..."]')).not.toBeVisible();
     
     // 3. Create Cashier using the new Staff Management UI
     try {
-      await page.waitForSelector('text="Staff Directory"', { timeout: 10000 });
+      await page.waitForSelector('text=Staff Directory', { timeout: 10000 });
       await page.fill('input[placeholder="Username"]', `cashier_${cinemaId}`);
     } catch (e) {
       const html = await page.content();
@@ -84,7 +92,7 @@ test.describe.serial('E2E Role-Based Functional Testing', () => {
     }
     await page.fill('input[placeholder="Username"]', `cashier_${cinemaId}`);
     await page.fill('input[placeholder="Password"]', 'password123');
-    await page.fill('input[placeholder="Email (for password reset)"]', `test@test.com`);
+    await page.fill('input[placeholder="Email (for password reset)"]', `cashier_${cinemaId}@test.com`);
     
     await page.click('button:has-text("Create Staff Account")');
     await expect(page.locator(`text=cashier_${cinemaId}`).first()).toBeVisible();
@@ -174,7 +182,16 @@ test.describe.serial('E2E Role-Based Functional Testing', () => {
     
     // 3. Mark as Used
     await expect(page.locator('text=Pass Valid!')).toBeVisible();
-    await page.fill('input[placeholder="e.g. Avengers: Endgame"]', 'Deadpool & Wolverine');
+    const movieSelect = page.locator('select').first();
+    if (await movieSelect.isVisible()) {
+      // Just accept the default selected option or select the first one
+      const options = await movieSelect.locator('option').allInnerTexts();
+      if (options.length > 0) {
+        await movieSelect.selectOption(options[0]);
+      }
+    } else {
+      await page.fill('input[placeholder="e.g. Avengers: Endgame"]', 'Deadpool & Wolverine');
+    }
     await page.fill('input[type="time"]', '19:30');
     await page.click('button:has-text("Deduct 1 Use")');
 

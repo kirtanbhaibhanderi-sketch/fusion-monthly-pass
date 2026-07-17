@@ -1,0 +1,322 @@
+
+> monthly-pass@0.1.0 lint
+> eslint
+
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\check-key.js
+  1:15  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\create_pass.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\delete-test-pass.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\delete.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\e2e-tests\app.spec.ts
+  1:29  warning  'Page' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\fetch.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\find-pwd.js
+  1:12  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\fix-test-data.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  2:16  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\fix_backdrop.js
+  1:12  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\flatten_3d.js
+  1:12  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\get-pass.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\get-users.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\get_pass.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\get_valid_pass.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\inject_razorpay.js
+  1:12  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\prisma\seed.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  2:16  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\remove-bg.js
+  1:14  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\remove_bg.js
+  1:15  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  2:14  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\reset-passwords.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  2:16  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\scratch_check_staff.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\scratch_check_unassigned.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\scratch_clean_orphans.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\scratch_delete_cinemas.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\scratch_delete_unassigned.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\scratch_list_cinemas.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\screenshot.js
+  1:22  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\scripts\extract_css.js
+  1:33  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  2:12  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  3:14  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\scripts\get_admin.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\scripts\reset_admin.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  2:16  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\scripts\reset_cashier.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  2:16  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\scripts\test_hash.js
+  1:16  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\admin\page.tsx
+   13:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   14:52  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   15:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   20:38  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   25:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  168:14  warning  'err' is defined but never used           @typescript-eslint/no-unused-vars
+  232:14  warning  'err' is defined but never used           @typescript-eslint/no-unused-vars
+  316:14  warning  'err' is defined but never used           @typescript-eslint/no-unused-vars
+  507:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  646:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\admin\staff\route.ts
+  30:12  warning  'error' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\auth\reset-password\route.ts
+  38:14  warning  'jwtError' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\auth\send-otp\route.ts
+  35:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\auth\verify-otp\route.ts
+  34:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\cinema\[id]\settings\route.ts
+  13:12  warning  'error' is defined but never used         @typescript-eslint/no-unused-vars
+  33:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\pass\[id]\renew-verify\route.ts
+  67:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\pass\[id]\renew\route.ts
+  66:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\pass\create\route.ts
+  139:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\razorpay\create-order\route.ts
+   5:7   warning  'prisma' is assigned a value but never used    @typescript-eslint/no-unused-vars
+   9:39  warning  'cinemaId' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  46:19  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\razorpay\order\route.ts
+  3:10  warning  'prisma' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\razorpay\verify\route.ts
+  89:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\card-test\page.tsx
+  11:20  error  React Hook "React.useMemo" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  react-hooks/rules-of-hooks
+  18:25  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\card-test\page.tsx:18:25
+  16 |     usesLeft: 2,
+  17 |     createdAt: new Date().toISOString(),
+> 18 |     expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days from now
+     |                         ^^^^^^^^^^ Cannot call impure function
+  19 |     usageLogs: [
+  20 |       { id: '1', movieName: 'Inception', showTime: '19:30', usedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString() },
+  21 |       { id: '2', movieName: 'Interstellar', showTime: '21:00', usedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString() }                  react-hooks/purity
+  20:78  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\card-test\page.tsx:20:78
+  18 |     expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days from now
+  19 |     usageLogs: [
+> 20 |       { id: '1', movieName: 'Inception', showTime: '19:30', usedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString() },
+     |                                                                              ^^^^^^^^^^ Cannot call impure function
+  21 |       { id: '2', movieName: 'Interstellar', showTime: '21:00', usedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString() }
+  22 |     ],
+  23 |     cinema: {  react-hooks/purity
+  21:81  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\card-test\page.tsx:21:81
+  19 |     usageLogs: [
+  20 |       { id: '1', movieName: 'Inception', showTime: '19:30', usedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString() },
+> 21 |       { id: '2', movieName: 'Interstellar', showTime: '21:00', usedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString() }
+     |                                                                                 ^^^^^^^^^^ Cannot call impure function
+  22 |     ],
+  23 |     cinema: {
+  24 |       name: 'Fusion Cinemas',                                                                   react-hooks/purity
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\cashier\Scanner.tsx
+   31:16  warning  'e' is defined but never used             @typescript-eslint/no-unused-vars
+   85:16  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  104:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\cashier\page.tsx
+   19:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   44:38  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   47:54  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   51:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:14  warning  'err' is defined but never used           @typescript-eslint/no-unused-vars
+  248:14  warning  'err' is defined but never used           @typescript-eslint/no-unused-vars
+  275:14  warning  'err' is defined but never used           @typescript-eslint/no-unused-vars
+  301:14  warning  'err' is defined but never used           @typescript-eslint/no-unused-vars
+  322:14  warning  'err' is defined but never used           @typescript-eslint/no-unused-vars
+  403:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  446:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  805:42  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\forgot-password\page.tsx
+  38:14  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+  70:14  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\my-pass\page.tsx
+  35:14  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\p\[id]\PassViewer.tsx
+    6:69  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+    7:9   warning  'cardRef' is assigned a value but never used  @typescript-eslint/no-unused-vars
+   73:16  warning  'e' is defined but never used                 @typescript-eslint/no-unused-vars
+  187:20  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  225:44  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  235:23  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  239:34  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  240:52  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  245:19  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  268:19  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+  503:63  warning  Unexpected any. Specify a different type      @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\p\[id]\renew\page.tsx
+   16:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   17:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   42:14  warning  'err' is defined but never used           @typescript-eslint/no-unused-vars
+   61:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   83:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   96:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   97:52  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  103:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\page.tsx
+    5:8   warning  'Script' is defined but never used                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+    9:15  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+   36:44  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  124:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  150:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  191:44  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  212:25  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  229:53  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  233:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  260:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  277:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\scan\ScanAction.tsx
+  6:46  warning  'usesLeft' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\scan\ScanFeedback.tsx
+  12:69  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\scan\page.tsx
+   77:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  137:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\lib\customerAuth.ts
+  22:12  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+  55:12  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\lib\email.ts
+   72:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  118:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  209:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  270:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\strip_css.js
+  1:12  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\sync-env.js
+   1:12  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   2:22  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  31:18  warning  'e' is defined but never used            @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\sync-smtp.js
+   1:22  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  13:14  warning  'e' is defined but never used            @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\test-live-email.js
+  1:15  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\test_download.js
+  1:22  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  2:7   warning  'fs' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  2:12  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  3:14  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  4:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\test_exhaust_pass.js
+  1:26  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\test_loop.js
+  1:22  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\test_renewal.js
+  1:26  warning  A `require()` style import is forbidden      @typescript-eslint/no-require-imports
+  3:7   warning  'crypto' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  3:16  warning  A `require()` style import is forbidden      @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\tests\responsive\visual.spec.ts
+  14:68  warning  'page' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\tests\roles\integration.spec.ts
+   90:7   warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  124:30  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\update_env.js
+   1:22  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   7:12  warning  'e' is defined but never used            @typescript-eslint/no-unused-vars
+  14:12  warning  'e' is defined but never used            @typescript-eslint/no-unused-vars
+
+✖ 148 problems (4 errors, 144 warnings)
+

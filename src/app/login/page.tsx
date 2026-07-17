@@ -72,55 +72,53 @@ function LoginForm() {
   };
 
   if (settingsLoading) {
-    return <div style={{ color: 'white' }}>Loading Login Portal...</div>;
+    return <div className="login-style-1">Loading Login Portal...</div>;
   }
 
   return (
-    <div className="container flex-center flex-col" style={{ backgroundColor: '#0a0a0a', minHeight: '100vh' }}>
+    <div className="container flex-center flex-col login-style-2">
       <style dangerouslySetInnerHTML={{__html: `
         .ux-input { transition: all 0.2s; padding: 1rem; border-radius: 12px; outline: none; width: 100%; }
         .ux-input:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2) !important; }
       `}} />
-      <div className="glass-panel animate-fade-in" style={{ maxWidth: '400px', width: '100%', textAlign: 'center', background: 'rgba(255, 255, 255, 0.05)' }}>
+      <div className="glass-panel animate-fade-in login-style-3">
         
-        <h2 className="title" style={{ color: '#ffffff' }}>
+        <h2 className="title login-style-4">
           {settings.cinemaName ? `${settings.cinemaName} Staff` : 'Staff Login'}
         </h2>
         
         <p className="subtitle">Enter your credentials to continue</p>
       
-      {error && <div className="text-center mb-2" style={{ color: '#ef4444' }}>{error}</div>}
+      {error && <div className="text-center mb-2 login-style-5">{error}</div>}
 
       <form onSubmit={handleLogin}>
         <div className="input-group mb-2 text-left">
-          <label htmlFor="username" className="mb-1" style={{ color: '#ffffff', display: 'block' }}>Username</label>
+          <label htmlFor="username" className="mb-1 login-style-6">Username</label>
           <input 
-            className="ux-input"
+            className="ux-input login-style-12"
             type="text" 
             id="username"
             value={username} 
             onChange={(e) => setUsername(e.target.value)} 
-            placeholder="admin or cashier" 
-            style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }}
+            placeholder="admin or cashier"
             autoFocus
           />
         </div>
         <div className="input-group mb-3 text-left">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
-            <label htmlFor="password" style={{ color: '#ffffff' }}>Password</label>
-            <a href="/forgot-password" style={{ fontSize: '0.8rem', color: 'var(--primary)', textDecoration: 'none' }}>Forgot Password?</a>
+          <div className="login-style-7">
+            <label htmlFor="password" className="login-style-8">Password</label>
+            <a href="/forgot-password" className="login-style-9">Forgot Password?</a>
           </div>
           <input 
-            className="ux-input"
+            className="ux-input login-style-13"
             type="password" 
             id="password"
             value={password} 
             onChange={(e) => setPassword(e.target.value)} 
-            placeholder="••••••••" 
-            style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }}
+            placeholder="••••••••"
           />
         </div>
-        <button type="submit" className="btn w-full mt-2" style={{ background: 'var(--primary)', color: '#000' }} disabled={loading}>
+        <button type="submit" className="btn w-full mt-2 login-style-10" disabled={loading}>
           {loading ? 'Authenticating...' : 'Sign In'}
         </button>
       </form>
@@ -131,7 +129,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="glass-panel" style={{ padding: '2rem', textAlign: 'center', color: 'white', marginTop: '20vh' }}>Loading Login Portal...</div>}>
+    <Suspense fallback={<div className="glass-panel login-style-11">Loading Login Portal...</div>}>
       <LoginForm />
     </Suspense>
   );

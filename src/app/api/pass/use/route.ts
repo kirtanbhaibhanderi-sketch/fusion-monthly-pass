@@ -81,9 +81,11 @@ export async function POST(req: Request) {
     const remainingUses = pass.usesLeft - 1;
     
     // 1. ALWAYS send the regular Usage Email (Greeting)
-    sendPassUsageEmail(pass.email, pass.name, cinemaName, movieName || '').catch(err => {
+    try {
+      await sendPassUsageEmail(pass.email, pass.name, cinemaName, movieName || '');
+    } catch (err) {
       console.error('Failed to send pass usage email:', err);
-    });
+    }
 
     // 2. If it's the last use, ALSO send the Renewal Prompt Email
     if (remainingUses === 0) {
@@ -93,9 +95,11 @@ export async function POST(req: Request) {
       const publicUrl = `${baseUrl}/p/${pass.id}`;
       
       const { sendRenewalPromptEmail } = await import('@/lib/email');
-      sendRenewalPromptEmail(pass.email, pass.name, cinemaName, pass.id, publicUrl).catch(err => {
+      try {
+        await sendRenewalPromptEmail(pass.email, pass.name, cinemaName, pass.id, publicUrl);
+      } catch (err) {
         console.error('Failed to send renewal prompt email:', err);
-      });
+      }
     }
 
 

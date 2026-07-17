@@ -265,98 +265,89 @@ function CheckoutContent() {
 
   return (
     <main 
-      className="container relative" 
-      style={{ 
-        backgroundColor: '#0a0a0a',
-        color: '#ffffff',
-        minHeight: '100vh', 
-        paddingTop: '2rem', 
-        paddingBottom: '2rem',
-        backgroundPosition: 'center',
-        backgroundImage: 'none'
-      }}
+      className="container relative app-style-1"
     >
       <style dangerouslySetInnerHTML={{__html: `
         .ux-input { transition: all 0.2s; padding: 1rem; border-radius: 12px; outline: none; width: 100%; margin-top: 0.5rem; }
         .ux-input:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2) !important; }
       `}} />
       {/* Top Left Header / Brand */}
-      <div className="brand-header" style={{ position: 'absolute', top: '1.5rem', left: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', zIndex: 50 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <img src="/fusion-logo-transparent.png" alt="Logo" style={{ height: '40px', objectFit: 'contain' }} />
+      <div className="brand-header app-style-2">
+        <div className="app-style-3">
+          <img src="/fusion-logo-transparent.png" alt="Logo" className="app-style-73" />
           {settings.cinemaName && (
-            <h2 style={{ margin: 0, fontSize: '1.8rem', fontWeight: '900', letterSpacing: '-0.5px', color: '#ffffff', textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>
+            <h2 className="app-style-4">
               {settings.cinemaName}
             </h2>
           )}
         </div>
       </div>
       
-      <div style={{ paddingTop: '2rem', width: '100%' }}>
+      <div className="app-style-5">
       {step < 3 ? (
         <div className="responsive-grid w-full">
-          {error && <div style={{ color: '#ef4444', marginBottom: '1rem' }}>{error}</div>}
+          {error && <div className="app-style-6">{error}</div>}
           {/* Left Column: Hero Info */}
-          <div className="hero-section animate-fade-in" style={{ animationDelay: '0.1s' }}>
+          <div className="hero-section animate-fade-in app-style-7">
             
             {settings.address && (
-              <div style={{ marginBottom: '1rem' }}>
+              <div className="app-style-8">
                 {settings.googleMapsUrl ? (
-                  <a href={settings.googleMapsUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.9rem', color: '#9ca3af', textDecoration: 'underline', textUnderlineOffset: '4px', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                  <a href={settings.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="app-style-9">
                     🗺️ {settings.address}
                   </a>
                 ) : (
-                  <span style={{ fontSize: '0.9rem', color: '#9ca3af' }}>{settings.address}</span>
+                  <span className="app-style-10">{settings.address}</span>
                 )}
               </div>
             )}
             
-            <h1 className="hero-title" style={{ color: '#ffffff' }}>Unlimited Cinema.<br/>One Monthly Pass.</h1>
+            <h1 className="hero-title app-style-11">Unlimited Cinema.<br/>One Monthly Pass.</h1>
             <p className="hero-subtitle">
               Experience the magic of the movies without limits. Secure your digital pass today and skip the ticket lines forever.
             </p>
             
             <ul className="hero-feature-list">
               <li className="hero-feature-item">
-                <div className="hero-feature-icon" style={{ color: '#fbbf24' }}>✓</div>
-                <span style={{ color: '#ffffff' }}>Watch up to 4 premium movies a month</span>
+                <div className="hero-feature-icon app-style-12">✓</div>
+                <span className="app-style-13">Watch up to 4 premium movies a month</span>
               </li>
               <li className="hero-feature-item">
-                <div className="hero-feature-icon" style={{ color: '#fbbf24' }}>✓</div>
-                <span style={{ color: '#ffffff' }}>Instant Digital QR Code access</span>
+                <div className="hero-feature-icon app-style-14">✓</div>
+                <span className="app-style-15">Instant Digital QR Code access</span>
               </li>
               <li className="hero-feature-item">
-                <div className="hero-feature-icon" style={{ color: '#fbbf24' }}>✓</div>
-                <span style={{ color: '#ffffff' }}>Exclusive premiere invites</span>
+                <div className="hero-feature-icon app-style-16">✓</div>
+                <span className="app-style-17">Exclusive premiere invites</span>
               </li>
             </ul>
           </div>
 
           {/* Right Column: Checkout Form */}
-          <div className="glass-panel animate-fade-in" style={{ animationDelay: '0.2s', background: 'rgba(255, 255, 255, 0.05)' }}>
+          <div className="glass-panel animate-fade-in app-style-18">
             
             {step === 1 && (
               <div>
-                <h2 className="title" style={{ color: '#ffffff' }}>Get Your Pass</h2>
-                <p className="subtitle" style={{ marginBottom: '1.5rem', fontSize: '0.95rem' }}>Create your account to continue</p>
+                <h2 className="title app-style-19">Get Your Pass</h2>
+                <p className="subtitle app-style-20">Create your account to continue</p>
 
-                {error && <div style={{ color: '#ef4444', marginBottom: '1rem', fontSize: '0.9rem' }}>{error}</div>}
+                {error && <div className="app-style-21">{error}</div>}
 
-                <div className="input-group" style={{ marginBottom: '1rem' }}>
-                  <label htmlFor="name" style={{ color: '#ffffff', display: 'block' }}>Full Name</label>
-                  <input className="ux-input" type="text" id="name" name="name" value={formData.name} onChange={handleChange} placeholder="John Doe" style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
+                <div className="input-group app-style-22">
+                  <label htmlFor="name" className="app-style-23">Full Name</label>
+                  <input className="ux-input app-style-74" type="text" id="name" name="name" value={formData.name} onChange={handleChange} placeholder="John Doe" />
                 </div>
-                <div className="input-group" style={{ marginBottom: '1rem' }}>
-                  <label htmlFor="dob" style={{ color: '#ffffff', display: 'block' }}>Date of Birth</label>
-                  <input className="ux-input" type="date" id="dob" name="dob" value={formData.dob} onChange={handleChange} style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
+                <div className="input-group app-style-24">
+                  <label htmlFor="dob" className="app-style-25">Date of Birth</label>
+                  <input className="ux-input app-style-75" type="date" id="dob" name="dob" value={formData.dob} onChange={handleChange} />
                 </div>
-                <div className="input-group" style={{ marginBottom: '1rem' }}>
-                  <label htmlFor="phone" style={{ color: '#ffffff', display: 'block' }}>Phone Number</label>
-                  <input className="ux-input" type="tel" id="phone" name="phone" value={formData.phone} onChange={handleChange} placeholder="+1 234 567 8900" style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
+                <div className="input-group app-style-26">
+                  <label htmlFor="phone" className="app-style-27">Phone Number</label>
+                  <input className="ux-input app-style-76" type="tel" id="phone" name="phone" value={formData.phone} onChange={handleChange} placeholder="+1 234 567 8900" />
                 </div>
-                <div className="input-group" style={{ marginBottom: '1.5rem' }}>
-                  <label htmlFor="email" style={{ color: '#ffffff', display: 'block' }}>Email Address</label>
-                  <input className="ux-input" type="email" id="email" name="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)' }} />
+                <div className="input-group app-style-28">
+                  <label htmlFor="email" className="app-style-29">Email Address</label>
+                  <input className="ux-input app-style-77" type="email" id="email" name="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" />
                 </div>
 
                 <button type="button" className="btn" style={{ width: '100%', marginTop: '0.5rem', background: '#fbbf24', color: '#000', opacity: loading ? 0.7 : 1 }} onClick={() => handleNext()} disabled={loading}>
@@ -367,18 +358,18 @@ function CheckoutContent() {
 
             {step === 1.5 && (
               <div>
-                <h2 className="title" style={{ color: '#ffffff' }}>Verify Your Email</h2>
-                <p className="subtitle" style={{ marginBottom: '1.5rem', fontSize: '0.95rem' }}>We sent a 6-digit code to {formData.email}</p>
+                <h2 className="title app-style-30">Verify Your Email</h2>
+                <p className="subtitle app-style-31">We sent a 6-digit code to {formData.email}</p>
 
-                {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem', fontSize: '0.9rem' }}>{error}</div>}
+                {error && <div className="app-style-32">{error}</div>}
 
-                <div className="input-group" style={{ marginBottom: '1.5rem' }}>
-                  <label htmlFor="otp" style={{ color: '#ffffff', display: 'block' }}>Verification Code</label>
-                  <input className="ux-input" type="text" id="otp" value={otpCode} onChange={(e) => setOtpCode(e.target.value)} placeholder="123456" maxLength={6} style={{ color: '#ffffff', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(128,128,128,0.3)', textAlign: 'center', fontSize: '1.5rem', letterSpacing: '8px' }} />
+                <div className="input-group app-style-33">
+                  <label htmlFor="otp" className="app-style-34">Verification Code</label>
+                  <input className="ux-input app-style-78" type="text" id="otp" value={otpCode} onChange={(e) => setOtpCode(e.target.value)} placeholder="123456" maxLength={6} />
                 </div>
 
-                <div style={{ display: 'flex', gap: '1rem' }}>
-                  <button type="button" className="btn btn-secondary" style={{ flex: 1, padding: '0.8rem' }} onClick={() => setStep(1)} disabled={loading}>
+                <div className="app-style-35">
+                  <button type="button" className="btn btn-secondary app-style-36" onClick={() => setStep(1)} disabled={loading}>
                     Back
                   </button>
                   <button type="button" className="btn" style={{ flex: 2, background: 'var(--primary)', color: '#000', opacity: loading ? 0.7 : 1 }} onClick={() => handleVerifyOtp()} disabled={loading}>
@@ -386,8 +377,8 @@ function CheckoutContent() {
                   </button>
                 </div>
                 
-                <div style={{ textAlign: 'center', marginTop: '1rem' }}>
-                  <button type="button" onClick={() => handleNext()} style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', fontSize: '0.85rem' }} disabled={loading}>
+                <div className="app-style-37">
+                  <button type="button" onClick={() => handleNext()} disabled={loading} className="app-style-38">
                     Didn&apos;t receive it? Resend Code
                   </button>
                 </div>
@@ -395,38 +386,38 @@ function CheckoutContent() {
             )}
 
             {step === 2 && (
-              <div style={{ textAlign: 'center' }}>
-                <h2 className="title" style={{ color: '#ffffff' }}>Secure Checkout</h2>
-                <p className="subtitle" style={{ marginBottom: '1.5rem' }}>Complete your purchase to get your VIP Pass</p>
+              <div className="app-style-39">
+                <h2 className="title app-style-40">Secure Checkout</h2>
+                <p className="subtitle app-style-41">Complete your purchase to get your VIP Pass</p>
                 
-                <div style={{ fontSize: '3rem', fontWeight: '800', color: 'var(--primary)', marginBottom: '0.5rem' }}>
-                  {settings.currency === 'INR' ? '₹' : '$'}{settings.price}<span style={{ fontSize: '1rem', color: '#9ca3af', fontWeight: 'normal' }}> / month</span>
+                <div className="app-style-42">
+                  {settings.currency === 'INR' ? '₹' : '$'}{settings.price}<span className="app-style-43"> / month</span>
                 </div>
 
-                <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1.5rem', borderRadius: '16px', display: 'inline-block', marginBottom: '2rem', width: '100%' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                    <span style={{ color: '#9ca3af' }}>Plan</span>
-                    <span style={{ fontWeight: 'bold', color: '#ffffff' }}>VIP Unlimited</span>
+                <div className="app-style-44">
+                  <div className="app-style-45">
+                    <span className="app-style-46">Plan</span>
+                    <span className="app-style-47">VIP Unlimited</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', alignItems: 'center' }}>
-                    <span style={{ color: '#9ca3af' }}>Valid At</span>
-                    <span style={{ fontWeight: 'bold', color: '#ffffff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <div className="app-style-48">
+                    <span className="app-style-49">Valid At</span>
+                    <span className="app-style-50">
                       {settings.cinemaName || 'All Fusion Cinemas'}
                     </span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-                    <span style={{ color: '#9ca3af' }}>Total</span>
-                    <span style={{ fontWeight: 'bold', color: 'var(--primary)' }}>{settings.currency === 'INR' ? '₹' : '$'}{settings.price}</span>
+                  <div className="app-style-51">
+                    <span className="app-style-52">Total</span>
+                    <span className="app-style-53">{settings.currency === 'INR' ? '₹' : '$'}{settings.price}</span>
                   </div>
                 </div>
                 
-                {error && <div style={{ color: 'var(--danger)', marginBottom: '1.5rem', padding: '1rem', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '8px' }}>{error}</div>}
+                {error && <div className="app-style-54">{error}</div>}
 
-                <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-                  <button className="btn btn-secondary" onClick={() => setStep(1)} style={{ flex: 1 }}>
+                <div className="app-style-55">
+                  <button className="btn btn-secondary app-style-56" onClick={() => setStep(1)}>
                     Back
                   </button>
-                  <button className="btn btn-gold" onClick={handleSubmitRequest} disabled={loading} style={{ flex: 2, padding: '1rem', fontSize: '1.1rem', background: 'var(--primary)', color: '#000' }}>
+                  <button className="btn btn-gold app-style-57" onClick={handleSubmitRequest} disabled={loading}>
                     {loading ? 'Submitting Request...' : 'Proceed to Payment'}
                   </button>
                 </div>
@@ -438,24 +429,22 @@ function CheckoutContent() {
       </div>
 
       {showPopup && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
-          <div style={{ backgroundColor: 'var(--card-bg)', padding: '2rem', borderRadius: '16px', maxWidth: '400px', width: '90%', textAlign: 'center', border: '1px solid rgba(255,255,255,0.1)' }}>
-            <h3 style={{ color: 'var(--primary-color)', fontSize: '1.5rem', marginBottom: '1rem', marginTop: 0 }}>Test Payment Window</h3>
-            <p style={{ color: '#ffffff', marginBottom: '2rem', fontSize: '0.9rem', opacity: 0.8 }}>
+        <div className="app-style-58">
+          <div className="app-style-59">
+            <h3 className="app-style-60">Test Payment Window</h3>
+            <p className="app-style-61">
               You are currently using fake Razorpay keys in Vercel. 
               Click below to simulate a successful payment and generate your VIP pass!
             </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div className="app-style-62">
               <button 
                 onClick={handleMockPayment}
-                className="btn"
-                style={{ backgroundColor: 'var(--primary-color)', color: '#000', padding: '1rem', border: 'none', borderRadius: '8px', fontWeight: 'bold', fontSize: '1rem' }}
+                className="btn app-style-63"
               >
                 Simulate Successful Payment
               </button>
               <button 
-                onClick={() => setShowPopup(false)}
-                style={{ backgroundColor: 'transparent', color: '#ffffff', padding: '0.8rem', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px' }}
+                onClick={() => setShowPopup(false)} className="app-style-64"
               >
                 Cancel
               </button>
@@ -465,13 +454,13 @@ function CheckoutContent() {
       )}
 
       {/* Legal Footer for Razorpay Compliance */}
-      <footer style={{ marginTop: '4rem', padding: '2rem 1rem', borderTop: '1px solid rgba(255,255,255,0.1)', textAlign: 'center', color: '#9ca3af', fontSize: '0.9rem' }}>
-        <div style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
-          <a href="/terms" style={{ color: '#ffffff', textDecoration: 'none' }}>Terms & Conditions</a>
-          <a href="/privacy" style={{ color: '#ffffff', textDecoration: 'none' }}>Privacy Policy</a>
-          <a href="/refund" style={{ color: '#ffffff', textDecoration: 'none' }}>Cancellation & Refund Policy</a>
-          <a href="/shipping" style={{ color: '#ffffff', textDecoration: 'none' }}>Shipping & Delivery Policy</a>
-          <a href="/contact" style={{ color: '#ffffff', textDecoration: 'none' }}>Contact Us</a>
+      <footer className="app-style-65">
+        <div className="app-style-66">
+          <a href="/terms" className="app-style-67">Terms & Conditions</a>
+          <a href="/privacy" className="app-style-68">Privacy Policy</a>
+          <a href="/refund" className="app-style-69">Cancellation & Refund Policy</a>
+          <a href="/shipping" className="app-style-70">Shipping & Delivery Policy</a>
+          <a href="/contact" className="app-style-71">Contact Us</a>
         </div>
         <p>© {new Date().getFullYear()} {settings.cinemaName}. All rights reserved.</p>
       </footer>
@@ -481,7 +470,7 @@ function CheckoutContent() {
 
 export default function Home() {
   return (
-    <Suspense fallback={<div style={{ color: 'white', padding: '2rem' }}>Loading...</div>}>
+    <Suspense fallback={<div className="app-style-72">Loading...</div>}>
       <CheckoutContent />
     </Suspense>
   );
