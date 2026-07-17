@@ -18,23 +18,23 @@ export default function AdminDashboard() {
   const [userCinemaId, setUserCinemaId] = useState('');
   
   const [staff, setStaff] = useState<any[]>([]);
-  const [newStaff, setNewStaff] = useState({ username: '', password: '', email: '', cinemaId: '', role: 'CASHIER' });
-  const [activeTab, setActiveTab] = useState('OVERVIEW'); // OVERVIEW, LOCATIONS, SETTINGS, GREETINGS
+  const [newStaff, setNewStaff] = useState({ username: '', password: '', cinemaId: '', role: 'CASHIER' });
+  const [activeTab, setActiveTab] = useState('OVERVIEW'); // OVERVIEW, LOCATIONS, SETTINGS
 
-  // Greetings State
-  const [greetings, setGreetings] = useState<any[]>([]);
-  const [newGreetingMovie, setNewGreetingMovie] = useState('');
-  const [newGreetingMessage, setNewGreetingMessage] = useState('');
   // Settings Form (Global & Cinema Specific)
   const [settings, setSettings] = useState({
     price: 449,
     currency: 'INR',
     upiId: '',
     newPin: '',
+    customBannerUrl: '',
+    customLogoUrl: '',
     whatsappNumber: '',
     address: '',
     googleMapsUrl: '',
     supportEmail: '',
+    themeColor: '#fbbf24',
+    themeStyle: 'DARK',
     cinemaName: ''
   });
 
@@ -69,10 +69,14 @@ export default function AdminDashboard() {
                    ...prev,
                    price: cinemaSettingsData.cinema.price || 449,
                    currency: cinemaSettingsData.cinema.currency || 'INR',
+                   customBannerUrl: cinemaSettingsData.cinema.customBannerUrl || '',
+                   customLogoUrl: cinemaSettingsData.cinema.customLogoUrl || '',
                    whatsappNumber: cinemaSettingsData.cinema.whatsappNumber || '',
                    address: cinemaSettingsData.cinema.address || '',
                    googleMapsUrl: cinemaSettingsData.cinema.googleMapsUrl || '',
                    supportEmail: cinemaSettingsData.cinema.supportEmail || '',
+                   themeColor: cinemaSettingsData.cinema.themeColor || '#fbbf24',
+                   themeStyle: cinemaSettingsData.cinema.themeStyle || 'DARK',
                    upiId: cinemaSettingsData.cinema.upiId || prev.upiId,
                    cinemaName: cinemaSettingsData.cinema.name || ''
                  }));
@@ -90,10 +94,6 @@ export default function AdminDashboard() {
         const settingsRes = await fetch('/api/admin/settings');
         const settingsData = await settingsRes.json();
         setSettings(prev => ({ ...prev, price: settingsData.price, currency: settingsData.currency, upiId: settingsData.upiId }));
-
-        const greetingsRes = await fetch('/api/admin/greetings');
-        const greetingsData = await greetingsRes.json();
-        if (greetingsRes.ok) setGreetings(greetingsData.greetings || []);
       } catch (err) {
         console.error(err);
       }
@@ -127,10 +127,14 @@ export default function AdminDashboard() {
           body: JSON.stringify({
             price: settings.price,
             currency: settings.currency,
+            customBannerUrl: settings.customBannerUrl,
+            customLogoUrl: settings.customLogoUrl,
             whatsappNumber: settings.whatsappNumber,
             address: settings.address,
             googleMapsUrl: settings.googleMapsUrl,
             supportEmail: settings.supportEmail,
+            themeColor: settings.themeColor,
+            themeStyle: settings.themeStyle,
             upiId: settings.upiId,
             name: settings.cinemaName
           })
@@ -152,9 +156,13 @@ export default function AdminDashboard() {
             newUpiId: settings.upiId,
             whatsappNumber: settings.whatsappNumber,
             cinemaName: settings.cinemaName,
+            customLogoUrl: settings.customLogoUrl,
+            customBannerUrl: settings.customBannerUrl,
             address: settings.address,
             supportEmail: settings.supportEmail,
-            googleMapsUrl: settings.googleMapsUrl
+            googleMapsUrl: settings.googleMapsUrl,
+            themeColor: settings.themeColor,
+            themeStyle: settings.themeStyle
           })
         });
         const data = await res.json();
@@ -235,64 +243,9 @@ export default function AdminDashboard() {
     setLoading(false);
   };
 
-  const handleAddGreeting = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newGreetingMovie || !newGreetingMessage) {
-      setError('Movie name and message are required');
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await fetch('/api/admin/greetings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ movieName: newGreetingMovie, message: newGreetingMessage })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        // Replace existing greeting for the same movie if it exists, otherwise add new
-        setGreetings(prev => {
-          const existingIndex = prev.findIndex(g => g.movieName === data.greeting.movieName);
-          if (existingIndex >= 0) {
-            const newGreetings = [...prev];
-            newGreetings[existingIndex] = data.greeting;
-            return newGreetings;
-          }
-          return [data.greeting, ...prev];
-        });
-        setNewGreetingMovie('');
-        setNewGreetingMessage('');
-        setSuccess('Greeting saved successfully!');
-      } else {
-        setError(data.error || 'Failed to save greeting');
-      }
-    } catch {
-      setError('Connection error');
-    }
-    setLoading(false);
-  };
-
-  const handleDeleteGreeting = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this greeting?')) return;
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/admin/greetings?id=${id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (res.ok) {
-        setGreetings(greetings.filter(g => g.id !== id));
-        setSuccess('Greeting deleted successfully');
-      } else {
-        setError(data.error || 'Failed to delete greeting');
-      }
-    } catch {
-      setError('Connection error');
-    }
-    setLoading(false);
-  };
-
   const handleAddStaff = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newStaff.username || !newStaff.password || !newStaff.cinemaId || !newStaff.email) {
+    if (!newStaff.username || !newStaff.password || !newStaff.cinemaId) {
       setError('All fields are required');
       return;
     }
@@ -308,7 +261,7 @@ export default function AdminDashboard() {
         // Optimistically add to staff list, we need to find the cinema name to display it
         const assignedCinema = cinemas.find(c => c.id === newStaff.cinemaId);
         setStaff([{ ...data.user, cinema: assignedCinema }, ...staff]);
-        setNewStaff({ username: '', password: '', email: '', cinemaId: userRole === 'OWNER' ? userCinemaId : (cinemas[0]?.id || ''), role: 'CASHIER' });
+        setNewStaff({ username: '', password: '', cinemaId: userRole === 'OWNER' ? userCinemaId : (cinemas[0]?.id || ''), role: 'CASHIER' });
         setSuccess('Account added successfully!');
       } else {
         setError(data.error || 'Failed to add cashier');
@@ -331,7 +284,7 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="flex admin-style-1">
+    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#020617', color: '#f8fafc', fontFamily: "'Inter', sans-serif" }}>
       <style dangerouslySetInnerHTML={{__html: `
         .sidebar-btn { transition: all 0.2s; }
         .sidebar-btn:hover { background-color: rgba(255,255,255,0.05); color: #f8fafc !important; }
@@ -344,15 +297,24 @@ export default function AdminDashboard() {
         @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
       `}} />
       {/* Sidebar Navigation */}
-      <aside className="flex flex-col admin-style-2">
-        <div className="mb-3rem admin-style-3">
-          <h2 className="admin-style-4">
+      <aside style={{ 
+        width: '280px', 
+        backgroundColor: '#0f172a', 
+        borderRight: '1px solid rgba(255,255,255,0.05)', 
+        display: 'flex', 
+        flexDirection: 'column',
+        padding: '2rem 1.5rem',
+        boxShadow: '10px 0 30px rgba(0,0,0,0.5)',
+        zIndex: 10
+      }}>
+        <div style={{ marginBottom: '3rem', paddingLeft: '0.5rem' }}>
+          <h2 style={{ color: '#fbbf24', fontSize: '1.5rem', fontWeight: '800', letterSpacing: '1px', margin: 0 }}>
             {userRole === 'OWNER' ? '🎬 CINEMA HQ' : '⚙️ FUSION ADMIN'}
           </h2>
-          <p className="mt-0-5rem admin-style-5">Management Console</p>
+          <p style={{ color: '#94a3b8', fontSize: '0.8rem', marginTop: '0.5rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Management Console</p>
         </div>
 
-        <nav className="admin-style-6">
+        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1 }}>
           <button 
             className="sidebar-btn"
             onClick={() => setActiveTab('OVERVIEW')}
@@ -391,57 +353,42 @@ export default function AdminDashboard() {
           >
             🎨 Branding & Settings
           </button>
-
-          <button 
-            className="sidebar-btn"
-            onClick={() => setActiveTab('GREETINGS')}
-            style={{ 
-              display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '12px',
-              backgroundColor: activeTab === 'GREETINGS' ? 'rgba(251, 191, 36, 0.1)' : 'transparent',
-              color: activeTab === 'GREETINGS' ? '#fbbf24' : '#cbd5e1',
-              border: 'none', cursor: 'pointer', textAlign: 'left', fontWeight: activeTab === 'GREETINGS' ? '700' : '500',
-            }}
-          >
-            ✉️ Email Greetings
-          </button>
         </nav>
 
-        <div className="admin-style-7">
-          <button className="portal-btn portal-btn-secondary admin-style-8" onClick={() => window.location.href = '/cashier'}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: 'auto' }}>
+          <button className="portal-btn portal-btn-secondary" style={{ width: '100%', padding: '1rem', fontSize: '0.9rem', justifyContent: 'center' }} onClick={() => window.location.href = '/cashier'}>
             Go to Cashier Portal
           </button>
-          <button className="portal-btn portal-btn-danger admin-style-9" onClick={handleLogout}>
+          <button className="portal-btn portal-btn-danger" style={{ width: '100%', padding: '1rem', fontSize: '0.9rem', justifyContent: 'center', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.2)' }} onClick={handleLogout}>
             Logout Securely
           </button>
         </div>
       </aside>
 
       {/* Main Content Area */}
-      <main className="admin-style-10">
+      <main style={{ flex: 1, padding: '3rem 4rem', overflowY: 'auto', position: 'relative' }}>
         
         {/* Decorative Background Glow */}
-        <div className="admin-style-11"></div>
-        <div className="admin-style-12"></div>
+        <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '50%', height: '50%', background: 'radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%)', pointerEvents: 'none', zIndex: 0 }}></div>
+        <div style={{ position: 'absolute', bottom: '-10%', left: '-10%', width: '50%', height: '50%', background: 'radial-gradient(circle, rgba(251, 191, 36, 0.1) 0%, transparent 70%)', pointerEvents: 'none', zIndex: 0 }}></div>
 
-        <div className="admin-style-13">
+        <div style={{ position: 'relative', zIndex: 1, maxWidth: '1200px', margin: '0 auto' }}>
           
-          <header className="flex-center mb-4 admin-style-14">
+          <header className="flex-center mb-4" style={{ justifyContent: 'space-between' }}>
             <div>
-              <h1 className="admin-style-15">
+              <h1 style={{ fontSize: '2.5rem', fontWeight: '800', margin: '0 0 0.5rem 0', color: '#ffffff' }}>
                 {activeTab === 'OVERVIEW' && 'Financial Overview'}
                 {activeTab === 'LOCATIONS' && 'Locations & Staff Management'}
                 {activeTab === 'SETTINGS' && 'System Configuration'}
-                {activeTab === 'GREETINGS' && 'Automated Email Greetings'}
               </h1>
-              <p className="admin-style-16">
+              <p style={{ color: '#94a3b8', fontSize: '1.1rem', margin: 0 }}>
                 {activeTab === 'OVERVIEW' && 'Real-time revenue analytics and transaction history.'}
                 {activeTab === 'LOCATIONS' && 'Manage your cinema branches and cashier accounts.'}
                 {activeTab === 'SETTINGS' && 'Customize your checkout experience and landing page.'}
-                {activeTab === 'GREETINGS' && 'Create personalized email messages for specific movies.'}
               </p>
             </div>
             {activeTab === 'OVERVIEW' && (
-              <a href="/api/admin/export" download className="portal-btn portal-btn-primary admin-style-17">
+              <a href="/api/admin/export" download className="portal-btn portal-btn-primary" style={{ padding: '0.75rem 1.5rem', borderRadius: '8px', textDecoration: 'none', boxShadow: '0 4px 14px rgba(251, 191, 36, 0.4)' }}>
                 ⬇️ Export CSV Data
               </a>
             )}
@@ -449,38 +396,38 @@ export default function AdminDashboard() {
 
           {/* OVERVIEW TAB */}
           {activeTab === 'OVERVIEW' && (
-            <div className="animate-fade-in admin-style-18">
+            <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
               
               {/* Premium Stat Cards */}
-              <div className="admin-style-19">
-                <div className="stat-card admin-style-20">
-                  <div className="admin-style-21">Total Revenue</div>
-                  <div className="admin-style-22">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
+                <div className="stat-card" style={{ background: 'linear-gradient(145deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.7) 100%)', border: '1px solid rgba(255,255,255,0.1)', padding: '2rem', borderRadius: '20px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+                  <div style={{ color: '#94a3b8', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem', fontWeight: '600' }}>Total Revenue</div>
+                  <div style={{ fontSize: '3rem', fontWeight: '900', background: 'linear-gradient(to right, #34d399, #10b981)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
                     {settings.currency === 'INR' ? '₹' : '$'}{stats.totalRevenue.toLocaleString()}
                   </div>
                 </div>
                 
-                <div className="stat-card admin-style-23">
-                  <div className="admin-style-24">Cards Sold</div>
-                  <div className="admin-style-25">
+                <div className="stat-card" style={{ background: 'linear-gradient(145deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.7) 100%)', border: '1px solid rgba(255,255,255,0.1)', padding: '2rem', borderRadius: '20px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+                  <div style={{ color: '#94a3b8', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem', fontWeight: '600' }}>Cards Sold</div>
+                  <div style={{ fontSize: '3rem', fontWeight: '900', color: '#f8fafc' }}>
                     {stats.totalCards.toLocaleString()}
                   </div>
                 </div>
 
-                <div className="stat-card admin-style-26">
-                  <div className="admin-style-27">Total Scans / Uses</div>
-                  <div className="admin-style-28">
+                <div className="stat-card" style={{ background: 'linear-gradient(145deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.7) 100%)', border: '1px solid rgba(255,255,255,0.1)', padding: '2rem', borderRadius: '20px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+                  <div style={{ color: '#94a3b8', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem', fontWeight: '600' }}>Total Scans / Uses</div>
+                  <div style={{ fontSize: '3rem', fontWeight: '900', color: '#fbbf24' }}>
                     {stats.totalUses.toLocaleString()}
                   </div>
                 </div>
               </div>
 
               {/* Chart & Ledger Grid */}
-              <div className="admin-style-29">
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2.5rem', alignItems: 'stretch' }}>
                 
-                <div className="admin-glass-panel admin-style-30">
-                  <h3 className="admin-style-31">Revenue Trend (Last 7 Days)</h3>
-                  <div className="admin-style-32">
+                <div className="admin-glass-panel" style={{ display: 'flex', flexDirection: 'column' }}>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', marginBottom: '1.5rem' }}>Revenue Trend (Last 7 Days)</h3>
+                  <div style={{ flex: 1, minHeight: '350px', minWidth: 0 }}>
                     <ResponsiveContainer width="100%" height="100%" minHeight={0} minWidth={0}>
                       <LineChart data={chartData} margin={{ top: 10, right: 10, bottom: 0, left: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
@@ -497,22 +444,22 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                <div className="admin-glass-panel admin-style-33">
-                  <h3 className="admin-style-34">Recent Transactions</h3>
-                  <div className="admin-style-35">
+                <div className="admin-glass-panel" style={{ display: 'flex', flexDirection: 'column' }}>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', marginBottom: '1.5rem' }}>Recent Transactions</h3>
+                  <div style={{ flex: 1, overflowY: 'auto', paddingRight: '0.5rem' }}>
                     {recentPasses.length === 0 ? (
-                      <div className="admin-style-36">No transactions yet.</div>
+                      <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>No transactions yet.</div>
                     ) : (
-                      <ul className="admin-style-37">
+                      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                         {recentPasses.map((pass: any) => (
-                          <li key={pass.id} className="admin-style-38">
-                            <div className="admin-style-39">
-                              <div className="admin-style-40">
+                          <li key={pass.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                              <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'rgba(251, 191, 36, 0.1)', color: '#fbbf24', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1.2rem' }}>
                                 {pass.name.charAt(0).toUpperCase()}
                               </div>
                               <div>
-                                <div className="admin-style-41">{pass.name}</div>
-                                <div className="admin-style-42">
+                                <div style={{ fontWeight: '600', color: '#f8fafc', fontSize: '0.95rem' }}>{pass.name}</div>
+                                <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.1rem' }}>
                                   {pass.cinema ? pass.cinema.name : 'Online Checkout'}
                                   {pass.razorpayPaymentId && (
                                     <span style={{ display: 'block', fontSize: '0.75rem', color: '#64748b', marginTop: '0.2rem', fontFamily: 'monospace' }}>
@@ -522,9 +469,9 @@ export default function AdminDashboard() {
                                 </div>
                               </div>
                             </div>
-                            <div className="admin-style-43">
-                              <div className="admin-style-44">+{settings.currency === 'INR' ? '₹' : '$'}{pass.pricePaid}</div>
-                              <div className="admin-style-45">{new Date(pass.createdAt).toLocaleDateString()}</div>
+                            <div style={{ textAlign: 'right' }}>
+                              <div style={{ fontWeight: '700', color: '#10b981', fontSize: '1rem' }}>+{settings.currency === 'INR' ? '₹' : '$'}{pass.pricePaid}</div>
+                              <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '0.2rem' }}>{new Date(pass.createdAt).toLocaleDateString()}</div>
                             </div>
                           </li>
                         ))}
@@ -539,22 +486,23 @@ export default function AdminDashboard() {
 
           {/* LOCATIONS & STAFF TAB */}
           {activeTab === 'LOCATIONS' && (
-            <div className="animate-fade-in admin-style-46">
+            <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
               
-              <div className="admin-style-47">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
                 <div className="admin-glass-panel">
-                  <h3 className="admin-style-48">
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     📍 Cinema Locations
                   </h3>
                   
                   {userRole === 'ADMIN' && (
-                    <form onSubmit={handleAddCinema} className="admin-style-49">
+                    <form onSubmit={handleAddCinema} style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem', padding: '1.5rem', background: 'rgba(0,0,0,0.3)', borderRadius: '16px' }}>
                       <input 
-                        className="ux-input admin-style-97"
+                        className="ux-input"
                         type="text" 
                         value={newCinemaName} 
                         onChange={(e) => setNewCinemaName(e.target.value)} 
-                        placeholder="Add New Cinema Branch..."
+                        placeholder="Add New Cinema Branch..." 
+                        style={{ flex: 1, minWidth: '250px', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
                       />
                       <button type="submit" style={{ flex: '1 1 auto', minWidth: '200px', padding: '1rem 2rem', background: '#fbbf24', color: '#000', borderRadius: '12px', fontWeight: 'bold', border: 'none', cursor: 'pointer', transition: 'all 0.2s', opacity: loading ? 0.7 : 1 }} disabled={loading}>
                         {loading ? 'Adding...' : 'Add Branch'}
@@ -562,22 +510,22 @@ export default function AdminDashboard() {
                     </form>
                   )}
 
-                  <div className="admin-style-50">
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                     {cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).length === 0 ? (
-                      <div className="admin-style-51">No cinemas registered yet.</div>
+                      <div style={{ color: '#64748b', padding: '2rem', textAlign: 'center', background: 'rgba(255,255,255,0.02)', borderRadius: '16px' }}>No cinemas registered yet.</div>
                     ) : (
                       cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).map(cinema => (
-                        <div key={cinema.id} className="admin-style-52">
-                          <div className="admin-style-53">{cinema.name}</div>
-                          <div className="admin-style-54">
-                            <button className="portal-btn portal-btn-secondary admin-style-55" onClick={() => handleCopyLink(cinema.id)}>
+                        <div key={cinema.id} style={{ padding: '1.5rem', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                          <div style={{ fontSize: '1.1rem', fontWeight: '600', color: '#f8fafc' }}>{cinema.name}</div>
+                          <div style={{ display: 'flex', gap: '0.5rem' }}>
+                            <button className="portal-btn portal-btn-secondary" style={{ flex: 1, padding: '0.75rem', fontSize: '0.8rem', background: 'rgba(255,255,255,0.05)' }} onClick={() => handleCopyLink(cinema.id)}>
                               📋 Copy Checkout Link
                             </button>
-                            <a className="portal-btn portal-btn-secondary admin-style-56" href={`https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(typeof window !== 'undefined' ? `${window.location.origin}/?cinemaId=${cinema.id}` : '')}`} target="_blank" rel="noopener noreferrer">
+                            <a className="portal-btn portal-btn-secondary" href={`https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(typeof window !== 'undefined' ? `${window.location.origin}/?cinemaId=${cinema.id}` : '')}`} target="_blank" rel="noopener noreferrer" style={{ flex: 1, padding: '0.75rem', fontSize: '0.8rem', background: 'rgba(255,255,255,0.05)', textAlign: 'center', textDecoration: 'none' }}>
                               🖨️ Print Desk QR Code
                             </a>
                             {userRole === 'ADMIN' && (
-                              <button className="portal-btn portal-btn-danger admin-style-57" onClick={() => handleDeleteCinema(cinema.id)}>
+                              <button className="portal-btn portal-btn-danger" style={{ flex: 0.3, padding: '0.75rem', fontSize: '0.8rem', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.2)' }} onClick={() => handleDeleteCinema(cinema.id)}>
                                 🗑️ Delete
                               </button>
                             )}
@@ -589,50 +537,46 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              <div className="admin-style-58">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
                 <div className="admin-glass-panel">
-                  <h3 className="admin-style-59">
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     👥 Staff Directory
                   </h3>
                   
-                  <form onSubmit={handleAddStaff} className="admin-style-60">
+                  <form onSubmit={handleAddStaff} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginBottom: '2rem', padding: '2rem', background: 'rgba(0,0,0,0.3)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
                     <div>
-                      <p className="admin-style-61">Create a new staff login credential.</p>
-                      <div className="admin-style-62">
+                      <p style={{ margin: '0 0 1.5rem 0', color: '#94a3b8', fontSize: '0.95rem', fontWeight: '500' }}>Create a new staff login credential.</p>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
                         <input 
-                          className="ux-input admin-style-98"
+                          className="ux-input"
                           type="text" 
                           value={newStaff.username} 
                           onChange={(e) => setNewStaff({...newStaff, username: e.target.value})} 
-                          placeholder="Username"
+                          placeholder="Username" 
+                          style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
                         />
                         <input 
-                          className="ux-input admin-style-99"
+                          className="ux-input"
                           type="password" 
                           value={newStaff.password} 
                           onChange={(e) => setNewStaff({...newStaff, password: e.target.value})} 
-                          placeholder="Password"
-                        />
-                        <input 
-                          className="ux-input admin-style-100"
-                          type="email" 
-                          value={newStaff.email} 
-                          onChange={(e) => setNewStaff({...newStaff, email: e.target.value})} 
-                          placeholder="Email (for password reset)"
-                          required
+                          placeholder="Password" 
+                          style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
                         />
                         <select 
-                          className="ux-input admin-style-63"
+                          className="ux-input"
                           value={newStaff.role} 
                           onChange={(e) => setNewStaff({...newStaff, role: e.target.value})}
+                          style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
                         >
                           <option value="CASHIER">Cashier</option>
                           {userRole === 'ADMIN' && <option value="OWNER">Owner</option>}
                         </select>
                         <select 
-                          className="ux-input admin-style-64"
+                          className="ux-input"
                           value={newStaff.cinemaId} 
                           onChange={(e) => setNewStaff({...newStaff, cinemaId: e.target.value})}
+                          style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
                           disabled={userRole === 'OWNER'}
                         >
                           {cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -644,21 +588,21 @@ export default function AdminDashboard() {
                     </button>
                   </form>
 
-                  <div className="admin-style-65">
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                     {staff.length === 0 ? (
-                      <div className="admin-style-66">No staff created yet.</div>
+                      <div style={{ color: '#64748b', padding: '2rem', textAlign: 'center', background: 'rgba(255,255,255,0.02)', borderRadius: '16px' }}>No staff created yet.</div>
                     ) : (
                       staff.map((member: any) => (
-                        <div key={member.id} className="admin-style-67">
+                        <div key={member.id} style={{ padding: '1rem 1.5rem', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <div>
-                            <div className="admin-style-68">
+                            <div style={{ fontWeight: '600', color: '#f8fafc', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                               {member.username} 
                               <span style={{fontSize: '0.65rem', background: member.role === 'OWNER' ? 'rgba(59, 130, 246, 0.2)' : 'rgba(16, 185, 129, 0.2)', color: member.role === 'OWNER' ? '#60a5fa' : '#34d399', padding: '4px 8px', borderRadius: '999px', letterSpacing: '1px'}}>{member.role}</span>
                             </div>
-                            <div className="admin-style-69">📍 {member.cinema?.name || 'Unassigned'}</div>
+                            <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.4rem' }}>📍 {member.cinema?.name || 'Unassigned'}</div>
                           </div>
                           <div>
-                            <button onClick={() => handleDeleteStaff(member.id)} onMouseEnter={e => e.currentTarget.style.opacity = '1'} onMouseLeave={e => e.currentTarget.style.opacity = '0.7'} title="Delete Staff Account" className="admin-style-70">
+                            <button onClick={() => handleDeleteStaff(member.id)} style={{ background: 'transparent', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '1.2rem', opacity: 0.7, transition: 'all 0.2s' }} onMouseEnter={e => e.currentTarget.style.opacity = '1'} onMouseLeave={e => e.currentTarget.style.opacity = '0.7'} title="Delete Staff Account">
                               🗑️
                             </button>
                           </div>
@@ -674,14 +618,14 @@ export default function AdminDashboard() {
 
           {/* SETTINGS TAB */}
           {activeTab === 'SETTINGS' && (
-            <div className="animate-fade-in flex-col admin-style-71">
+            <div className="animate-fade-in flex-col" style={{ gap: '2rem' }}>
               <div className="admin-glass-panel">
                 
                 <form onSubmit={handleUpdateSettings}>
                   <div className="admin-settings-grid">
                     
                     {/* General Settings Column */}
-                    <div className="flex-col admin-style-72">
+                    <div className="flex-col" style={{ gap: '0.5rem' }}>
                       <h4 className="admin-section-title">General & Financial</h4>
                       
                       <div className="admin-form-group">
@@ -691,8 +635,8 @@ export default function AdminDashboard() {
 
                       <div className="admin-form-group">
                         <label className="admin-label">Pass Price & Currency</label>
-                        <div className="flex-center admin-style-73">
-                          <select className="admin-input admin-style-74" value={settings.currency} onChange={(e) => setSettings({...settings, currency: e.target.value})}>
+                        <div className="flex-center" style={{ gap: '1rem', alignItems: 'stretch' }}>
+                          <select className="admin-input" style={{ width: '120px' }} value={settings.currency} onChange={(e) => setSettings({...settings, currency: e.target.value})}>
                             <option value="INR">INR (₹)</option>
                             <option value="USD">USD ($)</option>
                             <option value="EUR">EUR (€)</option>
@@ -704,7 +648,7 @@ export default function AdminDashboard() {
                       <div className="admin-form-group">
                         <label className="admin-label">Receiving UPI ID / Bank Tag</label>
                         <input type="text" className="admin-input" value={settings.upiId} onChange={(e) => setSettings({...settings, upiId: e.target.value})} placeholder="e.g. yourupi@bank" />
-                        <p className="admin-style-75">Used to generate the auto-pay QR code on checkout.</p>
+                        <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.8rem', color: '#64748b' }}>Used to generate the auto-pay QR code on checkout.</p>
                       </div>
 
                       <div className="admin-form-group">
@@ -719,9 +663,45 @@ export default function AdminDashboard() {
 
                     </div>
 
-                    {/* Contact Info Column */}
-                    <div className="flex-col admin-style-76">
-                      <h4 className="admin-section-title">Contact Info</h4>
+                    {/* Branding Settings Column */}
+                    <div className="flex-col" style={{ gap: '0.5rem' }}>
+                      <h4 className="admin-section-title">Brand & Aesthetics</h4>
+
+                      <div className="admin-form-group">
+                        <label className="admin-label">Brand Accent Color</label>
+                        <div className="flex-center" style={{ gap: '1rem' }}>
+                          <div style={{ padding: '0.5rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifySelf: 'center' }}>
+                            <input type="color" value={settings.themeColor} onChange={(e) => setSettings({...settings, themeColor: e.target.value})} style={{ width: '35px', height: '35px', cursor: 'pointer', padding: '0', border: 'none', background: 'transparent' }} />
+                          </div>
+                          <input type="text" className="admin-input" style={{ fontFamily: 'monospace' }} value={settings.themeColor} onChange={(e) => setSettings({...settings, themeColor: e.target.value})} />
+                        </div>
+                      </div>
+
+                      <div className="admin-form-group">
+                        <label className="admin-label">Checkout Theme Style</label>
+                        <select className="admin-input" value={settings.themeStyle} onChange={(e) => setSettings({...settings, themeStyle: e.target.value})}>
+                          <option value="DARK">Premium Dark (Recommended)</option>
+                          <option value="LIGHT">Clean Light Mode</option>
+                        </select>
+                      </div>
+
+                      <div className="admin-form-group">
+                        <label className="admin-label">Custom Logo Image URL</label>
+                        <input type="text" className="admin-input" value={settings.customLogoUrl} onChange={(e) => setSettings({...settings, customLogoUrl: e.target.value})} placeholder="https://..." />
+                        {settings.customLogoUrl && (
+                          <div className="admin-image-preview">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={settings.customLogoUrl} alt="Logo Preview" style={{ height: '40px', objectFit: 'contain' }} />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="admin-form-group">
+                        <label className="admin-label">Custom Header Banner URL</label>
+                        <input type="text" className="admin-input" value={settings.customBannerUrl} onChange={(e) => setSettings({...settings, customBannerUrl: e.target.value})} placeholder="https://..." />
+                      </div>
+
+                      <h4 className="admin-section-title" style={{ marginTop: '1rem' }}>Contact Info</h4>
 
                       <div className="admin-form-group">
                         <label className="admin-label">WhatsApp Support Number</label>
@@ -736,75 +716,12 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
-                  <div className="admin-style-77">
+                  <div style={{ marginTop: '3rem', paddingTop: '2rem', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'flex-end' }}>
                     <button type="submit" style={{ padding: '1rem 3rem', background: '#fbbf24', color: '#000', borderRadius: '12px', fontWeight: 'bold', fontSize: '1.1rem', border: 'none', cursor: 'pointer', boxShadow: '0 4px 20px rgba(251, 191, 36, 0.4)', transition: 'all 0.2s', opacity: loading ? 0.7 : 1 }} disabled={loading}>
                       {loading ? 'Saving Configuration...' : 'Save All Settings'}
                     </button>
                   </div>
                 </form>
-              </div>
-            </div>
-          )}
-
-          {/* GREETINGS TAB */}
-          {activeTab === 'GREETINGS' && (
-            <div className="animate-fade-in admin-style-78">
-              <div className="admin-glass-panel">
-                <h2 className="admin-style-79">Create New Greeting</h2>
-                <form onSubmit={handleAddGreeting} className="admin-style-80">
-                  <div>
-                    <label className="admin-style-81">Movie Name</label>
-                    <input 
-                      type="text" 
-                      className="admin-input" 
-                      placeholder="e.g. Deadpool & Wolverine (or 'default')"
-                      value={newGreetingMovie} 
-                      onChange={e => setNewGreetingMovie(e.target.value)} 
-                    />
-                  </div>
-                  <div>
-                    <label className="admin-style-82">Email Message</label>
-                    <textarea 
-                      className="admin-input admin-style-101" 
-                      placeholder="Hi {{NAME}}, time for maximum effort! You checked in at {{TIME}}."
-                      value={newGreetingMessage} 
-                      onChange={e => setNewGreetingMessage(e.target.value)}
-                      rows={4}
-                    />
-                    <div className="admin-style-83">
-                      Available tags: <code className="admin-style-84">{`{{NAME}}`}</code>, <code className="admin-style-85">{`{{MOVIE}}`}</code>, <code className="admin-style-86">{`{{TIME}}`}</code>
-                    </div>
-                  </div>
-                  <button type="submit" className="portal-btn portal-btn-primary admin-style-87" disabled={loading}>
-                    {loading ? 'Saving...' : 'Save Greeting'}
-                  </button>
-                </form>
-              </div>
-
-              <div className="admin-glass-panel">
-                <h2 className="admin-style-88">Active Greetings</h2>
-                <div className="admin-style-89">
-                  {greetings.length === 0 ? (
-                    <div className="admin-style-90">
-                      No custom greetings found. Add one above!
-                    </div>
-                  ) : (
-                    greetings.map((g) => (
-                      <div key={g.id} className="admin-style-91">
-                        <div className="admin-style-92">
-                          <div className="admin-style-93">{g.movieName}</div>
-                          <div className="admin-style-94">{g.message}</div>
-                        </div>
-                        <button 
-                          onClick={() => handleDeleteGreeting(g.id)}
-                          className="portal-btn portal-btn-danger admin-style-95"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    ))
-                  )}
-                </div>
               </div>
             </div>
           )}
@@ -815,7 +732,7 @@ export default function AdminDashboard() {
       {/* Toast Notifications */}
       {(success || error) && (
         <div style={{ position: 'fixed', bottom: '2rem', right: '2rem', zIndex: 9999, padding: '1rem 1.5rem', borderRadius: '12px', background: success ? 'rgba(16, 185, 129, 0.95)' : 'rgba(239, 68, 68, 0.95)', color: '#fff', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.2)', boxShadow: '0 10px 40px rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', gap: '0.75rem', animation: 'slideInRight 0.3s ease-out' }}>
-          {success ? '✅' : '❌'} <span className="admin-style-96">{success || error}</span>
+          {success ? '✅' : '❌'} <span style={{ fontWeight: '600' }}>{success || error}</span>
         </div>
       )}
     </div>

@@ -94,30 +94,31 @@ export default function Scanner() {
   }, [router]);
 
   return (
-    <div className="scanner-style-1">
-      <div id="qr-reader" className="scanner-style-2"></div>
+    <div style={{ width: '100%', position: 'relative' }}>
+      <div id="qr-reader" style={{ width: '100%', margin: '0 auto', borderRadius: '16px', overflow: 'hidden', border: 'none', background: 'rgba(0,0,0,0.5)', minHeight: '60vh' }}></div>
       
       {initError === 'failed' && (
-        <div className="scanner-style-3">
-          <p className="scanner-style-4">Camera access blocked by browser.</p>
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.8)', borderRadius: '16px', zIndex: 10 }}>
+          <p style={{ color: 'white', marginBottom: '1rem', fontWeight: 'bold' }}>Camera access blocked by browser.</p>
           <button 
-            onClick={() => (window as any).retryScanner()} className="scanner-style-5"
+            onClick={() => (window as any).retryScanner()} 
+            style={{ padding: '1rem 2rem', fontSize: '1.25rem', background: 'var(--primary)', color: 'white', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 4px 12px rgba(234, 179, 8, 0.4)' }}
           >
             Tap to Start Scanner
           </button>
         </div>
       )}
       
-      {error && <div className="scanner-style-6">{error}</div>}
+      {error && <div style={{ color: 'var(--danger)', marginTop: '1.5rem', fontWeight: 'bold', textAlign: 'center', background: 'rgba(239, 68, 68, 0.1)', padding: '1rem', borderRadius: '8px' }}>{error}</div>}
       
       {/* Target Reticle Overlay (Purely visual, does not restrict scan area) */}
       {!initError && (
-        <div className="scanner-style-7">
-          <div className="scanner-style-8">
-            <div className="scanner-style-9"></div>
-            <div className="scanner-style-10"></div>
-            <div className="scanner-style-11"></div>
-            <div className="scanner-style-12"></div>
+        <div style={{ pointerEvents: 'none', position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: '70%', aspectRatio: '1/1', border: '2px solid rgba(255,255,255,0.1)', borderRadius: '24px', position: 'relative' }}>
+            <div style={{ position: 'absolute', top: '-2px', left: '-2px', width: '30px', height: '30px', borderTop: '4px solid var(--primary)', borderLeft: '4px solid var(--primary)', borderTopLeftRadius: '24px' }}></div>
+            <div style={{ position: 'absolute', top: '-2px', right: '-2px', width: '30px', height: '30px', borderTop: '4px solid var(--primary)', borderRight: '4px solid var(--primary)', borderTopRightRadius: '24px' }}></div>
+            <div style={{ position: 'absolute', bottom: '-2px', left: '-2px', width: '30px', height: '30px', borderBottom: '4px solid var(--primary)', borderLeft: '4px solid var(--primary)', borderBottomLeftRadius: '24px' }}></div>
+            <div style={{ position: 'absolute', bottom: '-2px', right: '-2px', width: '30px', height: '30px', borderBottom: '4px solid var(--primary)', borderRight: '4px solid var(--primary)', borderBottomRightRadius: '24px' }}></div>
           </div>
         </div>
       )}
