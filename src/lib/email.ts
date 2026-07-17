@@ -146,15 +146,25 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
   // Template engine: Fetch from database
   let templateStr = "Enjoy your movie!";
   try {
-    const greeting = await prisma.movieGreeting.findUnique({
-      where: { movieName: movieName }
+    const greeting = await prisma.movieGreeting.findFirst({
+      where: { 
+        movieName: {
+          equals: movieName.trim(),
+          mode: 'insensitive'
+        }
+      }
     });
     
     if (greeting) {
       templateStr = greeting.message;
     } else {
-      const defaultGreeting = await prisma.movieGreeting.findUnique({
-        where: { movieName: 'default' }
+      const defaultGreeting = await prisma.movieGreeting.findFirst({
+        where: { 
+          movieName: {
+            equals: 'default',
+            mode: 'insensitive'
+          }
+        }
       });
       if (defaultGreeting) {
         templateStr = defaultGreeting.message;
