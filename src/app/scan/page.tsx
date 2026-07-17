@@ -68,6 +68,14 @@ export default async function ScanPage({
   const isExhausted = pass.usesLeft <= 0;
   const isCurrentlyExpired = computedExpiresAt ? new Date() > computedExpiresAt : false;
 
+  // Fetch available movie greetings to populate the dropdown
+  const greetings = await prisma.movieGreeting.findMany({
+    select: { movieName: true },
+    where: { movieName: { not: 'default' } },
+    orderBy: { createdAt: 'desc' }
+  });
+  const availableMovies = greetings.map((g: any) => g.movieName);
+
   return (
     <div className="container" style={{ maxWidth: '600px', margin: '4rem auto' }}>
       <div className="portal-card animate-fade-in text-center">
@@ -114,7 +122,7 @@ export default async function ScanPage({
           ) : (
             <>
               <ScanFeedback isValid={true} message="Pass Valid!" />
-              <ScanAction passId={pass.id} usesLeft={pass.usesLeft} />
+              <ScanAction passId={pass.id} usesLeft={pass.usesLeft} availableMovies={availableMovies} />
             </>
           )}
         </div>
