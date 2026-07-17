@@ -513,7 +513,12 @@ export default function AdminDashboard() {
                               <div>
                                 <div className="admin-style-41">{pass.name}</div>
                                 <div className="admin-style-42">
-                                  {pass.cinema ? pass.cinema.name : 'Online'}
+                                  {pass.cinema ? pass.cinema.name : 'Online Checkout'}
+                                  {pass.razorpayPaymentId && (
+                                    <span style={{ display: 'block', fontSize: '0.75rem', color: '#64748b', marginTop: '0.2rem', fontFamily: 'monospace' }}>
+                                      TXN: {pass.razorpayPaymentId}
+                                    </span>
+                                  )}
                                 </div>
                               </div>
                             </div>

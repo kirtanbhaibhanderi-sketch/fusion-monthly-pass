@@ -35,7 +35,9 @@ export async function GET() {
       'Total Limit',
       'Uses Left',
       'Revenue Collected (Paid)',
-      'Price Paid'
+      'Price Paid',
+      'Razorpay Order ID',
+      'Razorpay Payment ID'
     ];
 
     // Create CSV rows
@@ -53,7 +55,9 @@ export async function GET() {
         pass.totalLimit,
         pass.usesLeft,
         pass.isPaid ? 'Yes' : 'No',
-        pass.pricePaid
+        pass.pricePaid,
+        `"${pass.razorpayOrderId || 'N/A'}"`,
+        `"${pass.razorpayPaymentId || 'N/A'}"`
       ].join(',');
     });
 
