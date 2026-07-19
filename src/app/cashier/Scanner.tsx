@@ -46,7 +46,6 @@ export default function Scanner() {
           { 
             fps: 30,
             qrbox: 250, // This dramatically improves scanning speed and distance by restricting the parsing area
-            aspectRatio: 1.0,
           },
           onScanSuccess,
           () => {}
@@ -89,17 +88,7 @@ export default function Scanner() {
       
       {error && <div style={{ color: 'var(--danger)', marginTop: '1.5rem', fontWeight: 'bold', textAlign: 'center', background: 'rgba(239, 68, 68, 0.1)', padding: '1rem', borderRadius: '8px' }}>{error}</div>}
       
-      {/* Target Reticle Overlay (Purely visual, does not restrict scan area) */}
-      {!initError && (
-        <div style={{ pointerEvents: 'none', position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ width: '70%', aspectRatio: '1/1', border: '2px solid rgba(255,255,255,0.1)', borderRadius: '24px', position: 'relative' }}>
-            <div style={{ position: 'absolute', top: '-2px', left: '-2px', width: '30px', height: '30px', borderTop: '4px solid var(--primary)', borderLeft: '4px solid var(--primary)', borderTopLeftRadius: '24px' }}></div>
-            <div style={{ position: 'absolute', top: '-2px', right: '-2px', width: '30px', height: '30px', borderTop: '4px solid var(--primary)', borderRight: '4px solid var(--primary)', borderTopRightRadius: '24px' }}></div>
-            <div style={{ position: 'absolute', bottom: '-2px', left: '-2px', width: '30px', height: '30px', borderBottom: '4px solid var(--primary)', borderLeft: '4px solid var(--primary)', borderBottomLeftRadius: '24px' }}></div>
-            <div style={{ position: 'absolute', bottom: '-2px', right: '-2px', width: '30px', height: '30px', borderBottom: '4px solid var(--primary)', borderRight: '4px solid var(--primary)', borderBottomRightRadius: '24px' }}></div>
-          </div>
-        </div>
-      )}
+      {/* Built-in qrbox provides its own visual overlay, so custom reticle is removed to avoid overlapping */}
       
       <style jsx global>{`
         #qr-reader video {
