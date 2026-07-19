@@ -18,8 +18,8 @@ export async function sendDigitalPassEmail(email: string, name: string, publicUr
     port: parseInt(process.env.SMTP_PORT || '465'),
     secure: true, // true for 465, false for other ports
     auth: {
-      user: process.env.SMTP_EMAIL,
-      pass: process.env.SMTP_PASSWORD,
+      user: process.env.SMTP_EMAIL.trim(),
+      pass: process.env.SMTP_PASSWORD.trim(),
     },
   });
 
@@ -62,7 +62,7 @@ export async function sendDigitalPassEmail(email: string, name: string, publicUr
 
   try {
     const info = await transporter.sendMail({
-      from: `"${cinemaName} VIP" <${process.env.SMTP_EMAIL}>`,
+      from: `"${cinemaName} VIP" <${process.env.SMTP_EMAIL.trim()}>`,
       to: email,
       subject: `Your ${cinemaName} VIP Monthly Pass is Ready!`,
       html: htmlContent,
@@ -86,8 +86,8 @@ export async function sendOtpEmail(email: string, otp: string, cinemaName: strin
     port: parseInt(process.env.SMTP_PORT || '465'),
     secure: true,
     auth: {
-      user: process.env.SMTP_EMAIL,
-      pass: process.env.SMTP_PASSWORD,
+      user: process.env.SMTP_EMAIL.trim(),
+      pass: process.env.SMTP_PASSWORD.trim(),
     },
   });
 
@@ -109,7 +109,7 @@ export async function sendOtpEmail(email: string, otp: string, cinemaName: strin
 
   try {
     await transporter.sendMail({
-      from: `"${cinemaName}" <${process.env.SMTP_EMAIL}>`,
+      from: `"${cinemaName}" <${process.env.SMTP_EMAIL.trim()}>`,
       to: email,
       subject: `${otp} is your verification code`,
       html: htmlContent,
@@ -132,8 +132,8 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
     port: parseInt(process.env.SMTP_PORT || '465'),
     secure: true,
     auth: {
-      user: process.env.SMTP_EMAIL,
-      pass: process.env.SMTP_PASSWORD,
+      user: process.env.SMTP_EMAIL.trim(),
+      pass: process.env.SMTP_PASSWORD.trim(),
     },
   });
 
@@ -200,7 +200,7 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
 
   try {
     await transporter.sendMail({
-      from: `"${cinemaName}" <${process.env.SMTP_EMAIL}>`,
+      from: `"${cinemaName}" <${process.env.SMTP_EMAIL.trim()}>`,
       to: email,
       subject: `Enjoy your movie at ${cinemaName}! 🍿`,
       html: htmlContent,
@@ -223,8 +223,8 @@ export async function sendRenewalPromptEmail(email: string, name: string, cinema
     port: parseInt(process.env.SMTP_PORT || '465'),
     secure: true,
     auth: {
-      user: process.env.SMTP_EMAIL,
-      pass: process.env.SMTP_PASSWORD,
+      user: process.env.SMTP_EMAIL.trim(),
+      pass: process.env.SMTP_PASSWORD.trim(),
     },
   });
 
@@ -261,7 +261,7 @@ export async function sendRenewalPromptEmail(email: string, name: string, cinema
 
   try {
     await transporter.sendMail({
-      from: `"${cinemaName}" <${process.env.SMTP_EMAIL}>`,
+      from: `"${cinemaName}" <${process.env.SMTP_EMAIL.trim()}>`,
       to: email,
       subject: `Time to Renew Your ${cinemaName} Pass! ⏳`,
       html: htmlContent,
