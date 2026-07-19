@@ -39,40 +39,16 @@ export default function Scanner() {
       setInitError('');
       
       try {
-        // Step 1: Explicitly request camera permissions and enumerate devices
-        // This is much more reliable on strict browsers like Brave and iOS Safari
-        const devices = await Html5Qrcode.getCameras();
-        
-        if (devices && devices.length > 0) {
-          let backCameraId = devices[0].id;
-          
-          // Try to specifically find the back camera by its label
-          for (const device of devices) {
-            const label = device.label.toLowerCase();
-            if (label.includes('back') || label.includes('environment') || label.includes('rear')) {
-              backCameraId = device.id;
-              break;
-            }
-          }
-          
-          // If we couldn't identify it by label, usually the last camera in the list is the back one on mobile
-          if (backCameraId === devices[0].id && devices.length > 1) {
-            backCameraId = devices[devices.length - 1].id;
-          }
-          
-          // Step 2: Start the scanner with the specific device ID
-          await scanner.start(
-            backCameraId,
-            { 
-              fps: 20,
-              // Let the library determine the best resolution for this specific camera
-            },
-            onScanSuccess,
-            () => {}
-          );
-        } else {
-          throw new Error("No cameras found on this device.");
-        }
+        // Step 1: Start the scanner explicitly requesting the environment (rear) camera
+        // Using facingMode is much more reliable across mobile devices than parsing device arrays
+        await scanner.start(
+          { facingMode: "environment" },
+          { 
+            fps: 20,
+          },
+          onScanSuccess,
+          () => {}
+        );
       } catch (err) {
         console.error("Scanner initialization failed:", err);
         setInitError('failed');
