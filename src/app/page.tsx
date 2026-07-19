@@ -275,11 +275,24 @@ function CheckoutContent() {
       <div className="brand-header app-style-2">
         <div className="app-style-3">
           <img src="/fusion-logo-transparent.png" alt="Logo" className="app-style-73" />
-          {settings.cinemaName && (
-            <h2 className="app-style-4">
-              {settings.cinemaName}
-            </h2>
-          )}
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {settings.cinemaName && (
+              <h2 className="app-style-4">
+                {settings.cinemaName}
+              </h2>
+            )}
+            {settings.address && (
+              <div style={{ marginTop: '0.2rem', maxWidth: '300px', lineHeight: '1.2' }}>
+                {settings.googleMapsUrl ? (
+                  <a href={settings.googleMapsUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.8rem', color: '#9ca3af', textDecoration: 'none' }}>
+                    🗺️ {settings.address}
+                  </a>
+                ) : (
+                  <span style={{ fontSize: '0.8rem', color: '#9ca3af' }}>🗺️ {settings.address}</span>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
       
@@ -289,18 +302,6 @@ function CheckoutContent() {
           {error && <div className="app-style-6">{error}</div>}
           {/* Left Column: Hero Info */}
           <div className="hero-section animate-fade-in app-style-7">
-            
-            {settings.address && (
-              <div className="app-style-8">
-                {settings.googleMapsUrl ? (
-                  <a href={settings.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="app-style-9">
-                    🗺️ {settings.address}
-                  </a>
-                ) : (
-                  <span className="app-style-10">{settings.address}</span>
-                )}
-              </div>
-            )}
             
             <h1 className="hero-title app-style-11">Unlimited Cinema.<br/>One Monthly Pass.</h1>
             <p className="hero-subtitle">

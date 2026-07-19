@@ -88,10 +88,6 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
       ctx.font = '600 24px sans-serif';
       ctx.fillText('EXCLUSIVE VIP PASS', logoRightEdge, 145);
 
-      ctx.fillStyle = '#9ca3af';
-      ctx.font = '500 16px sans-serif';
-      ctx.fillText(pass.cinema?.address || '🗺️ B/s. Tandoor. Nr. Parul University, Waghodia Road, Vadodara 391 760', logoRightEdge, 180);
-
       // 3. Big Allowance Number (Center Left)
       ctx.fillStyle = '#fbbf24';
       ctx.font = '900 160px sans-serif';
@@ -393,9 +389,6 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                   <div className="passviewer-style-5">
                     <span className="passviewer-style-6">MONTHLY PASS</span>
                     <span className="passviewer-style-7">EXCLUSIVE VIP PASS</span>
-                    <span style={{ fontSize: '10px', color: '#9ca3af', marginTop: '4px', maxWidth: '200px', lineHeight: '1.3' }}>
-                      {pass.cinema?.address || '🗺️ B/s. Tandoor. Nr. Parul University, Waghodia Road, Vadodara 391 760'}
-                    </span>
                   </div>
                 </div>
 
