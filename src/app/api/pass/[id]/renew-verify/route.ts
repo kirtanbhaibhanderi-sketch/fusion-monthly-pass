@@ -59,7 +59,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         expiresAt: newExpiresAt,
         razorpayOrderId: razorpay_order_id,
         razorpayPaymentId: razorpay_payment_id,
-        updatedAt: new Date()
+        updatedAt: new Date(),
+        transactions: {
+          create: {
+            type: 'RENEWAL',
+            amount: existingPass.pricePaid,
+            razorpayOrderId: razorpay_order_id,
+            razorpayPaymentId: razorpay_payment_id || null,
+          }
+        }
       }
     });
 

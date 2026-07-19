@@ -63,6 +63,14 @@ export async function POST(req: Request) {
         totalLimit: 4,
         usesLeft: 4,
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // Expires in exactly 30 days
+        transactions: {
+          create: {
+            type: 'NEW_PASS',
+            amount: Number(pricePaid) || 0,
+            razorpayOrderId: razorpay_order_id,
+            razorpayPaymentId: razorpay_payment_id || null,
+          }
+        }
       },
       include: { cinema: true }
     });

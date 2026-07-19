@@ -18,6 +18,7 @@ export default function AdminDashboard() {
   const [userCinemaId, setUserCinemaId] = useState('');
   
   const [staff, setStaff] = useState<any[]>([]);
+  const [transactions, setTransactions] = useState<any[]>([]);
   const [newStaff, setNewStaff] = useState({ username: '', password: '', email: '', cinemaId: '', role: 'CASHIER' });
   const [activeTab, setActiveTab] = useState('OVERVIEW'); // OVERVIEW, LOCATIONS, SETTINGS
 
@@ -90,6 +91,10 @@ export default function AdminDashboard() {
         const staffRes = await fetch('/api/admin/staff');
         const staffData = await staffRes.json();
         if (staffRes.ok) setStaff(staffData.staff);
+
+        const transactionsRes = await fetch('/api/admin/transactions');
+        const transactionsData = await transactionsRes.json();
+        if (transactionsRes.ok) setTransactions(transactionsData.transactions || []);
 
         const settingsRes = await fetch('/api/admin/settings');
         const settingsData = await settingsRes.json();
@@ -330,6 +335,18 @@ export default function AdminDashboard() {
           
           <button 
             className="sidebar-btn"
+            onClick={() => setActiveTab('TRANSACTIONS')}
+            style={{ 
+              display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '12px',
+              backgroundColor: activeTab === 'TRANSACTIONS' ? 'rgba(251, 191, 36, 0.1)' : 'transparent',
+              color: activeTab === 'TRANSACTIONS' ? '#fbbf24' : '#cbd5e1',
+              border: 'none', cursor: 'pointer', textAlign: 'left', fontWeight: activeTab === 'TRANSACTIONS' ? '700' : '500',
+            }}
+          >
+            💳 Transaction Ledger
+          </button>
+          <button 
+            className="sidebar-btn"
             onClick={() => setActiveTab('LOCATIONS')}
             style={{ 
               display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '12px',
@@ -480,6 +497,68 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
+              </div>
+            </div>
+          )}
+
+          {/* TRANSACTIONS TAB */}
+          {activeTab === 'TRANSACTIONS' && (
+            <div className="animate-fade-in flex-col" style={{ gap: '2rem' }}>
+              <div className="admin-glass-panel">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                  <h3 className="section-title" style={{ margin: 0 }}>Transaction Ledger</h3>
+                  <div style={{ fontSize: '0.9rem', color: '#94a3b8' }}>{transactions.length} records found</div>
+                </div>
+                
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '800px' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                        <th style={{ padding: '1rem 0' }}>Date</th>
+                        <th style={{ padding: '1rem 0' }}>Customer</th>
+                        <th style={{ padding: '1rem 0' }}>Type</th>
+                        <th style={{ padding: '1rem 0' }}>Amount</th>
+                        <th style={{ padding: '1rem 0' }}>Transaction ID</th>
+                        <th style={{ padding: '1rem 0' }}>Cinema</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {transactions.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} style={{ padding: '2rem 0', textAlign: 'center', color: '#64748b' }}>No transactions recorded yet.</td>
+                        </tr>
+                      ) : (
+                        transactions.map((tx: any) => (
+                          <tr key={tx.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', color: '#f8fafc', fontSize: '0.9rem' }}>
+                            <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{new Date(tx.createdAt).toLocaleString()}</td>
+                            <td style={{ padding: '1rem 0' }}>
+                              <div style={{ fontWeight: '500' }}>{tx.pass?.name || 'Unknown'}</div>
+                              <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{tx.pass?.email || ''}</div>
+                            </td>
+                            <td style={{ padding: '1rem 0' }}>
+                              <span style={{ 
+                                padding: '0.25rem 0.6rem', 
+                                borderRadius: '999px', 
+                                fontSize: '0.7rem', 
+                                fontWeight: 'bold', 
+                                backgroundColor: tx.type === 'NEW_PASS' ? 'rgba(52, 211, 153, 0.2)' : 'rgba(96, 165, 250, 0.2)',
+                                color: tx.type === 'NEW_PASS' ? '#34d399' : '#60a5fa'
+                              }}>
+                                {tx.type === 'NEW_PASS' ? 'NEW PASS' : 'RENEWAL'}
+                              </span>
+                            </td>
+                            <td style={{ padding: '1rem 0', fontWeight: 'bold', color: '#10b981' }}>{settings.currency === 'INR' ? '₹' : '$'}{tx.amount}</td>
+                            <td style={{ padding: '1rem 0', fontFamily: 'monospace', fontSize: '0.8rem', color: '#94a3b8' }}>
+                              <div>{tx.razorpayPaymentId || 'N/A'}</div>
+                              <div style={{ fontSize: '0.7rem', opacity: 0.6 }}>{tx.razorpayOrderId}</div>
+                            </td>
+                            <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{tx.pass?.cinema?.name || 'Online'}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}

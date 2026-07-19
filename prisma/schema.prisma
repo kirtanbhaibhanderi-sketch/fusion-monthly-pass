@@ -56,6 +56,18 @@ model Pass {
   cashier           User?      @relation("CashierPasses", fields: [cashierId], references: [id])
   cinema            Cinema?    @relation(fields: [cinemaId], references: [id])
   usageLogs         UsageLog[]
+  transactions      TransactionHistory[]
+}
+
+model TransactionHistory {
+  id                String   @id @default(uuid())
+  passId            String
+  type              String   // e.g. "NEW_PASS", "RENEWAL"
+  amount            Float
+  razorpayOrderId   String
+  razorpayPaymentId String?
+  createdAt         DateTime @default(now())
+  pass              Pass     @relation(fields: [passId], references: [id], onDelete: Cascade)
 }
 
 model UsageLog {
