@@ -299,7 +299,6 @@ function CheckoutContent() {
       <div className="app-style-5">
       {step < 3 ? (
         <div className="responsive-grid w-full">
-          {error && <div className="app-style-6">{error}</div>}
           {/* Left Column: Hero Info */}
           <div className="hero-section animate-fade-in app-style-7">
             
