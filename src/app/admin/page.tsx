@@ -18,7 +18,7 @@ export default function AdminDashboard() {
   const [userCinemaId, setUserCinemaId] = useState('');
   
   const [staff, setStaff] = useState<any[]>([]);
-  const [newStaff, setNewStaff] = useState({ username: '', password: '', cinemaId: '', role: 'CASHIER' });
+  const [newStaff, setNewStaff] = useState({ username: '', password: '', email: '', cinemaId: '', role: 'CASHIER' });
   const [activeTab, setActiveTab] = useState('OVERVIEW'); // OVERVIEW, LOCATIONS, SETTINGS
 
   // Settings Form (Global & Cinema Specific)
@@ -245,8 +245,8 @@ export default function AdminDashboard() {
 
   const handleAddStaff = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newStaff.username || !newStaff.password || !newStaff.cinemaId) {
-      setError('All fields are required');
+    if (!newStaff.username || !newStaff.password || !newStaff.email || !newStaff.cinemaId) {
+      setError('All fields including email are required');
       return;
     }
     setLoading(true);
@@ -261,7 +261,7 @@ export default function AdminDashboard() {
         // Optimistically add to staff list, we need to find the cinema name to display it
         const assignedCinema = cinemas.find(c => c.id === newStaff.cinemaId);
         setStaff([{ ...data.user, cinema: assignedCinema }, ...staff]);
-        setNewStaff({ username: '', password: '', cinemaId: userRole === 'OWNER' ? userCinemaId : (cinemas[0]?.id || ''), role: 'CASHIER' });
+        setNewStaff({ username: '', password: '', email: '', cinemaId: userRole === 'OWNER' ? userCinemaId : (cinemas[0]?.id || ''), role: 'CASHIER' });
         setSuccess('Account added successfully!');
       } else {
         setError(data.error || 'Failed to add cashier');
@@ -557,6 +557,14 @@ export default function AdminDashboard() {
                         />
                         <input 
                           className="ux-input"
+                          type="email" 
+                          value={newStaff.email} 
+                          onChange={(e) => setNewStaff({...newStaff, email: e.target.value})} 
+                          placeholder="Email (required for password reset)" 
+                          style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
+                        />
+                        <input 
+                          className="ux-input"
                           type="password" 
                           value={newStaff.password} 
                           onChange={(e) => setNewStaff({...newStaff, password: e.target.value})} 
@@ -600,6 +608,7 @@ export default function AdminDashboard() {
                               <span style={{fontSize: '0.65rem', background: member.role === 'OWNER' ? 'rgba(59, 130, 246, 0.2)' : 'rgba(16, 185, 129, 0.2)', color: member.role === 'OWNER' ? '#60a5fa' : '#34d399', padding: '4px 8px', borderRadius: '999px', letterSpacing: '1px'}}>{member.role}</span>
                             </div>
                             <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.4rem' }}>📍 {member.cinema?.name || 'Unassigned'}</div>
+                            {member.email && <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.2rem' }}>📧 {member.email}</div>}
                           </div>
                           <div>
                             <button onClick={() => handleDeleteStaff(member.id)} style={{ background: 'transparent', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '1.2rem', opacity: 0.7, transition: 'all 0.2s' }} onMouseEnter={e => e.currentTarget.style.opacity = '1'} onMouseLeave={e => e.currentTarget.style.opacity = '0.7'} title="Delete Staff Account">

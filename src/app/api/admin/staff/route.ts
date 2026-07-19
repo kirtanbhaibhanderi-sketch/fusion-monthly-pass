@@ -73,7 +73,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, user });
   } catch (error) {
     console.error('Error creating staff:', error);
-    return NextResponse.json({ error: 'Username might already exist' }, { status: 400 });
+    return NextResponse.json({ error: 'Username or Email already exists' }, { status: 400 });
   }
 }
 
