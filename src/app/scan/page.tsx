@@ -78,8 +78,11 @@ export default async function ScanPage({
 
   return (
     <div className="container scan-style-1">
-      <div className="portal-card animate-fade-in text-center">
-        <h1 className="portal-header justify-center">📷 Pass Validation</h1>
+      <div className="portal-card animate-fade-in text-center" style={{ position: 'relative' }}>
+        <a href="/cashier" style={{ position: 'absolute', top: '1.5rem', left: '1.5rem', color: '#94a3b8', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', fontWeight: 'bold', zIndex: 10 }}>
+          <span>←</span> Back
+        </a>
+        <h1 className="portal-header justify-center" style={{ marginTop: '1rem' }}>📷 Pass Validation</h1>
         
         <div className="mb-2rem mt-2rem text-left scan-style-2">
           <h2 className="mb-0-5rem scan-style-3">{pass.name}</h2>
