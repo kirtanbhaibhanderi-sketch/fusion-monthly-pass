@@ -44,7 +44,9 @@ export default function Scanner() {
         await scanner.start(
           { facingMode: "environment" },
           { 
-            fps: 20,
+            fps: 30,
+            qrbox: 250, // This dramatically improves scanning speed and distance by restricting the parsing area
+            aspectRatio: 1.0,
           },
           onScanSuccess,
           () => {}
