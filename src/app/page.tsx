@@ -163,7 +163,7 @@ function CheckoutContent() {
       const orderRes = await fetch('/api/razorpay/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: settings.price, cinemaId: cId }),
+        body: JSON.stringify({ amount: settings.price, cinemaId: cId, passData: formData }),
       });
       const orderData = await orderRes.json();
 

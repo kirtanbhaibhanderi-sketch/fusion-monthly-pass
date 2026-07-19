@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 
 export async function POST(req: Request) {
   try {
-    const { amount, currency = 'INR', cinemaId } = await req.json();
+    const { amount, currency = 'INR', cinemaId, passData } = await req.json();
 
     if (!amount) {
       return NextResponse.json({ error: 'Amount is required' }, { status: 400 });
@@ -38,6 +38,13 @@ export async function POST(req: Request) {
       currency,
       receipt: 'receipt_' + Math.random().toString(36).substring(7),
       payment_capture: 1, // Auto capture
+      notes: {
+        name: passData?.name || '',
+        email: passData?.email || '',
+        phone: passData?.phone || '',
+        dob: passData?.dob || '',
+        cinemaId: cinemaId || '',
+      }
     };
 
     const order = await razorpay.orders.create(options);

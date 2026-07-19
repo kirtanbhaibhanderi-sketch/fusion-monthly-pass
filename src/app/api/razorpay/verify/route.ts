@@ -37,10 +37,12 @@ export async function POST(req: Request) {
     // Check for Replay Attack (Idempotency check)
     if (razorpay_order_id && !razorpay_order_id.startsWith('order_mock_')) {
       const existingPass = await prisma.pass.findFirst({
-        where: { razorpayOrderId: razorpay_order_id }
+        where: { razorpayOrderId: razorpay_order_id },
+        include: { cinema: true }
       });
       if (existingPass) {
-        return NextResponse.json({ error: 'Order already fulfilled' }, { status: 400 });
+        // If the webhook already processed this, just return the existing pass!
+        return NextResponse.json({ success: true, pass: existingPass });
       }
     }
 
