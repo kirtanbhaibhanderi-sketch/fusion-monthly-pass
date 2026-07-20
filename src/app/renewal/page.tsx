@@ -95,9 +95,9 @@ export default function RenewalPortal() {
             Fusion Cinemas
           </h1>
           <h2 style={{ color: '#fbbf24', fontSize: '1.2rem', fontWeight: 'bold', margin: '0 0 0.5rem 0' }}>
-            Card Renewal Portal
+            Digital Card Portal
           </h2>
-          <p className="my-pass-style-4" style={{ textAlign: 'center' }}>Securely look up and reactivate your cinema pass.</p>
+          <p className="my-pass-style-4" style={{ textAlign: 'center' }}>Securely look up, download, or renew your cinema pass.</p>
         </div>
 
         {error && <div className="my-pass-style-5">{error}</div>}
