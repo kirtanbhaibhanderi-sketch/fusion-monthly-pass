@@ -227,9 +227,8 @@ export default function RenewPage() {
           )}
         </button>
 
-        <button 
-          onClick={() => router.push(`/p/${id}`)}
-          disabled={processing}
+        <Link 
+          href={`/p/${id}`}
           style={{ 
             width: '100%', 
             padding: '1rem', 
@@ -238,19 +237,16 @@ export default function RenewPage() {
             borderRadius: '12px', 
             fontWeight: '600', 
             fontSize: '1rem', 
-            cursor: processing ? 'not-allowed' : 'pointer', 
             border: '1px solid rgba(255,255,255,0.1)',
-            transition: 'all 0.2s ease',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            marginTop: '0.75rem'
+            marginTop: '0.75rem',
+            textDecoration: 'none'
           }}
-          onMouseOver={(e) => !processing && (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
-          onMouseOut={(e) => !processing && (e.currentTarget.style.background = 'transparent')}
         >
           ← Cancel and Return
-        </button>
+        </Link>
         
         
         <div className="renew-style-30">
