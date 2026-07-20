@@ -19,7 +19,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
   
   const isExpired = expiresAt ? expiresAt < new Date() : false;
   const daysUntilExpiration = expiresAt ? Math.ceil((expiresAt.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) : 999;
-  const needsRenewal = isExpired || daysUntilExpiration <= 5;
+  const needsRenewal = isExpired || daysUntilExpiration <= 5 || pass.usesLeft <= 0;
 
 
 
