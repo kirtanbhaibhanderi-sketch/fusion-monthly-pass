@@ -12,6 +12,22 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Amount is required' }, { status: 400 });
     }
 
+    // Strict Unique Enforcement: Block checkout if email or phone is already registered
+    if (passData?.email || passData?.phone) {
+      const existingPass = await prisma.pass.findFirst({
+        where: {
+          OR: [
+            ...(passData?.email ? [{ email: passData.email }] : []),
+            ...(passData?.phone ? [{ phone: passData.phone }] : [])
+          ]
+        }
+      });
+
+      if (existingPass) {
+        return NextResponse.json({ error: 'An active pass already exists with this email or phone number. Please renew your existing pass instead of buying a new one.' }, { status: 400 });
+      }
+    }
+
     // IMPORTANT: If RAZORPAY_KEY_ID or SECRET is not set, we return a mock order for testing UI.
     const key_id = process.env.RAZORPAY_KEY_ID;
     const key_secret = process.env.RAZORPAY_KEY_SECRET;
