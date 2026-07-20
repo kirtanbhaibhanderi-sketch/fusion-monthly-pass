@@ -3,7 +3,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import AmbientLights from '@/components/AmbientLights';
+
+const AmbientLights = () => (
+  <>
+    <div className="renew-style-31" />
+    <div className="renew-style-32" />
+  </>
+);
 
 export default function RenewalPortal() {
   const router = useRouter();
