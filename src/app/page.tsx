@@ -321,6 +321,15 @@ function CheckoutContent() {
                 <span className="app-style-17">Exclusive premiere invites</span>
               </li>
             </ul>
+
+            <div style={{ marginTop: '3rem', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
+              <p style={{ color: '#9ca3af', fontSize: '0.9rem', marginBottom: '1rem', fontWeight: '500' }}>Already have a pass?</p>
+              <a href="/renewal" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.75rem', background: 'rgba(255,255,255,0.08)', padding: '0.8rem 1.5rem', borderRadius: '12px', color: '#fff', textDecoration: 'none', fontWeight: '600', fontSize: '1rem', transition: 'all 0.2s ease', border: '1px solid rgba(255,255,255,0.1)' }} onMouseOver={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.12)'; e.currentTarget.style.borderColor = 'rgba(251,191,36,0.3)'; }} onMouseOut={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'; }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path><polyline points="14 2 14 8 20 8"></polyline><path d="m3 15 2 2 4-4"></path></svg>
+                Find My Digital Card
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: '0.25rem' }}><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+              </a>
+            </div>
           </div>
 
           {/* Right Column: Checkout Form */}
