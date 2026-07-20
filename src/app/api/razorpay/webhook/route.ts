@@ -33,13 +33,15 @@ export async function POST(req: Request) {
 
     const body = JSON.parse(rawBody);
 
-    // Only process order.paid events
-    if (body.event === 'order.paid') {
-      const order = body.payload.order.entity;
+    // Process both order.paid and payment.captured events
+    if (body.event === 'order.paid' || body.event === 'payment.captured') {
+      const order = body.payload.order?.entity || body.payload.payment?.entity?.order_id;
       const payment = body.payload.payment?.entity;
-      const notes = order.notes || {};
+      
+      // If it's a payment.captured event without full order details embedded, we rely on the notes from the payment entity
+      const notes = order?.notes || payment?.notes || {};
 
-      const razorpayOrderId = order.id;
+      const razorpayOrderId = order?.id || payment?.order_id || 'unknown_order';
       const razorpayPaymentId = payment?.id || null;
 
       // Ensure notes exist (they contain the pass data)
