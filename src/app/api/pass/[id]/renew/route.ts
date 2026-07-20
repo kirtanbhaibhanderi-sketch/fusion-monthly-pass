@@ -18,6 +18,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ error: 'Pass not found' }, { status: 404 });
     }
 
+    const isExpired = pass.expiresAt && new Date(pass.expiresAt) < new Date();
+    const isExhausted = pass.usesLeft <= 0;
+
+    if (!isExpired && !isExhausted) {
+      return NextResponse.json({ error: 'Your digital card is still active and has tickets remaining. You cannot renew it until your tickets are fully used.' }, { status: 400 });
+    }
+
     // Determine price (Cinema price or fallback to system settings)
     let amount = pass.cinema?.price;
     let currency = pass.cinema?.currency || 'INR';
