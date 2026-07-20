@@ -4,10 +4,27 @@ import { sendOtpEmail } from '@/lib/email';
 
 export async function POST(req: Request) {
   try {
-    const { email, cinemaName } = await req.json();
+    const { email, identifier, cinemaName } = await req.json();
 
-    if (!email) {
-      return NextResponse.json({ error: 'Email is required' }, { status: 400 });
+    const targetIdentifier = identifier || email;
+
+    if (!targetIdentifier) {
+      return NextResponse.json({ error: 'Email or phone number is required' }, { status: 400 });
+    }
+
+    let targetEmail = targetIdentifier;
+
+    // If it doesn't look like an email, assume it's a phone number and look it up
+    if (!targetIdentifier.includes('@')) {
+      const existingPass = await prisma.pass.findFirst({
+        where: { phone: targetIdentifier },
+        select: { email: true }
+      });
+
+      if (!existingPass) {
+        return NextResponse.json({ error: 'No pass found with this phone number.' }, { status: 404 });
+      }
+      targetEmail = existingPass.email;
     }
 
     // Generate a 6-digit OTP
@@ -19,13 +36,13 @@ export async function POST(req: Request) {
 
     // Upsert the OTP in the database (replace existing one if they click resend)
     await prisma.otpVerification.upsert({
-      where: { email },
+      where: { email: targetEmail },
       update: { otp, expiresAt },
-      create: { email, otp, expiresAt }
+      create: { email: targetEmail, otp, expiresAt }
     });
 
     // Send the email
-    const emailResult = await sendOtpEmail(email, otp, cinemaName || 'Fusion Cinemas');
+    const emailResult = await sendOtpEmail(targetEmail, otp, cinemaName || 'Fusion Cinemas');
 
     if (!emailResult.success) {
       return NextResponse.json({ error: emailResult.error || 'Failed to send OTP email' }, { status: 500 });
