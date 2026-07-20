@@ -89,7 +89,7 @@ export default async function CustomerDashboard() {
                       Show QR Code
                     </Link>
                     {isInvalid && (
-                      <Link href={`/?cinemaId=${pass.cinemaId}`} className="btn btn-secondary dashboard-style-21">
+                      <Link href={`/p/${pass.id}/renew`} className="btn btn-secondary dashboard-style-21">
                         Renew Pass
                       </Link>
                     )}
