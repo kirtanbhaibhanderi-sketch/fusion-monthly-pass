@@ -226,6 +226,32 @@ export default function RenewPage() {
             </>
           )}
         </button>
+
+        <button 
+          onClick={() => router.push(`/p/${id}`)}
+          disabled={processing}
+          style={{ 
+            width: '100%', 
+            padding: '1rem', 
+            background: 'transparent',
+            color: '#9ca3af', 
+            borderRadius: '12px', 
+            fontWeight: '600', 
+            fontSize: '1rem', 
+            cursor: processing ? 'not-allowed' : 'pointer', 
+            border: '1px solid rgba(255,255,255,0.1)',
+            transition: 'all 0.2s ease',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            marginTop: '0.75rem'
+          }}
+          onMouseOver={(e) => !processing && (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
+          onMouseOut={(e) => !processing && (e.currentTarget.style.background = 'transparent')}
+        >
+          ← Cancel and Return
+        </button>
+        
         
         <div className="renew-style-30">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
