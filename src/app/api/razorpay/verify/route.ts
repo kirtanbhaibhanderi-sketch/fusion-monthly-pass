@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { PrismaClient } from '@prisma/client';
 import { sendDigitalPassEmail } from '@/lib/email';
+import Razorpay from 'razorpay';
 
 const prisma = new PrismaClient();
 
@@ -49,6 +50,23 @@ export async function POST(req: Request) {
     // Payment Verified (or mocked). Create the Pass!
     const { name, dob, phone, email, cinemaId, pricePaid } = passData;
 
+    const key_id = process.env.RAZORPAY_KEY_ID;
+    
+    let finalPricePaid = Number(pricePaid) || 0;
+    
+    // Securely fetch the exact amount charged directly from the Razorpay API
+    if (key_id && key_secret && !razorpay_order_id.startsWith('order_mock_')) {
+      try {
+        const razorpay = new Razorpay({ key_id, key_secret });
+        const order = await razorpay.orders.fetch(razorpay_order_id);
+        if (order && order.amount) {
+          finalPricePaid = Number(order.amount) / 100;
+        }
+      } catch (err) {
+        console.error('Could not fetch exact order amount from Razorpay, falling back to payload price:', err);
+      }
+    }
+
     const newPass = await prisma.pass.create({
       data: {
         name,
@@ -56,7 +74,7 @@ export async function POST(req: Request) {
         phone,
         email,
         isPaid: true,
-        pricePaid: Number(pricePaid) || 0,
+        pricePaid: finalPricePaid,
         cinemaId: cinemaId || null,
         razorpayOrderId: razorpay_order_id,
         razorpayPaymentId: razorpay_payment_id,
@@ -66,7 +84,7 @@ export async function POST(req: Request) {
         transactions: {
           create: {
             type: 'NEW_PASS',
-            amount: Number(pricePaid) || 0,
+            amount: finalPricePaid,
             razorpayOrderId: razorpay_order_id,
             razorpayPaymentId: razorpay_payment_id || null,
           }
