@@ -158,12 +158,14 @@ export default function RenewPage() {
       
       <div className="renew-glass-card">
         
-        <div className="renew-style-13">
-          <div className="renew-style-14">
+        <div className="renew-style-13" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/fusion-logo-transparent.png" alt="Cinema Logo" style={{ height: '70px', marginBottom: '1rem', objectFit: 'contain' }} />
+          <div className="renew-style-14" style={{ marginBottom: '0.5rem' }}>
             <span className="renew-style-15">✨</span>
           </div>
-          <h1 className="renew-style-16">
-            VIP Renewal
+          <h1 className="renew-style-16" style={{ fontSize: '1.8rem', marginBottom: '0.2rem' }}>
+            {orderData?.cinemaName ? `${orderData.cinemaName} Renewal` : 'VIP Renewal'}
           </h1>
           <p className="renew-style-17">Reactivate your permanent digital card.</p>
         </div>
