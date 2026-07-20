@@ -107,7 +107,7 @@ export async function POST(req: Request) {
         totalLimit: assignedLimit,
         usesLeft: assignedLimit,
         isPaid: isPendingRequest ? false : true, // Set to false if pending
-        pricePaid: pricePaid ? Number(pricePaid) : (settings?.price || 449),
+        pricePaid: pricePaid !== undefined && pricePaid !== null ? Number(pricePaid) : (settings?.price || 449),
         cashierId: session ? session.userId : null,
         cinemaId: finalCinemaId,
         expiresAt

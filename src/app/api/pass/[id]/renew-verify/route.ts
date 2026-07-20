@@ -12,6 +12,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       razorpay_order_id, 
       razorpay_payment_id, 
       razorpay_signature,
+      pricePaid
     } = body;
 
     const key_secret = process.env.RAZORPAY_KEY_SECRET;
@@ -63,7 +64,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         transactions: {
           create: {
             type: 'RENEWAL',
-            amount: existingPass.pricePaid,
+            amount: pricePaid !== undefined ? Number(pricePaid) : existingPass.pricePaid,
             razorpayOrderId: razorpay_order_id,
             razorpayPaymentId: razorpay_payment_id || null,
           }
