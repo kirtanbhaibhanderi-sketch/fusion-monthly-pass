@@ -11,6 +11,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [isFlipped, setIsFlipped] = useState(false);
+  const [qrZoomed, setQrZoomed] = useState(false);
 
   // Expiration Logic
   let expiresAt = pass.expiresAt ? new Date(pass.expiresAt) : null;
@@ -490,9 +491,21 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                 
                 {/* Left: QR Code */}
                 <div className="passviewer-style-24">
-                  <div className="passviewer-style-25">
+                  <div 
+                    className="passviewer-style-25"
+                    onClick={(e) => { e.stopPropagation(); setQrZoomed(true); }}
+                    style={{ cursor: 'zoom-in', transition: 'transform 0.2s', position: 'relative' }}
+                    onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                    onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                    title="Tap to enlarge QR code"
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={pass.qrCodeUrl} alt="QR Code" className="passviewer-style-56" />
+                    
+                    {/* Tiny Zoom Icon Hint overlay */}
+                    <div style={{ position: 'absolute', bottom: '-8px', right: '-8px', background: '#fbbf24', color: '#000', borderRadius: '50%', width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', boxShadow: '0 2px 5px rgba(0,0,0,0.5)' }}>
+                      🔍
+                    </div>
                   </div>
                 </div>
 
@@ -593,6 +606,20 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
         </div>
       </div>
       
+      {/* Zoomed QR Code Overlay */}
+      {qrZoomed && (
+        <div 
+          onClick={() => setQrZoomed(false)}
+          style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', zIndex: 9999, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'zoom-out' }}
+        >
+          <div style={{ background: 'white', padding: '1.5rem', borderRadius: '24px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)', marginBottom: '2rem' }} onClick={(e) => e.stopPropagation()}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={pass.qrCodeUrl} alt="QR Code" style={{ width: '300px', height: '300px', display: 'block', maxWidth: '80vw', maxHeight: '80vw' }} />
+          </div>
+          <p style={{ color: 'white', fontSize: '1.2rem', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '2px' }}>Tap anywhere to close</p>
+        </div>
+      )}
+
     </div>
   );
 }
