@@ -302,7 +302,7 @@ function CheckoutContent() {
           {/* Left Column: Hero Info */}
           <div className="hero-section animate-fade-in app-style-7">
             
-            <h1 className="hero-title app-style-11">Unlimited Cinema.<br/>Exclusive VIP Pass.</h1>
+            <h1 className="hero-title app-style-11">Unlimited Cinema.<br/>Premium Movie Experience.</h1>
             <p className="hero-subtitle">
               Experience the magic of the movies without limits. Secure your digital pass today and skip the ticket lines forever.
             </p>
