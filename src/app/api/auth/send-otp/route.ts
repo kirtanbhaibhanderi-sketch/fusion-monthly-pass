@@ -4,12 +4,28 @@ import { sendOtpEmail } from '@/lib/email';
 
 export async function POST(req: Request) {
   try {
-    const { email, identifier, cinemaName } = await req.json();
+    const { email, identifier, cinemaName, checkExisting, phone } = await req.json();
 
     const targetIdentifier = identifier || email;
 
     if (!targetIdentifier) {
       return NextResponse.json({ error: 'Email or phone number is required' }, { status: 400 });
+    }
+
+    // If this request is for CREATING a new pass (e.g. from the Cashier), block if the customer already exists
+    if (checkExisting) {
+      const duplicatePass = await prisma.pass.findFirst({
+        where: {
+          OR: [
+            ...(email ? [{ email: email }] : []),
+            ...(phone ? [{ phone: phone }] : [])
+          ]
+        }
+      });
+
+      if (duplicatePass) {
+        return NextResponse.json({ error: 'An active pass already exists for this email or phone number in the database.' }, { status: 400 });
+      }
     }
 
     let targetEmail = targetIdentifier;
