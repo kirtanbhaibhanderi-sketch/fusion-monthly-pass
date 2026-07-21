@@ -7,7 +7,9 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
   const [renewing, setRenewing] = useState(false);
+  const [resending, setResending] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [isFlipped, setIsFlipped] = useState(false);
 
   // Expiration Logic
@@ -21,7 +23,32 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
   const daysUntilExpiration = expiresAt ? Math.ceil((expiresAt.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) : 999;
   const needsRenewal = isExpired || pass.usesLeft <= 0;
 
+  const handleResendEmail = async () => {
+    try {
+      setResending(true);
+      setError('');
+      setSuccess('');
+      
+      const res = await fetch(`/api/pass/${pass.id}/resend`, { method: 'POST' });
+      const data = await res.json();
+      
+      if (res.ok) {
+        setSuccess('Email sent successfully!');
+      } else {
+        setError(data.error || 'Failed to send email');
+      }
+    } catch (err: any) {
+      setError('Connection error. Please try again.');
+    }
+    setResending(false);
+  };
 
+  useEffect(() => {
+    if (success) {
+      const timer = setTimeout(() => setSuccess(''), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [success]);
 
   const handleDownload = async () => {
     try {
@@ -539,6 +566,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
       </div>
 
       {error && <div className="passviewer-style-51">{error}</div>}
+      {success && <div style={{ background: 'rgba(52, 211, 153, 0.1)', color: '#34d399', padding: '1rem', borderRadius: '12px', textAlign: 'center', marginBottom: '1rem', border: '1px solid rgba(52, 211, 153, 0.2)' }}>{success}</div>}
 
       {/* Action Buttons (Outside Card) */}
       <div className="passviewer-style-52">
@@ -551,9 +579,18 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
         <button className="btn" onClick={handleDownload} disabled={downloading || isExpired} style={{ flex: '1 1 250px', padding: '1rem', fontSize: '1rem', background: isExpired ? '#374151' : 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)', color: isExpired ? '#9ca3af' : '#000', borderRadius: '16px', fontWeight: '800', border: 'none', boxShadow: isExpired ? 'none' : '0 4px 15px rgba(217, 119, 6, 0.4)', textTransform: 'uppercase', letterSpacing: '1px' }}>
           {downloading ? 'Generating...' : '↓ Save Pass to Phone'}
         </button>
-        <button className="btn passviewer-style-54" onClick={handleNativeShare}>
-          🔗 Share VIP Link
-        </button>
+
+        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+          <button className="btn passviewer-style-54" onClick={handleNativeShare} style={{ flex: '1 1 150px' }}>
+            🔗 Share Link
+          </button>
+          
+          {pass.email && (
+            <button className="btn passviewer-style-54" onClick={handleResendEmail} disabled={resending} style={{ flex: '1 1 150px' }}>
+              {resending ? 'Sending...' : '✉️ Email to Me'}
+            </button>
+          )}
+        </div>
       </div>
       
     </div>
