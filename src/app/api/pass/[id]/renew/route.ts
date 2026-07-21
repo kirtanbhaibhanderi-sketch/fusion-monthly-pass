@@ -39,9 +39,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const key_id = process.env.RAZORPAY_KEY_ID;
     const key_secret = process.env.RAZORPAY_KEY_SECRET;
 
-    if (!key_id || !key_secret || key_id === 'rzp_test_5xX1BfX9a3X5z0') {
+    if (!key_id || !key_secret) {
       // Mock mode
-      console.log('WARNING: Razorpay keys not found or invalid. Returning mock order for renewal.');
+      console.log('WARNING: Razorpay keys not found in .env. Returning mock order for renewal.');
       return NextResponse.json({
         id: 'order_mock_' + Math.random().toString(36).substring(7),
         amount: amount * 100,
