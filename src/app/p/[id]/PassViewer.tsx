@@ -542,12 +542,11 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
 
       {/* Action Buttons (Outside Card) */}
       <div className="passviewer-style-52">
-        <button className="btn passviewer-style-53" onClick={handleRenew} disabled={renewing}>
-          {renewing ? 'Processing...' : (
-            isExpired ? '🔄 Renew Expired Pass' :
-            (pass.usesLeft <= 0 ? '🔄 Renew Empty Pass' : '🔄 Renew Early (Roll Over Tickets)')
-          )}
-        </button>
+        {needsRenewal ? (
+          <button className="btn passviewer-style-53" onClick={handleRenew} disabled={renewing}>
+            {renewing ? 'Processing...' : '🔄 Renew Pass for Next Month'}
+          </button>
+        ) : null}
         
         <button className="btn" onClick={handleDownload} disabled={downloading || isExpired} style={{ flex: '1 1 250px', padding: '1rem', fontSize: '1rem', background: isExpired ? '#374151' : 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)', color: isExpired ? '#9ca3af' : '#000', borderRadius: '16px', fontWeight: '800', border: 'none', boxShadow: isExpired ? 'none' : '0 4px 15px rgba(217, 119, 6, 0.4)', textTransform: 'uppercase', letterSpacing: '1px' }}>
           {downloading ? 'Generating...' : '↓ Save Pass to Phone'}
