@@ -14,7 +14,7 @@
 ```
 Error: expect(page).toHaveScreenshot(expected) failed
 
-  2180 pixels (ratio 0.01 of all image pixels) are different.
+  40912 pixels (ratio 0.04 of all image pixels) are different.
 
   Snapshot: home-page.png
 
@@ -25,14 +25,14 @@ Call log:
     - disabled all CSS animations
   - waiting for fonts to load...
   - fonts loaded
-  - 2180 pixels (ratio 0.01 of all image pixels) are different.
+  - 40912 pixels (ratio 0.04 of all image pixels) are different.
   - waiting 100ms before taking screenshot
   - taking page screenshot
     - disabled all CSS animations
   - waiting for fonts to load...
   - fonts loaded
   - captured a stable screenshot
-  - 2180 pixels (ratio 0.01 of all image pixels) are different.
+  - 40912 pixels (ratio 0.04 of all image pixels) are different.
 
 ```
 
@@ -44,58 +44,65 @@ Call log:
     - main [ref=e3]:
       - generic [ref=e5]:
         - img "Logo" [ref=e6]
-        - heading "E2E Cinema 1784297100671" [level=2] [ref=e7]
-      - generic [ref=e9]:
-        - generic [ref=e10]:
-          - heading "Unlimited Cinema. One Monthly Pass." [level=1] [ref=e11]:
+        - heading "Fusion Cinemas" [level=2] [ref=e8]
+      - generic [ref=e10]:
+        - generic [ref=e11]:
+          - heading "Unlimited Cinema. Premium Movie Experience." [level=1] [ref=e12]:
             - text: Unlimited Cinema.
-            - text: One Monthly Pass.
-          - paragraph [ref=e12]: Experience the magic of the movies without limits. Secure your digital pass today and skip the ticket lines forever.
-          - list [ref=e13]:
-            - listitem [ref=e14]:
-              - generic [ref=e15]: ✓
-              - generic [ref=e16]: Watch up to 4 premium movies a month
-            - listitem [ref=e17]:
-              - generic [ref=e18]: ✓
-              - generic [ref=e19]: Instant Digital QR Code access
-            - listitem [ref=e20]:
-              - generic [ref=e21]: ✓
-              - generic [ref=e22]: Exclusive premiere invites
-        - generic [ref=e24]:
-          - heading "Get Your Pass" [level=2] [ref=e25]
-          - paragraph [ref=e26]: Create your account to continue
-          - generic [ref=e27]:
-            - generic [ref=e28]: Full Name
-            - textbox "Full Name" [ref=e29]:
+            - text: Premium Movie Experience.
+          - paragraph [ref=e13]: Experience the magic of the movies without limits. Secure your digital pass today and skip the ticket lines forever.
+          - list [ref=e14]:
+            - listitem [ref=e15]:
+              - generic [ref=e16]: ✓
+              - generic [ref=e17]: Watch up to 4 premium movies a month
+            - listitem [ref=e18]:
+              - generic [ref=e19]: ✓
+              - generic [ref=e20]: Instant Digital QR Code access
+            - listitem [ref=e21]:
+              - generic [ref=e22]: ✓
+              - generic [ref=e23]: Exclusive premiere invites
+          - generic [ref=e24]:
+            - paragraph [ref=e25]: Already have a pass?
+            - link "Find My Digital Card" [ref=e26] [cursor=pointer]:
+              - /url: /renewal
+              - img [ref=e27]
+              - text: Find My Digital Card
+              - img [ref=e31]
+        - generic [ref=e34]:
+          - heading "Get Your Pass" [level=2] [ref=e35]
+          - paragraph [ref=e36]: Create your account to continue
+          - generic [ref=e37]:
+            - generic [ref=e38]: Full Name
+            - textbox "Full Name" [ref=e39]:
               - /placeholder: John Doe
-          - generic [ref=e30]:
-            - generic [ref=e31]: Date of Birth
-            - textbox "Date of Birth" [ref=e32]
-          - generic [ref=e33]:
-            - generic [ref=e34]: Phone Number
-            - textbox "Phone Number" [ref=e35]:
+          - generic [ref=e40]:
+            - generic [ref=e41]: Date of Birth
+            - textbox "Date of Birth" [ref=e42]
+          - generic [ref=e43]:
+            - generic [ref=e44]: Phone Number
+            - textbox "Phone Number" [ref=e45]:
               - /placeholder: +1 234 567 8900
-          - generic [ref=e36]:
-            - generic [ref=e37]: Email Address
-            - textbox "Email Address" [ref=e38]:
+          - generic [ref=e46]:
+            - generic [ref=e47]: Email Address
+            - textbox "Email Address" [ref=e48]:
               - /placeholder: john@example.com
-          - button "Continue" [ref=e39] [cursor=pointer]
-      - generic [ref=e40]:
-        - generic [ref=e41]:
-          - link "Terms & Conditions" [ref=e42] [cursor=pointer]:
+          - button "Continue" [ref=e49] [cursor=pointer]
+      - generic [ref=e50]:
+        - generic [ref=e51]:
+          - link "Terms & Conditions" [ref=e52] [cursor=pointer]:
             - /url: /terms
-          - link "Privacy Policy" [ref=e43] [cursor=pointer]:
+          - link "Privacy Policy" [ref=e53] [cursor=pointer]:
             - /url: /privacy
-          - link "Cancellation & Refund Policy" [ref=e44] [cursor=pointer]:
+          - link "Cancellation & Refund Policy" [ref=e54] [cursor=pointer]:
             - /url: /refund
-          - link "Shipping & Delivery Policy" [ref=e45] [cursor=pointer]:
+          - link "Shipping & Delivery Policy" [ref=e55] [cursor=pointer]:
             - /url: /shipping
-          - link "Contact Us" [ref=e46] [cursor=pointer]:
+          - link "Contact Us" [ref=e56] [cursor=pointer]:
             - /url: /contact
-        - paragraph [ref=e47]: © 2026 E2E Cinema 1784297100671. All rights reserved.
-  - button "Open Next.js Dev Tools" [ref=e53] [cursor=pointer]:
-    - img [ref=e54]
-  - alert [ref=e57]
+        - paragraph [ref=e57]: © 2026 Fusion Cinemas. All rights reserved.
+  - button "Open Next.js Dev Tools" [ref=e63] [cursor=pointer]:
+    - img [ref=e64]
+  - alert [ref=e67]
 ```
 
 # Test source
