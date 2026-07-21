@@ -21,7 +21,10 @@ export default function AdminDashboard() {
   const [staff, setStaff] = useState<any[]>([]);
   const [transactions, setTransactions] = useState<any[]>([]);
   const [newStaff, setNewStaff] = useState({ username: '', password: '', email: '', cinemaId: '', role: 'CASHIER' });
-  const [activeTab, setActiveTab] = useState('OVERVIEW'); // OVERVIEW, LOCATIONS, SETTINGS
+  const [activeTab, setActiveTab] = useState('OVERVIEW'); // OVERVIEW, TRANSACTIONS, LOCATIONS, LOOKUP, SETTINGS
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searching, setSearching] = useState(false);
 
   // Settings Form (Global & Cinema Specific)
   const [settings, setSettings] = useState({
@@ -118,6 +121,34 @@ export default function AdminDashboard() {
       return () => clearTimeout(timer);
     }
   }, [success, error]);
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchQuery || searchQuery.length < 3) {
+      setError('Please enter at least 3 characters to search.');
+      return;
+    }
+    
+    setSearching(true);
+    setError('');
+    
+    try {
+      const res = await fetch(`/api/admin/search?q=${encodeURIComponent(searchQuery)}`);
+      const data = await res.json();
+      
+      if (res.ok) {
+        setSearchResults(data.passes || []);
+        if (data.passes.length === 0) {
+          setError('No customers found matching that query.');
+        }
+      } else {
+        setError(data.error || 'Failed to search customers');
+      }
+    } catch (err) {
+      setError('Connection error while searching.');
+    }
+    setSearching(false);
+  };
 
   const handleUpdateSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -358,6 +389,19 @@ export default function AdminDashboard() {
             }}
           >
             📍 Locations & Staff
+          </button>
+
+          <button 
+            className="sidebar-btn"
+            onClick={() => setActiveTab('LOOKUP')}
+            style={{ 
+              display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '12px',
+              backgroundColor: activeTab === 'LOOKUP' ? 'rgba(251, 191, 36, 0.1)' : 'transparent',
+              color: activeTab === 'LOOKUP' ? '#fbbf24' : '#cbd5e1',
+              border: 'none', cursor: 'pointer', textAlign: 'left', fontWeight: activeTab === 'LOOKUP' ? '700' : '500',
+            }}
+          >
+            🔍 Customer Lookup
           </button>
 
           <button 
@@ -743,6 +787,67 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
+            </div>
+          )}
+
+          {/* CUSTOMER LOOKUP TAB */}
+          {activeTab === 'LOOKUP' && (
+            <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
+              <div className="admin-glass-panel">
+                <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  🔍 Customer Lookup
+                </h3>
+                <p style={{ margin: '0 0 1.5rem 0', color: '#94a3b8', fontSize: '0.95rem' }}>
+                  Verify a customer's digital pass by searching their name, email, phone number, or Pass ID.
+                </p>
+                
+                <form onSubmit={handleSearch} style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
+                  <input 
+                    className="ux-input"
+                    type="text" 
+                    value={searchQuery} 
+                    onChange={(e) => setSearchQuery(e.target.value)} 
+                    placeholder="Search by name, email, phone..." 
+                    style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none', fontSize: '1rem' }}
+                  />
+                  <button type="submit" style={{ padding: '1rem 2rem', background: '#fbbf24', color: '#000', borderRadius: '12px', fontWeight: 'bold', fontSize: '1rem', border: 'none', cursor: 'pointer', transition: 'all 0.2s', opacity: searching ? 0.7 : 1 }} disabled={searching}>
+                    {searching ? 'Searching...' : 'Search'}
+                  </button>
+                </form>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  {searchResults.map((pass: any) => {
+                    const isExpired = new Date(pass.expiresAt) < new Date();
+                    const isValid = pass.usesLeft > 0 && !isExpired;
+                    return (
+                      <div key={pass.id} style={{ padding: '1.5rem', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+                        <div>
+                          <div style={{ fontWeight: '600', color: '#f8fafc', fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.25rem' }}>
+                            {pass.name}
+                            <span style={{fontSize: '0.7rem', background: isValid ? 'rgba(52, 211, 153, 0.2)' : 'rgba(239, 68, 68, 0.2)', color: isValid ? '#34d399' : '#ef4444', padding: '4px 10px', borderRadius: '999px', letterSpacing: '1px', fontWeight: 'bold'}}>
+                              {isValid ? 'ACTIVE' : 'INVALID / EXPIRED'}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: '0.9rem', color: '#cbd5e1', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+                            <span>📧 {pass.email || 'N/A'}</span>
+                            <span>📱 {pass.phone || 'N/A'}</span>
+                          </div>
+                          <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '0.75rem', display: 'flex', gap: '1rem' }}>
+                            <span><strong>Uses Left:</strong> {pass.usesLeft} / {pass.totalLimit}</span>
+                            <span><strong>Expires:</strong> {new Date(pass.expiresAt).toLocaleDateString()}</span>
+                            <span><strong>Cinema:</strong> {pass.cinema?.name || 'Global'}</span>
+                          </div>
+                        </div>
+                        <div>
+                          <a href={`/p/${pass.id}`} target="_blank" rel="noopener noreferrer" className="portal-btn portal-btn-secondary" style={{ padding: '0.75rem 1.5rem', textDecoration: 'none' }}>
+                            Open Digital Card ↗
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           )}
 
