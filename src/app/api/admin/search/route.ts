@@ -24,13 +24,20 @@ export async function GET(request: Request) {
     // Validate UUID to prevent Prisma Postgres cast crashes when searching phone numbers
     const isValidUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query);
 
+    // Smart phone number detection: extract the core 10 digits to bypass country code mismatches
+    const cleanPhone = query.replace(/\D/g, '');
+    const phoneQueries = [{ phone: { contains: query } }];
+    if (cleanPhone.length >= 8) {
+      phoneQueries.push({ phone: { contains: cleanPhone.slice(-10) } });
+    }
+
     // Search by email, phone, or ID
     const passes = await prisma.pass.findMany({
       where: {
         ...(isOwner && cinemaId ? { cinemaId: cinemaId } : {}),
         OR: [
           { email: { contains: query, mode: 'insensitive' } },
-          { phone: { contains: query } },
+          ...phoneQueries,
           ...(isValidUUID ? [{ id: { equals: query } }] : [])
         ]
       },
