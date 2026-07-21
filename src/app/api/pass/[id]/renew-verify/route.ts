@@ -47,16 +47,23 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const now = new Date();
     let newExpiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
     
-    // If it hasn't expired yet, extend it from the existing expiration date
+    // If it hasn't expired yet, extend it from the existing expiration date and roll over any remaining tickets!
+    let newUsesLeft = existingPass.totalLimit;
+    
     if (existingPass.expiresAt && existingPass.expiresAt > now) {
       newExpiresAt = new Date(existingPass.expiresAt.getTime() + 30 * 24 * 60 * 60 * 1000);
+      
+      // Roll over any remaining balance since they renewed before expiration
+      if (existingPass.usesLeft > 0) {
+        newUsesLeft = existingPass.usesLeft + existingPass.totalLimit;
+      }
     }
 
     // Update the pass
     const updatedPass = await prisma.pass.update({
       where: { id },
       data: {
-        usesLeft: existingPass.totalLimit, // Reset uses to total limit
+        usesLeft: newUsesLeft,
         expiresAt: newExpiresAt,
         razorpayOrderId: razorpay_order_id,
         razorpayPaymentId: razorpay_payment_id,

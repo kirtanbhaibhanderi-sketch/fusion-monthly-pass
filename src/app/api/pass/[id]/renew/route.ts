@@ -21,9 +21,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const isExpired = pass.expiresAt && new Date(pass.expiresAt) < new Date();
     const isExhausted = pass.usesLeft <= 0;
 
-    if (!isExpired && !isExhausted) {
-      return NextResponse.json({ error: 'Your digital card is still active and has tickets remaining. You cannot renew it until your tickets are fully used.' }, { status: 400 });
-    }
+    // Allow renewals at any time to support balance rollover
 
     // Determine price (Cinema price or fallback to system settings)
     let amount = pass.cinema?.price;
