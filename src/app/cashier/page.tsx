@@ -22,6 +22,8 @@ export default function CashierPage() {
   const [otp, setOtp] = useState('');
   const [error, setError] = useState('');
   const [showScanner, setShowScanner] = useState(false);
+  const [manualPassId, setManualPassId] = useState('');
+  const [verifyingManual, setVerifyingManual] = useState(false);
   const [showCashierTools, setShowCashierTools] = useState(false);
   const [userRole, setUserRole] = useState('CASHIER');
   const [cinemaId, setCinemaId] = useState('');
@@ -641,6 +643,33 @@ export default function CashierPage() {
               <h2 style={{ textAlign: 'center', marginBottom: '1rem' }}>Scan VIP Pass</h2>
               <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '2rem' }}>Point your camera at the customer&apos;s QR Code.</p>
               <Scanner />
+              
+              <div style={{ marginTop: '2rem', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '2rem' }}>
+                <h3 style={{ textAlign: 'center', marginBottom: '1rem', fontSize: '1.1rem', color: '#e5e7eb' }}>Manual Entry Fallback</h3>
+                <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>If the QR code won't scan, manually enter the Pass ID here.</p>
+                <form 
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (manualPassId.trim().length > 5) {
+                      setVerifyingManual(true);
+                      window.location.href = `/scan?id=${manualPassId.trim()}`;
+                    }
+                  }} 
+                  style={{ display: 'flex', gap: '1rem', maxWidth: '400px', margin: '0 auto' }}
+                >
+                  <input 
+                    type="text" 
+                    className="ux-input" 
+                    placeholder="Enter Pass ID..." 
+                    value={manualPassId}
+                    onChange={(e) => setManualPassId(e.target.value)}
+                    style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)', color: 'white' }}
+                  />
+                  <button type="submit" disabled={verifyingManual || manualPassId.trim().length < 5} style={{ padding: '1rem 2rem', background: '#fbbf24', color: '#000', borderRadius: '12px', fontWeight: 'bold', border: 'none', cursor: 'pointer', opacity: verifyingManual || manualPassId.trim().length < 5 ? 0.7 : 1 }}>
+                    {verifyingManual ? 'Verifying...' : 'Verify'}
+                  </button>
+                </form>
+              </div>
             </div>
           ) : !passData ? (
             <div className="responsive-grid">
