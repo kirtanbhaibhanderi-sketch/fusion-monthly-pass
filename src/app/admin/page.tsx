@@ -798,7 +798,7 @@ export default function AdminDashboard() {
                   🔍 Customer Lookup
                 </h3>
                 <p style={{ margin: '0 0 1.5rem 0', color: '#94a3b8', fontSize: '0.95rem' }}>
-                  Verify a customer's digital pass by searching their name, email, phone number, or Pass ID.
+                  Verify a customer's digital pass by searching their email, phone number, or Pass ID.
                 </p>
                 
                 <form onSubmit={handleSearch} style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
@@ -807,7 +807,7 @@ export default function AdminDashboard() {
                     type="text" 
                     value={searchQuery} 
                     onChange={(e) => setSearchQuery(e.target.value)} 
-                    placeholder="Search by name, email, phone..." 
+                    placeholder="Search by email, phone, or Pass ID..." 
                     style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none', fontSize: '1rem' }}
                   />
                   <button type="submit" style={{ padding: '1rem 2rem', background: '#fbbf24', color: '#000', borderRadius: '12px', fontWeight: 'bold', fontSize: '1rem', border: 'none', cursor: 'pointer', transition: 'all 0.2s', opacity: searching ? 0.7 : 1 }} disabled={searching}>

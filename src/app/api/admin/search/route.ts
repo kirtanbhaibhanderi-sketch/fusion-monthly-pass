@@ -26,7 +26,6 @@ export async function GET(request: Request) {
       where: {
         ...(isOwner && cinemaId ? { cinemaId: cinemaId } : {}),
         OR: [
-          { name: { contains: query, mode: 'insensitive' } },
           { email: { contains: query, mode: 'insensitive' } },
           { phone: { contains: query } },
           { id: { equals: query } }
