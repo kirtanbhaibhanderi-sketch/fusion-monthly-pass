@@ -25,6 +25,10 @@ export default function AdminDashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
+  
+  // Movies & Greetings
+  const [movies, setMovies] = useState<any[]>([]);
+  const [newMovie, setNewMovie] = useState({ movieName: '', message: '' });
 
   // Settings Form (Global & Cinema Specific)
   const [settings, setSettings] = useState({
@@ -378,6 +382,19 @@ export default function AdminDashboard() {
           >
             💳 Transaction Ledger
           </button>
+          
+          <button 
+            className="sidebar-btn"
+            onClick={() => setActiveTab('MOVIES')}
+            style={{ 
+              display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '12px',
+              backgroundColor: activeTab === 'MOVIES' ? 'rgba(251, 191, 36, 0.1)' : 'transparent',
+              color: activeTab === 'MOVIES' ? '#fbbf24' : '#cbd5e1',
+              border: 'none', cursor: 'pointer', textAlign: 'left', fontWeight: activeTab === 'MOVIES' ? '700' : '500',
+            }}
+          >
+            🎬 Movies & Greetings
+          </button>
           <button 
             className="sidebar-btn"
             onClick={() => setActiveTab('LOCATIONS')}
@@ -441,11 +458,15 @@ export default function AdminDashboard() {
             <div>
               <h1 style={{ fontSize: '2.5rem', fontWeight: '800', margin: '0 0 0.5rem 0', color: '#ffffff' }}>
                 {activeTab === 'OVERVIEW' && 'Financial Overview'}
+                {activeTab === 'TRANSACTIONS' && 'Transaction Ledger'}
+                {activeTab === 'MOVIES' && 'Movies & Custom Greetings'}
                 {activeTab === 'LOCATIONS' && 'Locations & Staff Management'}
                 {activeTab === 'SETTINGS' && 'System Configuration'}
               </h1>
               <p style={{ color: '#94a3b8', fontSize: '1.1rem', margin: 0 }}>
                 {activeTab === 'OVERVIEW' && 'Real-time revenue analytics and transaction history.'}
+                {activeTab === 'TRANSACTIONS' && 'Monitor all digital pass purchases and renewals.'}
+                {activeTab === 'MOVIES' && 'Add movies playing at your cinema and set custom welcome messages.'}
                 {activeTab === 'LOCATIONS' && 'Manage your cinema branches and cashier accounts.'}
                 {activeTab === 'SETTINGS' && 'Customize your checkout experience and landing page.'}
               </p>
@@ -791,6 +812,56 @@ export default function AdminDashboard() {
           )}
 
           {/* CUSTOMER LOOKUP TAB */}
+          {activeTab === 'MOVIES' && (
+            <div className="animate-fade-in flex-col" style={{ gap: '2rem' }}>
+              <div className="admin-glass-panel">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
+                  <div style={{ background: 'rgba(251, 191, 36, 0.2)', padding: '0.75rem', borderRadius: '12px' }}>
+                    <span style={{ fontSize: '1.5rem' }}>🎬</span>
+                  </div>
+                  <div>
+                    <h2 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#f8fafc', margin: 0 }}>Movies Playing Now</h2>
+                    <p style={{ color: '#94a3b8', margin: 0 }}>Set custom welcome messages for the digital pass scanner based on the movie.</p>
+                  </div>
+                </div>
+
+                <form onSubmit={handleSaveMovie} style={{ display: 'grid', gridTemplateColumns: '1fr 2fr auto', gap: '1rem', alignItems: 'end', background: 'rgba(15, 23, 42, 0.6)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                  <div className="input-group">
+                    <label style={{ color: '#cbd5e1', fontSize: '0.9rem', marginBottom: '0.5rem', display: 'block' }}>Movie Title</label>
+                    <input type="text" placeholder="e.g. Inception" value={newMovie.movieName} onChange={e => setNewMovie({...newMovie, movieName: e.target.value})} className="modern-input" required />
+                  </div>
+                  <div className="input-group">
+                    <label style={{ color: '#cbd5e1', fontSize: '0.9rem', marginBottom: '0.5rem', display: 'block' }}>Custom Welcome Message</label>
+                    <input type="text" placeholder="e.g. Enjoy the dream within a dream!" value={newMovie.message} onChange={e => setNewMovie({...newMovie, message: e.target.value})} className="modern-input" required />
+                  </div>
+                  <button type="submit" disabled={loading} className="portal-btn portal-btn-primary" style={{ padding: '0.85rem 1.5rem', borderRadius: '8px', height: 'fit-content' }}>
+                    {loading ? 'Saving...' : 'Add Movie'}
+                  </button>
+                </form>
+
+                <div style={{ marginTop: '2rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  {movies.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '3rem', background: 'rgba(255,255,255,0.02)', borderRadius: '16px' }}>
+                      <p style={{ color: '#94a3b8', margin: 0 }}>No movies added yet. Add your first movie above!</p>
+                    </div>
+                  ) : (
+                    movies.map(movie => (
+                      <div key={movie.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(15, 23, 42, 0.4)', padding: '1.25rem 1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                        <div>
+                          <h4 style={{ color: '#f8fafc', fontSize: '1.1rem', margin: '0 0 0.25rem 0', fontWeight: '600' }}>{movie.movieName}</h4>
+                          <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.9rem' }}>"{movie.message}"</p>
+                        </div>
+                        <button onClick={() => handleDeleteMovie(movie.id)} className="portal-btn portal-btn-danger" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
+                          Delete
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {activeTab === 'LOOKUP' && (
             <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
               <div className="admin-glass-panel">
