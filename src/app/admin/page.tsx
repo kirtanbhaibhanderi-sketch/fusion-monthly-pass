@@ -409,7 +409,7 @@ export default function AdminDashboard() {
             {activeTab === 'OVERVIEW' && (
               <div style={{ display: 'flex', gap: '1rem' }}>
                 <a href="/api/admin/export/today" download className="portal-btn portal-btn-primary" style={{ padding: '0.75rem 1.5rem', borderRadius: '8px', textDecoration: 'none', boxShadow: '0 4px 14px rgba(251, 191, 36, 0.4)' }}>
-                  📅 Today's Report
+                  📅 Today's Scans
                 </a>
                 <a href="/api/admin/export" download className="portal-btn portal-btn-secondary" style={{ padding: '0.75rem 1.5rem', borderRadius: '8px', textDecoration: 'none' }}>
                   ⬇️ All-Time Data
