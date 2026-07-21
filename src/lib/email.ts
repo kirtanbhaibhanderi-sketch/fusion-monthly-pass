@@ -228,7 +228,7 @@ export async function sendRenewalPromptEmail(email: string, name: string, cinema
     },
   });
 
-  const renewUrl = `${publicUrl}/renew`;
+  const renewUrl = publicUrl;
 
   const htmlContent = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
