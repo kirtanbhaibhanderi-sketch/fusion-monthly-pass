@@ -43,15 +43,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ error: 'Pass not found' }, { status: 404 });
     }
 
-    // Extend expiration by 30 days from either NOW (if already expired) or from the CURRENT expiration (if renewing early)
+    // Extend expiration by configured days from either NOW (if already expired) or from the CURRENT expiration (if renewing early)
     const now = new Date();
-    let newExpiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const validityDays = parseInt(process.env.NEXT_PUBLIC_PASS_VALIDITY_DAYS || '30', 10);
+    const msOffset = validityDays * 24 * 60 * 60 * 1000;
+    
+    let newExpiresAt = new Date(now.getTime() + msOffset);
     
     // If it hasn't expired yet, extend it from the existing expiration date and roll over any remaining tickets!
     let newUsesLeft = existingPass.totalLimit;
     
     if (existingPass.expiresAt && existingPass.expiresAt > now) {
-      newExpiresAt = new Date(existingPass.expiresAt.getTime() + 30 * 24 * 60 * 60 * 1000);
+      newExpiresAt = new Date(existingPass.expiresAt.getTime() + msOffset);
       
       // Roll over any remaining balance since they renewed before expiration
       if (existingPass.usesLeft > 0) {

@@ -63,6 +63,9 @@ export async function POST(req: Request) {
       console.log(`Webhook: Creating pass for order ${razorpayOrderId}...`);
 
       // Create the new Pass
+      const validityDays = parseInt(process.env.NEXT_PUBLIC_PASS_VALIDITY_DAYS || '30', 10);
+      const msOffset = validityDays * 24 * 60 * 60 * 1000;
+
       const newPass = await prisma.pass.create({
         data: {
           name: notes.name,
@@ -76,7 +79,7 @@ export async function POST(req: Request) {
           razorpayPaymentId: razorpayPaymentId,
           totalLimit: 4,
           usesLeft: 4,
-          expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // Expires in exactly 30 days
+          expiresAt: new Date(Date.now() + msOffset),
           transactions: {
             create: {
               type: 'NEW_PASS',
@@ -92,7 +95,7 @@ export async function POST(req: Request) {
       // Send the email
       try {
         const publicUrl = `https://${req.headers.get('host') || 'fusion-cinemas.vercel.app'}/p/${newPass.id}`;
-        const expiresAt = new Date(newPass.createdAt.getTime() + (30 * 24 * 60 * 60 * 1000));
+        const expiresAt = new Date(newPass.createdAt.getTime() + msOffset);
         const cinemaName = newPass.cinema ? newPass.cinema.name : 'Fusion Cinemas';
         
         await sendDigitalPassEmail(

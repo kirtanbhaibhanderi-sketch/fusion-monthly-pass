@@ -62,7 +62,7 @@ export default async function ScanPage({
   let computedExpiresAt = pass.expiresAt ? new Date(pass.expiresAt) : null;
   if (!computedExpiresAt && pass.createdAt) {
     computedExpiresAt = new Date(pass.createdAt);
-    computedExpiresAt.setDate(computedExpiresAt.getDate() + 30);
+    computedExpiresAt.setDate(computedExpiresAt.getDate() + parseInt(process.env.NEXT_PUBLIC_PASS_VALIDITY_DAYS || '30', 10));
   }
 
   const isExhausted = pass.usesLeft <= 0;

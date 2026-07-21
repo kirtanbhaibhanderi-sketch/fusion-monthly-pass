@@ -82,9 +82,10 @@ export async function POST(req: Request) {
       }
     }
 
-    // Calculate expiration date (30 days from now)
+    // Calculate expiration date based on environment configuration (default 30 days)
     const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 30);
+    const validityDays = parseInt(process.env.NEXT_PUBLIC_PASS_VALIDITY_DAYS || '30', 10);
+    expiresAt.setDate(expiresAt.getDate() + validityDays);
 
     // Fetch the system settings just to be safe if pricePaid isn't sent properly
     const settings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });

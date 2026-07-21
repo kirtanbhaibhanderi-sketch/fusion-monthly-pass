@@ -35,10 +35,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Pass is expired' }, { status: 400 });
     }
 
-    // Default to 30 days from creation if the old pass didn't have expiresAt
+    // Default to configured validity (default 30 days) from creation if the old pass didn't have expiresAt
     if (!pass.expiresAt) {
+      const validityDays = parseInt(process.env.NEXT_PUBLIC_PASS_VALIDITY_DAYS || '30', 10);
       const defaultExpiration = new Date(pass.createdAt);
-      defaultExpiration.setDate(defaultExpiration.getDate() + 30);
+      defaultExpiration.setDate(defaultExpiration.getDate() + validityDays);
       if (new Date() > defaultExpiration) {
         return NextResponse.json({ error: 'Pass is expired' }, { status: 400 });
       }

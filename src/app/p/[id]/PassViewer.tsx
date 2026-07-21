@@ -17,7 +17,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
   let expiresAt = pass.expiresAt ? new Date(pass.expiresAt) : null;
   if (!expiresAt && pass.createdAt) {
     expiresAt = new Date(pass.createdAt);
-    expiresAt.setDate(expiresAt.getDate() + 30);
+    expiresAt.setDate(expiresAt.getDate() + parseInt(process.env.NEXT_PUBLIC_PASS_VALIDITY_DAYS || '30', 10));
   }
   
   const isExpired = expiresAt ? expiresAt < new Date() : false;
