@@ -66,6 +66,21 @@ export async function GET() {
         passes: dayPasses.length
       });
     }
+    // Fetch Recent Scans (Usage Logs)
+    const recentScans = await prisma.usageLog.findMany({
+      where: isOwner ? { pass: { cinemaId: cinemaId } } : {},
+      take: 100,
+      orderBy: { usedAt: 'desc' },
+      include: {
+        pass: {
+          select: {
+            name: true,
+            usesLeft: true,
+            cinema: { select: { name: true } }
+          }
+        }
+      }
+    });
 
     return NextResponse.json({
       success: true,
@@ -76,6 +91,7 @@ export async function GET() {
       },
       chartData,
       recentPasses,
+      recentScans,
       role: session.role,
       cinemaId: session.cinemaId,
     });

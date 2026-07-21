@@ -12,6 +12,7 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState({ totalCards: 0, totalRevenue: 0, totalUses: 0 });
   const [chartData, setChartData] = useState<any[]>([]);
   const [recentPasses, setRecentPasses] = useState<any[]>([]);
+  const [recentScans, setRecentScans] = useState<any[]>([]);
   const [cinemas, setCinemas] = useState<any[]>([]);
   const [newCinemaName, setNewCinemaName] = useState('');
   const [userRole, setUserRole] = useState('ADMIN');
@@ -48,6 +49,7 @@ export default function AdminDashboard() {
           setStats(data.stats);
           setChartData(data.chartData || []);
           setRecentPasses(data.recentPasses);
+          setRecentScans(data.recentScans || []);
           if (data.role) setUserRole(data.role);
           if (data.cinemaId) setUserCinemaId(data.cinemaId);
         } else {
@@ -495,6 +497,41 @@ export default function AdminDashboard() {
                       </ul>
                     )}
                   </div>
+
+                <div className="admin-glass-panel" style={{ display: 'flex', flexDirection: 'column' }}>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', marginBottom: '1.5rem' }}>Recent Scans</h3>
+                  <div style={{ flex: 1, overflowY: 'auto', paddingRight: '0.5rem', maxHeight: '400px' }}>
+                    {recentScans.length === 0 ? (
+                      <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>No scans yet.</div>
+                    ) : (
+                      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                        {recentScans.map((scan: any) => (
+                          <li key={scan.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                              <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'rgba(52, 211, 153, 0.1)', color: '#34d399', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1.2rem' }}>
+                                {scan.pass?.name?.charAt(0).toUpperCase() || 'V'}
+                              </div>
+                              <div>
+                                <div style={{ fontWeight: '600', color: '#f8fafc', fontSize: '0.95rem' }}>{scan.pass?.name || 'VIP Pass'}</div>
+                                <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.1rem' }}>
+                                  {scan.movieName || 'Movie Scan'} @ {scan.pass?.cinema?.name || 'Fusion Cinemas'}
+                                </div>
+                              </div>
+                            </div>
+                            <div style={{ textAlign: 'right' }}>
+                              <div style={{ fontWeight: '700', color: '#fbbf24', fontSize: '0.9rem' }}>
+                                {scan.pass?.usesLeft} Uses Left
+                              </div>
+                              <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '0.2rem' }}>
+                                {new Date(scan.usedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                              </div>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
                 </div>
 
               </div>
