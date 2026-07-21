@@ -21,14 +21,17 @@ export async function GET(request: Request) {
     const isOwner = session.role === 'OWNER';
     const cinemaId = session.cinemaId;
 
-    // Search by name, email, or phone
+    // Validate UUID to prevent Prisma Postgres cast crashes when searching phone numbers
+    const isValidUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query);
+
+    // Search by email, phone, or ID
     const passes = await prisma.pass.findMany({
       where: {
         ...(isOwner && cinemaId ? { cinemaId: cinemaId } : {}),
         OR: [
           { email: { contains: query, mode: 'insensitive' } },
           { phone: { contains: query } },
-          { id: { equals: query } }
+          ...(isValidUUID ? [{ id: { equals: query } }] : [])
         ]
       },
       take: 20, // Limit results to prevent massive payloads
