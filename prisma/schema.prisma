@@ -103,3 +103,10 @@ model MovieGreeting {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model ContentPage {
+  slug      String   @id
+  title     String
+  content   String
+  updatedAt DateTime @updatedAt
+}
