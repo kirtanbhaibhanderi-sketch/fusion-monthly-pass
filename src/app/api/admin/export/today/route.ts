@@ -14,12 +14,18 @@ export async function GET() {
     const isOwner = session.role === 'OWNER';
     const cinemaId = session.cinemaId;
 
-    // Determine 'today' boundaries in local time (or server time)
-    const startOfDay = new Date();
-    startOfDay.setHours(0, 0, 0, 0);
+    // Calculate 'today' boundaries in IST (India Standard Time) since Vercel servers run in UTC
+    const now = new Date();
+    const istString = now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
+    const istDate = new Date(istString);
     
-    const endOfDay = new Date();
-    endOfDay.setHours(23, 59, 59, 999);
+    // Construct local IST boundaries, assuming the server is running in UTC
+    const startOfDayIST = new Date(istDate.getFullYear(), istDate.getMonth(), istDate.getDate(), 0, 0, 0, 0);
+    const endOfDayIST = new Date(istDate.getFullYear(), istDate.getMonth(), istDate.getDate(), 23, 59, 59, 999);
+    
+    // Shift back by 5.5 hours to get the absolute UTC timestamps for IST midnight
+    const startOfDay = new Date(startOfDayIST.getTime() - (5.5 * 60 * 60 * 1000));
+    const endOfDay = new Date(endOfDayIST.getTime() - (5.5 * 60 * 60 * 1000));
 
     // 1. Fetch Today's Scans (Admissions)
     const scans = await prisma.usageLog.findMany({
@@ -47,8 +53,9 @@ export async function GET() {
 
     // Map Scans to CSV rows
     const scanRows = scans.map(scan => {
+      const istTime = new Date(scan.usedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true });
       return [
-        new Date(scan.usedAt).toLocaleString(),
+        `"${istTime}"`,
         `"${scan.pass?.name?.replace(/"/g, '""') || 'Unknown'}"`,
         `"${scan.pass?.phone || 'N/A'}"`,
         `"${scan.pass?.cinema?.name || 'Online / Global'}"`,
