@@ -1,1 +1,0 @@
-const { PrismaClient } = require('@prisma/client'); const prisma = new PrismaClient(); async function main() { const admin = await prisma.user.findFirst({ where: { role: 'ADMIN' } }); console.log('USERNAME:', admin.username); console.log('EMAIL:', admin.email); } main().catch(console.error).finally(() = 

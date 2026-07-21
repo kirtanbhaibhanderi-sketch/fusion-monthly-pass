@@ -1,1 +1,0 @@
-const { PrismaClient } = require('@prisma/client'); const fs = require('fs'); const prisma = new PrismaClient(); async function main() { const query = JSON.parse(fs.readFileSync('prisma-query.json')); const data = await prisma[query.model][query.action](query.args); console.log(JSON.stringify(data, null, 2)); } main().finally(()= 
