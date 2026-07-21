@@ -38,14 +38,14 @@ export default async function PublicPassPage({
   // This completely eliminates any CORS "canvas tainted" errors when the user clicks 'Save Pass to Phone' (html2canvas)
   let qrCodeDataUri = qrCodeUrl;
   try {
-    const qrRes = await fetch(qrCodeUrl);
+    const qrRes = await fetch(qrCodeUrl, { signal: AbortSignal.timeout(2500) });
     if (qrRes.ok) {
       const arrayBuffer = await qrRes.arrayBuffer();
       const base64 = Buffer.from(arrayBuffer).toString('base64');
       qrCodeDataUri = `data:image/png;base64,${base64}`;
     }
   } catch (err) {
-    console.error("Failed to base64 encode QR code:", err);
+    console.error("Failed to base64 encode QR code (timed out or blocked):", err);
     // Fallback to URL if fetch fails
   }
 
