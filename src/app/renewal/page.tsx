@@ -67,13 +67,8 @@ export default function RenewalPortal() {
           return;
         }
 
-        // Smart Redirect Logic
-        if (data.pass.needsRenewal) {
-          window.location.href = `/p/${data.pass.id}/renew`;
-        } else {
-          // If they still have an active pass, redirect them to the pass view
-          window.location.href = `/p/${data.pass.id}`;
-        }
+        // Always redirect them to the pass view. They can renew from there if needed.
+        window.location.href = `/p/${data.pass.id}`;
       } else {
         setError(data.error || 'Invalid code. Please try again.');
         setLoading(false);
