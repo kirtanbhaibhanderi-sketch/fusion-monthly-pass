@@ -389,7 +389,7 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#020617', color: '#f8fafc', fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', backgroundColor: '#020617', color: '#f8fafc', fontFamily: "'Inter', sans-serif" }}>
       <style dangerouslySetInnerHTML={{__html: `
         .sidebar-btn { transition: all 0.2s; }
         .sidebar-btn:hover { background-color: rgba(255,255,255,0.05); color: #f8fafc !important; }
