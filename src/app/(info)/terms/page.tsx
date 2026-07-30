@@ -4,9 +4,14 @@ import { notFound } from 'next/navigation';
 export const dynamic = 'force-dynamic';
 
 export default async function TermsPage() {
-  const pageData = await prisma.contentPage.findUnique({
-    where: { slug: 'terms' }
-  });
+  let pageData = null;
+  try {
+    pageData = await prisma.contentPage.findUnique({
+      where: { slug: 'terms' }
+    });
+  } catch (err) {
+    console.warn("Skipping DB fetch during build", err);
+  }
 
   if (!pageData) return notFound();
 
