@@ -13,8 +13,9 @@ export default function CashierPage() {
     email: '',
   });
 
-  const [paymentVerified, setPaymentVerified] = useState(false);
-  const [isComplimentary, setIsComplimentary] = useState(false);
+  const [paymentMethodType, setPaymentMethodType] = useState<'UPI_SOUNDBOX' | 'CASH' | 'COMPLIMENTARY'>('UPI_SOUNDBOX');
+  const paymentVerified = paymentMethodType === 'UPI_SOUNDBOX' || paymentMethodType === 'CASH';
+  const isComplimentary = paymentMethodType === 'COMPLIMENTARY';
   const [customLimit, setCustomLimit] = useState(4);
   const [passData, setPassData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -27,6 +28,7 @@ export default function CashierPage() {
   const [showCashierTools, setShowCashierTools] = useState(false);
   const [userRole, setUserRole] = useState('CASHIER');
   const [cinemaId, setCinemaId] = useState('');
+  const [auditData, setAuditData] = useState<any>(null);
   
   // Owner Settings
   const [settings, setSettings] = useState({
@@ -120,10 +122,28 @@ export default function CashierPage() {
                 }
               });
           }
+
+          // Fetch Today's Daily Audit for all roles
+          fetch(`/api/admin/audit?t=${Date.now()}`)
+            .then(r => r.json())
+            .then(aData => {
+              if (aData.success) {
+                setAuditData(aData);
+              }
+            });
         }
       })
       .catch(console.error);
   }, []);
+
+  // Refresh Audit
+  const refreshAudit = () => {
+    fetch(`/api/admin/audit?t=${Date.now()}`)
+      .then(r => r.json())
+      .then(aData => {
+        if (aData.success) setAuditData(aData);
+      });
+  };
 
   // Clear toasts after 4 seconds
   useEffect(() => {
@@ -243,6 +263,7 @@ export default function CashierPage() {
           ...formData, 
           phone: finalPhone, 
           isCashier: true, 
+          paymentMethod: paymentMethodType,
           pricePaid: isComplimentary ? 0 : settings.price,
           customLimit: isComplimentary ? customLimit : undefined 
         }),
@@ -253,6 +274,7 @@ export default function CashierPage() {
         setPassData(data);
         setOtpSent(false); // Reset
         setOtp('');
+        refreshAudit();
         if (data.emailSent === false) {
           setError(`Pass generated, but email failed: ${data.emailError || 'Unknown Error'}`);
         }
@@ -392,6 +414,46 @@ export default function CashierPage() {
                 {(stats.stats.totalCards * 4) - stats.stats.totalUses}
               </div>
               <div className="portal-stat-label">Remaining Passes</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TODAY'S END-OF-DAY AUDIT & CASHIER LEDGER */}
+      {auditData && auditData.audit && (
+        <div className="portal-card animate-fade-in mb-4" style={{ border: '1px solid rgba(251, 191, 36, 0.2)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#fbbf24', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              📊 Today&apos;s End-of-Day Audit & Cashier Ledger
+            </h3>
+            <span style={{ fontSize: '0.8rem', color: '#9ca3af', background: 'rgba(255,255,255,0.05)', padding: '4px 10px', borderRadius: '999px' }}>
+              📅 Date: {auditData.audit.date}
+            </span>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '1rem' }}>
+            <div style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', padding: '1rem', borderRadius: '12px' }}>
+              <div style={{ fontSize: '0.8rem', color: '#34d399', fontWeight: 'bold' }}>🔊 TODAY&apos;S UPI / SOUNDBOX</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{auditData.audit.upiTotal.toLocaleString()}</div>
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.upiCount} Pass(es)</div>
+            </div>
+
+            <div style={{ background: 'rgba(251, 191, 36, 0.1)', border: '1px solid rgba(251, 191, 36, 0.3)', padding: '1rem', borderRadius: '12px' }}>
+              <div style={{ fontSize: '0.8rem', color: '#fbbf24', fontWeight: 'bold' }}>💵 TODAY&apos;S CASH RECEIVED</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{auditData.audit.cashTotal.toLocaleString()}</div>
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.cashCount} Pass(es)</div>
+            </div>
+
+            <div style={{ background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.3)', padding: '1rem', borderRadius: '12px' }}>
+              <div style={{ fontSize: '0.8rem', color: '#60a5fa', fontWeight: 'bold' }}>🎁 COMPLIMENTARY PASSES</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>{auditData.audit.compCount}</div>
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.2rem' }}>Issued Free</div>
+            </div>
+
+            <div style={{ background: 'rgba(168, 85, 247, 0.1)', border: '1px solid rgba(168, 85, 247, 0.3)', padding: '1rem', borderRadius: '12px' }}>
+              <div style={{ fontSize: '0.8rem', color: '#c084fc', fontWeight: 'bold' }}>💰 TOTAL COLLECTED TODAY</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{auditData.audit.grandTotal.toLocaleString()}</div>
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.grandCount} Total Issue(s)</div>
             </div>
           </div>
         </div>
@@ -702,45 +764,67 @@ export default function CashierPage() {
 
               {/* Payment Side */}
               <div className="portal-card animate-fade-in" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <h2 style={{ marginBottom: '1.5rem', textAlign: 'center' }}>Manual Generation</h2>
-                <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '1rem' }}>
-                  Verify Soundbox payment, OR mark as Complimentary.
+                <h2 style={{ marginBottom: '1rem', textAlign: 'center' }}>Payment Verification</h2>
+                <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
+                  Select the payment method used by the customer.
                 </p>
                 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', marginBottom: '1.5rem' }}>
+                  {/* Option 1: Soundbox / UPI */}
                   <div 
-                    style={{ background: paymentVerified ? 'rgba(16, 185, 129, 0.1)' : 'var(--background)', border: `1px solid ${paymentVerified ? 'var(--success)' : 'var(--border)'}`, padding: '1rem', borderRadius: '12px', textAlign: 'center', cursor: 'pointer', opacity: isComplimentary ? 0.5 : 1 }} 
-                    onClick={() => { 
-                      if (!paymentVerified) {
-                        setPaymentVerified(true);
-                        setIsComplimentary(false);
-                      } else {
-                        setPaymentVerified(false);
-                      }
-                    }}
+                    style={{ 
+                      background: paymentMethodType === 'UPI_SOUNDBOX' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255,255,255,0.02)', 
+                      border: `1.5px solid ${paymentMethodType === 'UPI_SOUNDBOX' ? 'var(--success)' : 'rgba(255,255,255,0.1)'}`, 
+                      padding: '0.9rem 1rem', 
+                      borderRadius: '12px', 
+                      cursor: 'pointer',
+                      transition: 'all 0.2s'
+                    }} 
+                    onClick={() => setPaymentMethodType('UPI_SOUNDBOX')}
                   >
-                    <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: paymentVerified ? 'var(--success)' : 'var(--foreground)' }}>
-                      {paymentVerified ? '✓ Payment Verified' : '💵 Verify Soundbox Payment'}
+                    <div style={{ fontSize: '1rem', fontWeight: 'bold', color: paymentMethodType === 'UPI_SOUNDBOX' ? 'var(--success)' : '#e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span>🔊 Verified by Soundbox (UPI)</span>
+                      {paymentMethodType === 'UPI_SOUNDBOX' && <span>✓ Selected</span>}
                     </div>
                   </div>
 
+                  {/* Option 2: Cash Payment */}
                   <div 
-                    style={{ background: isComplimentary ? 'rgba(59, 130, 246, 0.1)' : 'var(--background)', border: `1px solid ${isComplimentary ? '#3b82f6' : 'var(--border)'}`, padding: '1rem', borderRadius: '12px', textAlign: 'center', cursor: 'pointer', opacity: paymentVerified ? 0.5 : 1 }} 
-                    onClick={() => { 
-                      if (!isComplimentary) {
-                        setIsComplimentary(true);
-                        setPaymentVerified(false);
-                      } else {
-                        setIsComplimentary(false);
-                      }
-                    }}
+                    style={{ 
+                      background: paymentMethodType === 'CASH' ? 'rgba(251, 191, 36, 0.15)' : 'rgba(255,255,255,0.02)', 
+                      border: `1.5px solid ${paymentMethodType === 'CASH' ? '#fbbf24' : 'rgba(255,255,255,0.1)'}`, 
+                      padding: '0.9rem 1rem', 
+                      borderRadius: '12px', 
+                      cursor: 'pointer',
+                      transition: 'all 0.2s'
+                    }} 
+                    onClick={() => setPaymentMethodType('CASH')}
                   >
-                    <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: isComplimentary ? '#3b82f6' : 'var(--foreground)' }}>
-                      {isComplimentary ? '✓ Complimentary Pass' : '🎁 Mark as Complimentary'}
+                    <div style={{ fontSize: '1rem', fontWeight: 'bold', color: paymentMethodType === 'CASH' ? '#fbbf24' : '#e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span>💵 Payment Received by Cash</span>
+                      {paymentMethodType === 'CASH' && <span>✓ Selected</span>}
+                    </div>
+                  </div>
+
+                  {/* Option 3: Complimentary */}
+                  <div 
+                    style={{ 
+                      background: paymentMethodType === 'COMPLIMENTARY' ? 'rgba(59, 130, 246, 0.15)' : 'rgba(255,255,255,0.02)', 
+                      border: `1.5px solid ${paymentMethodType === 'COMPLIMENTARY' ? '#3b82f6' : 'rgba(255,255,255,0.1)'}`, 
+                      padding: '0.9rem 1rem', 
+                      borderRadius: '12px', 
+                      cursor: 'pointer',
+                      transition: 'all 0.2s'
+                    }} 
+                    onClick={() => setPaymentMethodType('COMPLIMENTARY')}
+                  >
+                    <div style={{ fontSize: '1rem', fontWeight: 'bold', color: paymentMethodType === 'COMPLIMENTARY' ? '#3b82f6' : '#e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span>🎁 Mark as Complimentary Pass</span>
+                      {paymentMethodType === 'COMPLIMENTARY' && <span>✓ Selected</span>}
                     </div>
                   </div>
                   
-                  {isComplimentary && (
+                  {paymentMethodType === 'COMPLIMENTARY' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', padding: '1rem', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px dashed rgba(255,255,255,0.2)' }}>
                       <label style={{ fontSize: '0.9rem', color: '#fbbf24', fontWeight: 'bold', textAlign: 'center' }}>How many movies is this valid for?</label>
                       <input 
@@ -901,7 +985,7 @@ export default function CashierPage() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '2rem' }}>
-                <button className="portal-btn portal-btn-secondary" onClick={() => { setPassData(null); setFormData({name:'', dob:'', phone:'', email:''}); setPaymentVerified(false); setIsComplimentary(false); }}>
+                <button className="portal-btn portal-btn-secondary" onClick={() => { setPassData(null); setFormData({name:'', dob:'', phone:'', email:''}); setPaymentMethodType('UPI_SOUNDBOX'); }}>
                   Create Next Pass
                 </button>
               </div>

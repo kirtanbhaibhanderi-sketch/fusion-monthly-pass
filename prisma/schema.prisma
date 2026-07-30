@@ -46,6 +46,7 @@ model Pass {
   usesLeft          Int        @default(4)
   isPaid            Boolean    @default(false)
   pricePaid         Float      @default(0)
+  paymentMethod     String?    @default("UPI_SOUNDBOX")
   cashierId         String?
   cinemaId          String?
   createdAt         DateTime   @default(now())
@@ -64,6 +65,7 @@ model TransactionHistory {
   passId            String
   type              String   // e.g. "NEW_PASS", "RENEWAL"
   amount            Float
+  paymentMethod     String?  @default("UPI_SOUNDBOX")
   razorpayOrderId   String
   razorpayPaymentId String?
   createdAt         DateTime @default(now())

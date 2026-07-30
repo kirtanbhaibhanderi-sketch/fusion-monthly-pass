@@ -29,6 +29,9 @@ export default function AdminDashboard() {
   // Movies & Greetings
   const [movies, setMovies] = useState<any[]>([]);
   const [newMovie, setNewMovie] = useState({ movieName: '', message: '' });
+  
+  // Daily Audit Data
+  const [auditData, setAuditData] = useState<any>(null);
 
   // Settings Form (Global & Cinema Specific)
   const [settings, setSettings] = useState({
@@ -125,7 +128,15 @@ export default function AdminDashboard() {
 
         const moviesRes = await fetch('/api/admin/movies');
         const moviesData = await moviesRes.json();
-        if (moviesRes.ok) setMovies(moviesData.movies || []);
+        if (moviesRes.ok) {
+          setMovies(moviesData.movies);
+        }
+
+        const auditRes = await fetch('/api/admin/audit');
+        const auditJson = await auditRes.json();
+        if (auditRes.ok) {
+          setAuditData(auditJson);
+        }
 
         const searchRes = await fetch('/api/admin/search');
         const searchData = await searchRes.json();
@@ -136,6 +147,41 @@ export default function AdminDashboard() {
     };
     fetchData();
   }, []);
+
+  const fetchAuditData = async () => {
+    try {
+      const res = await fetch(`/api/admin/audit?t=${Date.now()}`);
+      const data = await res.json();
+      if (res.ok) setAuditData(data);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const exportAuditCSV = () => {
+    if (!auditData || !auditData.passes || auditData.passes.length === 0) {
+      alert('No data available for today to export.');
+      return;
+    }
+    const headers = ['Date', 'Customer Name', 'Phone', 'Email', 'Cashier', 'Payment Method', 'Amount Paid'];
+    const rows = auditData.passes.map((p: any) => [
+      new Date(p.createdAt).toLocaleTimeString('en-IN'),
+      `"${p.name.replace(/"/g, '""')}"`,
+      `"${p.phone}"`,
+      `"${p.email}"`,
+      `"${p.cashier?.username || 'System'}"`,
+      `"${p.paymentMethod || 'UPI_SOUNDBOX'}"`,
+      p.pricePaid
+    ]);
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e: any) => e.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `Daily_Audit_${auditData.audit.date.replace(/\//g, '-')}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   // Clear toasts after 4 seconds
   useEffect(() => {
@@ -453,6 +499,19 @@ export default function AdminDashboard() {
           
           <button 
             className="sidebar-btn"
+            onClick={() => { setActiveTab('AUDIT'); fetchAuditData(); }}
+            style={{ 
+              display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '12px',
+              backgroundColor: activeTab === 'AUDIT' ? 'rgba(251, 191, 36, 0.1)' : 'transparent',
+              color: activeTab === 'AUDIT' ? '#fbbf24' : '#cbd5e1',
+              border: 'none', cursor: 'pointer', textAlign: 'left', fontWeight: activeTab === 'AUDIT' ? '700' : '500',
+            }}
+          >
+            🧾 Daily Audit & Cashier Ledger
+          </button>
+          
+          <button 
+            className="sidebar-btn"
             onClick={() => setActiveTab('TRANSACTIONS')}
             style={{ 
               display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '12px',
@@ -653,6 +712,126 @@ export default function AdminDashboard() {
                   </button>
                 </div>
 
+              </div>
+            </div>
+          )}
+
+          {/* DAILY AUDIT & CASHIER LEDGER TAB */}
+          {activeTab === 'AUDIT' && (
+            <div className="animate-fade-in flex-col" style={{ gap: '2rem' }}>
+              <div className="admin-glass-panel">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
+                  <div>
+                    <h3 className="section-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      🧾 Today&apos;s End-of-Day Audit & Cashier Ledger
+                    </h3>
+                    <p style={{ color: '#94a3b8', margin: '0.25rem 0 0 0', fontSize: '0.9rem' }}>
+                      Daily cashier shift reconciliation & payment method audit ({auditData?.audit?.date || 'Today'}).
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', gap: '1rem' }}>
+                    <button onClick={fetchAuditData} className="portal-btn portal-btn-secondary" style={{ padding: '0.6rem 1.2rem', fontSize: '0.85rem' }}>
+                      🔄 Refresh Audit
+                    </button>
+                    <button onClick={exportAuditCSV} className="portal-btn portal-btn-primary" style={{ padding: '0.6rem 1.2rem', fontSize: '0.85rem' }}>
+                      📥 Export Audit (CSV)
+                    </button>
+                  </div>
+                </div>
+
+                {auditData && auditData.audit ? (
+                  <>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
+                      <div style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', padding: '1.25rem', borderRadius: '16px' }}>
+                        <div style={{ fontSize: '0.8rem', color: '#34d399', fontWeight: 'bold' }}>🔊 UPI / SOUNDBOX</div>
+                        <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{auditData.audit.upiTotal.toLocaleString()}</div>
+                        <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.upiCount} Pass(es)</div>
+                      </div>
+
+                      <div style={{ background: 'rgba(251, 191, 36, 0.1)', border: '1px solid rgba(251, 191, 36, 0.3)', padding: '1.25rem', borderRadius: '16px' }}>
+                        <div style={{ fontSize: '0.8rem', color: '#fbbf24', fontWeight: 'bold' }}>💵 CASH RECEIVED</div>
+                        <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{auditData.audit.cashTotal.toLocaleString()}</div>
+                        <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.cashCount} Pass(es)</div>
+                      </div>
+
+                      <div style={{ background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.3)', padding: '1.25rem', borderRadius: '16px' }}>
+                        <div style={{ fontSize: '0.8rem', color: '#60a5fa', fontWeight: 'bold' }}>🎁 COMPLIMENTARY</div>
+                        <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>{auditData.audit.compCount}</div>
+                        <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.2rem' }}>Free Issues</div>
+                      </div>
+
+                      <div style={{ background: 'rgba(168, 85, 247, 0.1)', border: '1px solid rgba(168, 85, 247, 0.3)', padding: '1.25rem', borderRadius: '16px' }}>
+                        <div style={{ fontSize: '0.8rem', color: '#c084fc', fontWeight: 'bold' }}>💰 TOTAL COLLECTED</div>
+                        <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{auditData.audit.grandTotal.toLocaleString()}</div>
+                        <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.grandCount} Total Issue(s)</div>
+                      </div>
+                    </div>
+
+                    <div style={{ overflowX: 'auto' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '800px' }}>
+                        <thead>
+                          <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                            <th style={{ padding: '1rem', color: '#94a3b8' }}>Time</th>
+                            <th style={{ padding: '1rem', color: '#94a3b8' }}>Customer Name</th>
+                            <th style={{ padding: '1rem', color: '#94a3b8' }}>Phone / Email</th>
+                            <th style={{ padding: '1rem', color: '#94a3b8' }}>Staff / Cashier</th>
+                            <th style={{ padding: '1rem', color: '#94a3b8' }}>Payment Method</th>
+                            <th style={{ padding: '1rem', color: '#94a3b8', textAlign: 'right' }}>Amount Paid</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(!auditData.passes || auditData.passes.length === 0) ? (
+                            <tr>
+                              <td colSpan={6} style={{ padding: '3rem', textAlign: 'center', color: '#94a3b8' }}>
+                                No passes or payments recorded today yet.
+                              </td>
+                            </tr>
+                          ) : (
+                            auditData.passes.map((p: any) => {
+                              const method = (p.paymentMethod || '').toUpperCase();
+                              let methodBadge = <span style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#34d399', padding: '4px 10px', borderRadius: '999px', fontSize: '0.8rem', fontWeight: 'bold' }}>🔊 UPI / Soundbox</span>;
+                              if (method === 'CASH') {
+                                methodBadge = <span style={{ background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', padding: '4px 10px', borderRadius: '999px', fontSize: '0.8rem', fontWeight: 'bold' }}>💵 Cash</span>;
+                              } else if (method === 'COMPLIMENTARY' || p.pricePaid === 0) {
+                                methodBadge = <span style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa', padding: '4px 10px', borderRadius: '999px', fontSize: '0.8rem', fontWeight: 'bold' }}>🎁 Complimentary</span>;
+                              } else if (method.includes('ONLINE') || method.includes('RAZORPAY')) {
+                                methodBadge = <span style={{ background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', padding: '4px 10px', borderRadius: '999px', fontSize: '0.8rem', fontWeight: 'bold' }}>💳 Online</span>;
+                              }
+
+                              return (
+                                <tr key={p.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                                  <td style={{ padding: '1rem', color: '#94a3b8', fontSize: '0.85rem' }}>
+                                    {new Date(p.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                                  </td>
+                                  <td style={{ padding: '1rem', fontWeight: '600', color: '#f8fafc' }}>
+                                    {p.name}
+                                  </td>
+                                  <td style={{ padding: '1rem', color: '#94a3b8', fontSize: '0.85rem' }}>
+                                    <div>{p.phone}</div>
+                                    <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{p.email}</div>
+                                  </td>
+                                  <td style={{ padding: '1rem', color: '#cbd5e1', fontSize: '0.9rem' }}>
+                                    👤 {p.cashier?.username || 'Online / Admin'}
+                                  </td>
+                                  <td style={{ padding: '1rem' }}>
+                                    {methodBadge}
+                                  </td>
+                                  <td style={{ padding: '1rem', textAlign: 'right', fontWeight: 'bold', color: p.pricePaid > 0 ? '#10b981' : '#94a3b8' }}>
+                                    {settings.currency === 'INR' ? '₹' : '$'}{p.pricePaid}
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
+                ) : (
+                  <div style={{ padding: '3rem', textAlign: 'center', color: '#94a3b8' }}>
+                    Loading audit ledger data...
+                  </div>
+                )}
               </div>
             </div>
           )}
