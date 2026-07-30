@@ -161,9 +161,15 @@ export default function AdminDashboard() {
       });
       if (res.ok) {
         const data = await res.json();
-        setMovies(prev => [data.movie, ...prev]);
+        setMovies(prev => {
+          const filtered = prev.filter(m => 
+            m.id !== data.movie.id && 
+            m.movieName.toLowerCase().trim() !== data.movie.movieName.toLowerCase().trim()
+          );
+          return [data.movie, ...filtered];
+        });
         setNewMovie({ movieName: '', message: '' });
-        setSuccess('Movie added successfully!');
+        setSuccess('Movie greeting saved successfully!');
       } else {
         const errData = await res.json();
         setError(errData.error || 'Failed to add movie');

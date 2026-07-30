@@ -35,16 +35,41 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Movie name and message are required' }, { status: 400 });
     }
 
-    const movie = await prisma.movieGreeting.upsert({
-      where: { movieName },
-      update: { message },
-      create: { movieName, message }
+    const trimmedName = movieName.trim();
+    const trimmedMessage = message.trim();
+
+    // Case-insensitive check to prevent duplicate entries like "Avatar" vs "avatar"
+    const existing = await prisma.movieGreeting.findFirst({
+      where: {
+        movieName: {
+          equals: trimmedName,
+          mode: 'insensitive'
+        }
+      }
     });
 
+    let movie;
+    if (existing) {
+      movie = await prisma.movieGreeting.update({
+        where: { id: existing.id },
+        data: { 
+          movieName: trimmedName,
+          message: trimmedMessage 
+        }
+      });
+    } else {
+      movie = await prisma.movieGreeting.create({
+        data: { 
+          movieName: trimmedName, 
+          message: trimmedMessage 
+        }
+      });
+    }
+
     return NextResponse.json({ movie });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error saving movie:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: error?.message || 'Internal Server Error' }, { status: 500 });
   }
 }
 
