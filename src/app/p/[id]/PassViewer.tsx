@@ -12,17 +12,45 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
   const [success, setSuccess] = useState('');
   const [isFlipped, setIsFlipped] = useState(false);
   const [qrZoomed, setQrZoomed] = useState(false);
+  // Live pass data — overrides the server-rendered snapshot when re-fetched
+  const [livePass, setLivePass] = useState<Record<string, any> | null>(null);
 
-  // Expiration Logic
-  let expiresAt = pass.expiresAt ? new Date(pass.expiresAt) : null;
-  if (!expiresAt && pass.createdAt) {
-    expiresAt = new Date(pass.createdAt);
-    expiresAt.setDate(expiresAt.getDate() + (pass.validityDays || 30));
+  // Always use live data if available, otherwise fall back to the initial server-rendered data
+  const currentPass = livePass || pass;
+
+  // Expiration Logic (computed from live data)
+  let expiresAt = currentPass.expiresAt ? new Date(currentPass.expiresAt) : null;
+  if (!expiresAt && currentPass.createdAt) {
+    expiresAt = new Date(currentPass.createdAt);
+    expiresAt.setDate(expiresAt.getDate() + (currentPass.validityDays ?? pass.validityDays ?? 30));
   }
   
   const isExpired = expiresAt ? expiresAt < new Date() : false;
   const daysUntilExpiration = expiresAt ? Math.ceil((expiresAt.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) : 999;
-  const needsRenewal = isExpired || pass.usesLeft <= 0;
+  const needsRenewal = isExpired || currentPass.usesLeft <= 0;
+
+  // Silently re-fetch the latest pass data from the server
+  const fetchLivePass = async () => {
+    try {
+      const res = await fetch(`/api/pass/${pass.id}/live`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.pass) setLivePass({ ...data.pass, validityDays: pass.validityDays });
+      }
+    } catch (e) {
+      // Silently ignore network errors — don't disrupt the user
+    }
+  };
+
+  // Re-fetch when tab becomes visible again (handles the stale-data-on-second-phone scenario)
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === 'visible') fetchLivePass(); };
+    document.addEventListener('visibilitychange', onVisible);
+    // Also fetch once on mount so data is always fresh
+    fetchLivePass();
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleResendEmail = async () => {
     try {
@@ -274,6 +302,9 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
       console.error(err);
       setError(err.message || 'Renewal request failed');
       setRenewing(false);
+      // Re-fetch live data so the UI reflects the true current state
+      // (e.g. if another device already renewed, this will update uses bar)
+      fetchLivePass();
     }
   };
 
@@ -516,10 +547,10 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                   <div className="passviewer-style-27">
                     <div className="passviewer-style-28">
                       <span className="passviewer-style-29">TICKETS LEFT</span>
-                      <span className="passviewer-style-30">{pass.usesLeft} / {pass.totalLimit}</span>
+                      <span className="passviewer-style-30">{currentPass.usesLeft} / {currentPass.totalLimit}</span>
                     </div>
                     <div className="passviewer-style-31">
-                      <div style={{ height: '100%', width: `${Math.min(100, Math.max(0, (pass.usesLeft / pass.totalLimit) * 100))}%`, background: '#fbbf24', borderRadius: '2px' }}></div>
+                      <div style={{ height: '100%', width: `${Math.min(100, Math.max(0, (currentPass.usesLeft / currentPass.totalLimit) * 100))}%`, background: '#fbbf24', borderRadius: '2px' }}></div>
                     </div>
                   </div>
 
@@ -536,11 +567,11 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                   {/* Recent Activity */}
                   <div className="passviewer-style-36">
                     <span className="passviewer-style-37">RECENT ACTIVITY</span>
-                    {(!pass.usageLogs || pass.usageLogs.length === 0) ? (
+                    {(!currentPass.usageLogs || currentPass.usageLogs.length === 0) ? (
                       <span className="passviewer-style-38">No activity recorded</span>
                     ) : (
                       <div className="passviewer-style-39">
-                        {pass.usageLogs.slice(0, 2).map((log: any) => (
+                        {currentPass.usageLogs.slice(0, 2).map((log: any) => (
                           <div key={log.id} className="passviewer-style-40">
                             <span>{log.movieName || 'Movie Scan'}</span>
                             <span className="passviewer-style-41">{new Date(log.usedAt).toLocaleDateString()}</span>
