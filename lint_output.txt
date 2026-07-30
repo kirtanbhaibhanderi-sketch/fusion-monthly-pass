@@ -1,0 +1,160 @@
+
+> monthly-pass@0.1.0 lint
+> eslint
+
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\e2e-tests\app.spec.ts
+  1:29  warning  'Page' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\admin\page.tsx
+   13:46   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+   14:52   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+   15:50   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+   16:42   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+   21:38   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+   22:52   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+   26:54   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+   30:40   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+  171:14   warning  'err' is defined but never used                                  @typescript-eslint/no-unused-vars
+  187:14   warning  'err' is defined but never used                                  @typescript-eslint/no-unused-vars
+  210:14   warning  'err' is defined but never used                                  @typescript-eslint/no-unused-vars
+  281:14   warning  'err' is defined but never used                                  @typescript-eslint/no-unused-vars
+  345:14   warning  'err' is defined but never used                                  @typescript-eslint/no-unused-vars
+  374:14   warning  'err' is defined but never used                                  @typescript-eslint/no-unused-vars
+  540:27   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  606:50   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+  641:49   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+  701:47   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+  852:42   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+  915:90   error    `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+  915:106  error    `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+  935:36   error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  953:45   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\admin\staff\route.ts
+  30:12  warning  'error' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\auth\reset-password\route.ts
+  42:14  warning  'jwtError' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\auth\send-otp\route.ts
+  68:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\auth\verify-otp\route.ts
+  71:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\cinema\[id]\settings\route.ts
+  13:12  warning  'error' is defined but never used         @typescript-eslint/no-unused-vars
+  33:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\pass\[id]\renew-verify\route.ts
+  87:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\pass\[id]\renew\route.ts
+  74:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\pass\create\route.ts
+  140:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\razorpay\create-order\route.ts
+  69:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\razorpay\order\route.ts
+  3:10  warning  'prisma' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\razorpay\verify\route.ts
+  121:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\razorpay\webhook\route.ts
+  117:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\api\test-email\route.ts
+  54:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\cashier\Scanner.tsx
+  31:16  warning  'e' is defined but never used             @typescript-eslint/no-unused-vars
+  61:16  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  80:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\cashier\page.tsx
+   19:44   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+   50:38   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+   53:54   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+   57:46   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+  193:14   warning  'err' is defined but never used                                  @typescript-eslint/no-unused-vars
+  258:14   warning  'err' is defined but never used                                  @typescript-eslint/no-unused-vars
+  285:14   warning  'err' is defined but never used                                  @typescript-eslint/no-unused-vars
+  311:14   warning  'err' is defined but never used                                  @typescript-eslint/no-unused-vars
+  332:14   warning  'err' is defined but never used                                  @typescript-eslint/no-unused-vars
+  413:43   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+  457:48   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+  649:132  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  939:42   warning  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\forgot-password\page.tsx
+  38:14  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+  70:14  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\p\[id]\PassViewer.tsx
+    6:69  warning  Unexpected any. Specify a different type                  @typescript-eslint/no-explicit-any
+    7:9   warning  'cardRef' is assigned a value but never used              @typescript-eslint/no-unused-vars
+   24:9   warning  'daysUntilExpiration' is assigned a value but never used  @typescript-eslint/no-unused-vars
+   41:14  warning  'err' is defined but never used                           @typescript-eslint/no-unused-vars
+   41:19  warning  Unexpected any. Specify a different type                  @typescript-eslint/no-explicit-any
+  101:16  warning  'e' is defined but never used                             @typescript-eslint/no-unused-vars
+  215:20  warning  Unexpected any. Specify a different type                  @typescript-eslint/no-explicit-any
+  253:44  warning  Unexpected any. Specify a different type                  @typescript-eslint/no-explicit-any
+  263:23  warning  Unexpected any. Specify a different type                  @typescript-eslint/no-explicit-any
+  267:34  warning  Unexpected any. Specify a different type                  @typescript-eslint/no-explicit-any
+  268:52  warning  Unexpected any. Specify a different type                  @typescript-eslint/no-explicit-any
+  273:19  warning  Unexpected any. Specify a different type                  @typescript-eslint/no-explicit-any
+  296:19  warning  Unexpected any. Specify a different type                  @typescript-eslint/no-explicit-any
+  543:63  warning  Unexpected any. Specify a different type                  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\page.tsx
+    5:8   warning  'Script' is defined but never used                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+    9:15  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+   36:44  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  124:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  150:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  191:44  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  212:25  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  229:53  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  233:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  260:19  warning  Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  277:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\renewal\page.tsx
+   8:9   warning  'router' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  39:14  warning  'err' is defined but never used              @typescript-eslint/no-unused-vars
+  76:14  warning  'err' is defined but never used              @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\scan\ScanAction.tsx
+  6:46  warning  'usesLeft' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\scan\ScanFeedback.tsx
+  12:69  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\app\scan\page.tsx
+   79:45  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  142:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\lib\customerAuth.ts
+  24:12  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+  57:12  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\src\lib\email.ts
+   71:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  104:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  182:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  230:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\tests\responsive\visual.spec.ts
+  14:68  warning  'page' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\Kirtan\.gemini\antigravity\scratch\monthly-pass\tests\roles\integration.spec.ts
+   90:7   warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  124:30  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+✖ 97 problems (5 errors, 92 warnings)
+

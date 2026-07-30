@@ -658,12 +658,13 @@ export default function AdminDashboard() {
                         <th style={{ padding: '1rem 0' }}>Amount</th>
                         <th style={{ padding: '1rem 0' }}>Transaction ID</th>
                         <th style={{ padding: '1rem 0' }}>Cinema</th>
+                        <th style={{ padding: '1rem 0' }}>Uses Left</th>
                       </tr>
                     </thead>
                     <tbody>
                       {transactions.length === 0 ? (
                         <tr>
-                          <td colSpan={6} style={{ padding: '2rem 0', textAlign: 'center', color: '#64748b' }}>No transactions recorded yet.</td>
+                          <td colSpan={7} style={{ padding: '2rem 0', textAlign: 'center', color: '#64748b' }}>No transactions recorded yet.</td>
                         </tr>
                       ) : (
                         transactions.map((tx: any) => (
@@ -691,6 +692,7 @@ export default function AdminDashboard() {
                               <div style={{ fontSize: '0.7rem', opacity: 0.6 }}>{tx.razorpayOrderId}</div>
                             </td>
                             <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{tx.pass?.cinema?.name || 'Online'}</td>
+                            <td style={{ padding: '1rem 0', fontWeight: '600', color: '#fbbf24' }}>{tx.pass?.usesLeft !== undefined ? `${tx.pass.usesLeft} Left` : 'N/A'}</td>
                           </tr>
                         ))
                       )}
@@ -746,7 +748,7 @@ export default function AdminDashboard() {
                                 backgroundColor: scan.pass?.usesLeft > 0 ? 'rgba(52, 211, 153, 0.2)' : 'rgba(239, 68, 68, 0.2)',
                                 color: scan.pass?.usesLeft > 0 ? '#34d399' : '#ef4444'
                               }}>
-                                {scan.pass?.usesLeft} Uses
+                                {scan.pass?.usesLeft} Uses Left
                               </span>
                             </td>
                           </tr>
