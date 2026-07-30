@@ -29,6 +29,7 @@ export default function CashierPage() {
   const [userRole, setUserRole] = useState('CASHIER');
   const [cinemaId, setCinemaId] = useState('');
   const [auditData, setAuditData] = useState<any>(null);
+  const [showDetailedAudit, setShowDetailedAudit] = useState(false);
   
   // Owner Settings
   const [settings, setSettings] = useState({
@@ -422,16 +423,58 @@ export default function CashierPage() {
       {/* TODAY'S END-OF-DAY AUDIT & CASHIER LEDGER */}
       {auditData && auditData.audit && (
         <div className="portal-card animate-fade-in mb-4" style={{ border: '1px solid rgba(251, 191, 36, 0.2)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#fbbf24', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              📊 Today&apos;s End-of-Day Audit & Cashier Ledger
-            </h3>
-            <span style={{ fontSize: '0.8rem', color: '#9ca3af', background: 'rgba(255,255,255,0.05)', padding: '4px 10px', borderRadius: '999px' }}>
-              📅 Date: {auditData.audit.date}
-            </span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+            <div>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#fbbf24', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                📊 Today&apos;s End-of-Day Audit & Cashier Ledger
+              </h3>
+              <div style={{ fontSize: '0.8rem', color: '#9ca3af', marginTop: '0.2rem' }}>
+                📅 Date: {auditData.audit.date} | Shift Total: ₹{auditData.audit.grandTotal.toLocaleString()} ({auditData.audit.grandCount} Issues)
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <button 
+                onClick={() => setShowDetailedAudit(!showDetailedAudit)} 
+                className="portal-btn portal-btn-secondary" 
+                style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}
+              >
+                {showDetailedAudit ? 'Hide Details' : '📋 Detailed Shift Breakdown'}
+              </button>
+              <button 
+                onClick={() => {
+                  if (!auditData || !auditData.passes || auditData.passes.length === 0) {
+                    alert('No data available for today to export.');
+                    return;
+                  }
+                  const headers = ['Time', 'Customer Name', 'Phone', 'Email', 'Cashier', 'Payment Method', 'Amount Paid'];
+                  const rows = auditData.passes.map((p: any) => [
+                    new Date(p.createdAt).toLocaleTimeString('en-IN'),
+                    `"${p.name.replace(/"/g, '""')}"`,
+                    `"${p.phone}"`,
+                    `"${p.email}"`,
+                    `"${p.cashier?.username || 'System'}"`,
+                    `"${p.paymentMethod || 'UPI_SOUNDBOX'}"`,
+                    p.pricePaid
+                  ]);
+                  const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e: any) => e.join(','))].join('\n');
+                  const encodedUri = encodeURI(csvContent);
+                  const link = document.createElement('a');
+                  link.setAttribute('href', encodedUri);
+                  link.setAttribute('download', `Daily_Shift_Audit_${auditData.audit.date.replace(/\//g, '-')}.csv`);
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                }} 
+                className="portal-btn portal-btn-primary" 
+                style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}
+              >
+                📥 Export Shift CSV
+              </button>
+            </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '1rem', marginBottom: showDetailedAudit ? '1.5rem' : '0' }}>
             <div style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', padding: '1rem', borderRadius: '12px' }}>
               <div style={{ fontSize: '0.8rem', color: '#34d399', fontWeight: 'bold' }}>🔊 TODAY&apos;S UPI / SOUNDBOX</div>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{auditData.audit.upiTotal.toLocaleString()}</div>
@@ -456,6 +499,63 @@ export default function CashierPage() {
               <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.grandCount} Total Issue(s)</div>
             </div>
           </div>
+
+          {/* COLLAPSIBLE DETAILED SHIFT AUDIT TABLE */}
+          {showDetailedAudit && (
+            <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1.5rem', marginTop: '1rem' }}>
+              <h4 style={{ color: '#f8fafc', fontSize: '1rem', marginBottom: '1rem', fontWeight: '600' }}>Itemized Shift Transactions ({auditData.audit.date})</h4>
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                      <th style={{ padding: '0.75rem', color: '#9ca3af' }}>Time</th>
+                      <th style={{ padding: '0.75rem', color: '#9ca3af' }}>Customer</th>
+                      <th style={{ padding: '0.75rem', color: '#9ca3af' }}>Phone</th>
+                      <th style={{ padding: '0.75rem', color: '#9ca3af' }}>Issued By</th>
+                      <th style={{ padding: '0.75rem', color: '#9ca3af' }}>Payment Method</th>
+                      <th style={{ padding: '0.75rem', color: '#9ca3af', textAlign: 'right' }}>Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(!auditData.passes || auditData.passes.length === 0) ? (
+                      <tr>
+                        <td colSpan={6} style={{ padding: '2rem', textAlign: 'center', color: '#9ca3af' }}>
+                          No transactions recorded today yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      auditData.passes.map((p: any) => {
+                        const method = (p.paymentMethod || '').toUpperCase();
+                        let badge = <span style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#34d399', padding: '2px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>🔊 Soundbox</span>;
+                        if (method === 'CASH') {
+                          badge = <span style={{ background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', padding: '2px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>💵 Cash</span>;
+                        } else if (method === 'COMPLIMENTARY' || p.pricePaid === 0) {
+                          badge = <span style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa', padding: '2px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>🎁 Free</span>;
+                        } else if (method.includes('ONLINE') || method.includes('RAZORPAY')) {
+                          badge = <span style={{ background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', padding: '2px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>💳 Online</span>;
+                        }
+
+                        return (
+                          <tr key={p.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                            <td style={{ padding: '0.75rem', color: '#9ca3af', fontSize: '0.8rem' }}>
+                              {new Date(p.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                            </td>
+                            <td style={{ padding: '0.75rem', fontWeight: '600', color: '#f8fafc' }}>{p.name}</td>
+                            <td style={{ padding: '0.75rem', color: '#9ca3af', fontSize: '0.85rem' }}>{p.phone}</td>
+                            <td style={{ padding: '0.75rem', color: '#cbd5e1', fontSize: '0.85rem' }}>👤 {p.cashier?.username || 'Self / Admin'}</td>
+                            <td style={{ padding: '0.75rem' }}>{badge}</td>
+                            <td style={{ padding: '0.75rem', textAlign: 'right', fontWeight: 'bold', color: p.pricePaid > 0 ? '#10b981' : '#9ca3af' }}>
+                              {settings.currency === 'INR' ? '₹' : '$'}{p.pricePaid}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
