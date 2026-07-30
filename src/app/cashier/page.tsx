@@ -66,6 +66,8 @@ export default function CashierPage() {
         if (data.role) {
           setUserRole(data.role);
           setCinemaId(data.cinemaId);
+          // Auto-open cashier tools for ADMIN so they see scanner/generator immediately
+          if (data.role === 'ADMIN') setShowCashierTools(true);
           if ((data.role === 'OWNER' && data.cinemaId) || data.role === 'ADMIN') {
             // Fetch Settings
             if (data.cinemaId) {
@@ -343,7 +345,7 @@ export default function CashierPage() {
         @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
       `}} />
       <div className="flex-center" style={{ justifyContent: 'space-between', marginBottom: '2rem' }}>
-        <h1 className="portal-header" style={{ marginBottom: '0' }}>{(userRole === 'OWNER' || userRole === 'ADMIN') ? '👑 Owner Portal' : '🧑‍💼 Cashier Portal'}</h1>
+        <h1 className="portal-header" style={{ marginBottom: '0' }}>{userRole === 'OWNER' ? '👑 Owner Portal' : '🧑‍💼 Cashier Portal'}</h1>
         <div className="flex-center" style={{ gap: '1rem' }}>
           {(userRole === 'OWNER' || userRole === 'ADMIN') && (
             <button className="portal-btn portal-btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => setShowCashierTools(!showCashierTools)}>
