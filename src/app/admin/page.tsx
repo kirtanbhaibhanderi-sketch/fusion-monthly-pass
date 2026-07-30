@@ -448,6 +448,19 @@ export default function AdminDashboard() {
           
           <button 
             className="sidebar-btn"
+            onClick={() => setActiveTab('SCANS')}
+            style={{ 
+              display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '12px',
+              backgroundColor: activeTab === 'SCANS' ? 'rgba(251, 191, 36, 0.1)' : 'transparent',
+              color: activeTab === 'SCANS' ? '#fbbf24' : '#cbd5e1',
+              border: 'none', cursor: 'pointer', textAlign: 'left', fontWeight: activeTab === 'SCANS' ? '700' : '500',
+            }}
+          >
+            📱 Scan History
+          </button>
+          
+          <button 
+            className="sidebar-btn"
             onClick={() => setActiveTab('MOVIES')}
             style={{ 
               display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '12px',
@@ -596,75 +609,30 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                <div className="admin-glass-panel" style={{ display: 'flex', flexDirection: 'column' }}>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', marginBottom: '1.5rem' }}>Recent Transactions</h3>
-                  <div style={{ flex: 1, overflowY: 'auto', paddingRight: '0.5rem' }}>
-                    {recentPasses.length === 0 ? (
-                      <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>No transactions yet.</div>
-                    ) : (
-                      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                        {recentPasses.map((pass: any) => (
-                          <li key={pass.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                              <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'rgba(251, 191, 36, 0.1)', color: '#fbbf24', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1.2rem' }}>
-                                {pass.name.charAt(0).toUpperCase()}
-                              </div>
-                              <div>
-                                <div style={{ fontWeight: '600', color: '#f8fafc', fontSize: '0.95rem' }}>{pass.name}</div>
-                                <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.1rem' }}>
-                                  {pass.cinema ? pass.cinema.name : 'Online Checkout'}
-                                  {pass.razorpayPaymentId && (
-                                    <span style={{ display: 'block', fontSize: '0.75rem', color: '#64748b', marginTop: '0.2rem', fontFamily: 'monospace' }}>
-                                      TXN: {pass.razorpayPaymentId}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                            <div style={{ textAlign: 'right' }}>
-                              <div style={{ fontWeight: '700', color: '#10b981', fontSize: '1rem' }}>+{settings.currency === 'INR' ? '₹' : '$'}{pass.pricePaid}</div>
-                              <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '0.2rem' }}>{new Date(pass.createdAt).toLocaleDateString()}</div>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                  <button className="admin-glass-panel stat-card" onClick={() => setActiveTab('TRANSACTIONS')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1.5rem', cursor: 'pointer', textAlign: 'left', border: 'none', width: '100%' }}>
+                    <div>
+                      <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', margin: '0 0 0.5rem 0' }}>Transaction Ledger</h3>
+                      <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.9rem' }}>View all recent purchases and pass renewals.</p>
+                    </div>
+                    <div style={{ fontSize: '1.5rem' }}>➡️</div>
+                  </button>
 
-                <div className="admin-glass-panel" style={{ display: 'flex', flexDirection: 'column' }}>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', marginBottom: '1.5rem' }}>Recent Scans</h3>
-                  <div style={{ flex: 1, overflowY: 'auto', paddingRight: '0.5rem', maxHeight: '400px' }}>
-                    {recentScans.length === 0 ? (
-                      <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>No scans yet.</div>
-                    ) : (
-                      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                        {recentScans.map((scan: any) => (
-                          <li key={scan.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                              <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'rgba(52, 211, 153, 0.1)', color: '#34d399', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1.2rem' }}>
-                                {scan.pass?.name?.charAt(0).toUpperCase() || 'V'}
-                              </div>
-                              <div>
-                                <div style={{ fontWeight: '600', color: '#f8fafc', fontSize: '0.95rem' }}>{scan.pass?.name || 'VIP Pass'}</div>
-                                <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.1rem' }}>
-                                  {scan.movieName || 'Movie Scan'} @ {scan.pass?.cinema?.name || 'Fusion Cinemas'}
-                                </div>
-                              </div>
-                            </div>
-                            <div style={{ textAlign: 'right' }}>
-                              <div style={{ fontWeight: '700', color: '#fbbf24', fontSize: '0.9rem' }}>
-                                {scan.pass?.usesLeft} Uses Left
-                              </div>
-                              <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '0.2rem' }}>
-                                {new Date(scan.usedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                              </div>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </div>
+                  <button className="admin-glass-panel stat-card" onClick={() => setActiveTab('SCANS')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1.5rem', cursor: 'pointer', textAlign: 'left', border: 'none', width: '100%' }}>
+                    <div>
+                      <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', margin: '0 0 0.5rem 0' }}>Scan History</h3>
+                      <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.9rem' }}>View the live scanner log and usage history.</p>
+                    </div>
+                    <div style={{ fontSize: '1.5rem' }}>➡️</div>
+                  </button>
+
+                  <button className="admin-glass-panel stat-card" onClick={() => setActiveTab('LOOKUP')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1.5rem', cursor: 'pointer', textAlign: 'left', border: 'none', width: '100%' }}>
+                    <div>
+                      <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', margin: '0 0 0.5rem 0' }}>Users Directory</h3>
+                      <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.9rem' }}>View and manage VIP Pass Holders.</p>
+                    </div>
+                    <div style={{ fontSize: '1.5rem' }}>➡️</div>
+                  </button>
                 </div>
 
               </div>
@@ -723,6 +691,64 @@ export default function AdminDashboard() {
                               <div style={{ fontSize: '0.7rem', opacity: 0.6 }}>{tx.razorpayOrderId}</div>
                             </td>
                             <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{tx.pass?.cinema?.name || 'Online'}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* SCANS TAB */}
+          {activeTab === 'SCANS' && (
+            <div className="animate-fade-in flex-col" style={{ gap: '2rem' }}>
+              <div className="admin-glass-panel">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                  <h3 className="section-title" style={{ margin: 0 }}>Scan History & Usage Log</h3>
+                  <div style={{ fontSize: '0.9rem', color: '#94a3b8' }}>{recentScans.length} scans found</div>
+                </div>
+                
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '800px' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                        <th style={{ padding: '1rem 0' }}>Date & Time</th>
+                        <th style={{ padding: '1rem 0' }}>Customer</th>
+                        <th style={{ padding: '1rem 0' }}>Movie</th>
+                        <th style={{ padding: '1rem 0' }}>Cinema</th>
+                        <th style={{ padding: '1rem 0' }}>Uses Left</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentScans.length === 0 ? (
+                        <tr>
+                          <td colSpan={5} style={{ padding: '2rem 0', textAlign: 'center', color: '#64748b' }}>No scans recorded yet.</td>
+                        </tr>
+                      ) : (
+                        recentScans.map((scan: any) => (
+                          <tr key={scan.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', color: '#f8fafc', fontSize: '0.9rem' }}>
+                            <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{new Date(scan.usedAt).toLocaleString()}</td>
+                            <td style={{ padding: '1rem 0' }}>
+                              <div style={{ fontWeight: '500' }}>{scan.pass?.name || 'Unknown VIP'}</div>
+                            </td>
+                            <td style={{ padding: '1rem 0', color: '#60a5fa', fontWeight: '500' }}>
+                              {scan.movieName || 'General Entry'}
+                            </td>
+                            <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{scan.pass?.cinema?.name || 'Global System'}</td>
+                            <td style={{ padding: '1rem 0' }}>
+                              <span style={{ 
+                                padding: '0.25rem 0.6rem', 
+                                borderRadius: '999px', 
+                                fontSize: '0.8rem', 
+                                fontWeight: 'bold', 
+                                backgroundColor: scan.pass?.usesLeft > 0 ? 'rgba(52, 211, 153, 0.2)' : 'rgba(239, 68, 68, 0.2)',
+                                color: scan.pass?.usesLeft > 0 ? '#34d399' : '#ef4444'
+                              }}>
+                                {scan.pass?.usesLeft} Uses
+                              </span>
+                            </td>
                           </tr>
                         ))
                       )}
