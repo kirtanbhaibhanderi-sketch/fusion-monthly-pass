@@ -144,6 +144,7 @@ export async function POST(req: Request) {
           type: 'NEW_PASS',
           amount: pass.pricePaid,
           paymentMethod: finalPaymentMethod,
+          cashierId: session ? session.userId : null,
           razorpayOrderId: razorpay_order_id || `CASHIER_${finalPaymentMethod}`,
           razorpayPaymentId: razorpay_payment_id || null
         }

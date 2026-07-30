@@ -32,6 +32,7 @@ model User {
   cinemaId     String?
   createdAt    DateTime @default(now())
   passes       Pass[]   @relation("CashierPasses")
+  transactions TransactionHistory[] @relation("CashierTransactions")
   cinema       Cinema?  @relation(fields: [cinemaId], references: [id])
 }
 
@@ -66,10 +67,12 @@ model TransactionHistory {
   type              String   // e.g. "NEW_PASS", "RENEWAL"
   amount            Float
   paymentMethod     String?  @default("UPI_SOUNDBOX")
+  cashierId         String?
   razorpayOrderId   String
   razorpayPaymentId String?
   createdAt         DateTime @default(now())
   pass              Pass     @relation(fields: [passId], references: [id], onDelete: Cascade)
+  cashier           User?    @relation("CashierTransactions", fields: [cashierId], references: [id])
 }
 
 model UsageLog {

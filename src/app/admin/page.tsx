@@ -851,6 +851,8 @@ export default function AdminDashboard() {
                       <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
                         <th style={{ padding: '1rem 0' }}>Date</th>
                         <th style={{ padding: '1rem 0' }}>Customer</th>
+                        <th style={{ padding: '1rem 0' }}>Issued By / Cashier</th>
+                        <th style={{ padding: '1rem 0' }}>Payment Method</th>
                         <th style={{ padding: '1rem 0' }}>Type</th>
                         <th style={{ padding: '1rem 0' }}>Amount</th>
                         <th style={{ padding: '1rem 0' }}>Transaction ID</th>
@@ -861,37 +863,57 @@ export default function AdminDashboard() {
                     <tbody>
                       {transactions.length === 0 ? (
                         <tr>
-                          <td colSpan={7} style={{ padding: '2rem 0', textAlign: 'center', color: '#64748b' }}>No transactions recorded yet.</td>
+                          <td colSpan={9} style={{ padding: '2rem 0', textAlign: 'center', color: '#64748b' }}>No transactions recorded yet.</td>
                         </tr>
                       ) : (
-                        transactions.map((tx: any) => (
-                          <tr key={tx.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', color: '#f8fafc', fontSize: '0.9rem' }}>
-                            <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{new Date(tx.createdAt).toLocaleString()}</td>
-                            <td style={{ padding: '1rem 0' }}>
-                              <div style={{ fontWeight: '500' }}>{tx.pass?.name || 'Unknown'}</div>
-                              <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{tx.pass?.email || ''}</div>
-                            </td>
-                            <td style={{ padding: '1rem 0' }}>
-                              <span style={{ 
-                                padding: '0.25rem 0.6rem', 
-                                borderRadius: '999px', 
-                                fontSize: '0.7rem', 
-                                fontWeight: 'bold', 
-                                backgroundColor: tx.type === 'NEW_PASS' ? 'rgba(52, 211, 153, 0.2)' : 'rgba(96, 165, 250, 0.2)',
-                                color: tx.type === 'NEW_PASS' ? '#34d399' : '#60a5fa'
-                              }}>
-                                {tx.type === 'NEW_PASS' ? 'NEW PASS' : 'RENEWAL'}
-                              </span>
-                            </td>
-                            <td style={{ padding: '1rem 0', fontWeight: 'bold', color: '#10b981' }}>{settings.currency === 'INR' ? '₹' : '$'}{tx.amount}</td>
-                            <td style={{ padding: '1rem 0', fontFamily: 'monospace', fontSize: '0.8rem', color: '#94a3b8' }}>
-                              <div>{tx.razorpayPaymentId || 'N/A'}</div>
-                              <div style={{ fontSize: '0.7rem', opacity: 0.6 }}>{tx.razorpayOrderId}</div>
-                            </td>
-                            <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{tx.pass?.cinema?.name || 'Online'}</td>
-                            <td style={{ padding: '1rem 0', fontWeight: '600', color: '#fbbf24' }}>{tx.pass?.usesLeft !== undefined ? `${tx.pass.usesLeft} Left` : 'N/A'}</td>
-                          </tr>
-                        ))
+                        transactions.map((tx: any) => {
+                          const method = (tx.paymentMethod || tx.pass?.paymentMethod || '').toUpperCase();
+                          let methodBadge = <span style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#34d399', padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>🔊 Soundbox</span>;
+                          if (method === 'CASH') {
+                            methodBadge = <span style={{ background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>💵 Cash</span>;
+                          } else if (method === 'COMPLIMENTARY' || tx.amount === 0) {
+                            methodBadge = <span style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa', padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>🎁 Free</span>;
+                          } else if (method.includes('ONLINE') || method.includes('RAZORPAY')) {
+                            methodBadge = <span style={{ background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>💳 Online</span>;
+                          }
+
+                          const cashierName = tx.cashier?.username || tx.pass?.cashier?.username || 'Online / Self';
+
+                          return (
+                            <tr key={tx.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', color: '#f8fafc', fontSize: '0.9rem' }}>
+                              <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{new Date(tx.createdAt).toLocaleString()}</td>
+                              <td style={{ padding: '1rem 0' }}>
+                                <div style={{ fontWeight: '500' }}>{tx.pass?.name || 'Unknown'}</div>
+                                <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{tx.pass?.email || ''}</div>
+                              </td>
+                              <td style={{ padding: '1rem 0', color: '#fbbf24', fontWeight: '600' }}>
+                                👤 {cashierName}
+                              </td>
+                              <td style={{ padding: '1rem 0' }}>
+                                {methodBadge}
+                              </td>
+                              <td style={{ padding: '1rem 0' }}>
+                                <span style={{ 
+                                  padding: '0.25rem 0.6rem', 
+                                  borderRadius: '999px', 
+                                  fontSize: '0.7rem', 
+                                  fontWeight: 'bold', 
+                                  backgroundColor: tx.type === 'NEW_PASS' ? 'rgba(52, 211, 153, 0.2)' : 'rgba(96, 165, 250, 0.2)',
+                                  color: tx.type === 'NEW_PASS' ? '#34d399' : '#60a5fa'
+                                }}>
+                                  {tx.type === 'NEW_PASS' ? 'NEW PASS' : 'RENEWAL'}
+                                </span>
+                              </td>
+                              <td style={{ padding: '1rem 0', fontWeight: 'bold', color: '#10b981' }}>{settings.currency === 'INR' ? '₹' : '$'}{tx.amount}</td>
+                              <td style={{ padding: '1rem 0', fontFamily: 'monospace', fontSize: '0.8rem', color: '#94a3b8' }}>
+                                <div>{tx.razorpayPaymentId || 'N/A'}</div>
+                                <div style={{ fontSize: '0.7rem', opacity: 0.6 }}>{tx.razorpayOrderId}</div>
+                              </td>
+                              <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{tx.pass?.cinema?.name || 'Online'}</td>
+                              <td style={{ padding: '1rem 0', fontWeight: '600', color: '#fbbf24' }}>{tx.pass?.usesLeft !== undefined ? `${tx.pass.usesLeft} Left` : 'N/A'}</td>
+                            </tr>
+                          );
+                        })
                       )}
                     </tbody>
                   </table>

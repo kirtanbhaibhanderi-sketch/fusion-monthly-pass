@@ -27,12 +27,23 @@ export async function GET() {
         }
       } : {},
       include: {
+        cashier: {
+          select: {
+            username: true
+          }
+        },
         pass: {
           select: {
             name: true,
             email: true,
             phone: true,
             usesLeft: true,
+            paymentMethod: true,
+            cashier: {
+              select: {
+                username: true
+              }
+            },
             cinema: {
               select: {
                 name: true
