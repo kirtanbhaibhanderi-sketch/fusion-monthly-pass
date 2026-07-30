@@ -8,13 +8,25 @@ import crypto from 'crypto';
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { name, dob, phone, email, pricePaid, cinemaId, isCashier, razorpay_order_id, razorpay_payment_id, razorpay_signature, customLimit } = body;
+    const { name, dob, phone, email, pricePaid, cinemaId, isCashier, razorpay_order_id, razorpay_payment_id, razorpay_signature, customLimit, paymentMethod } = body;
 
     if (!name || !dob || !phone || !email) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
     const isPendingRequest = body.isPaid === false;
+    
+    // Determine paymentMethod string cleanly
+    let finalPaymentMethod = paymentMethod || (isCashier ? (isPendingRequest ? 'ONLINE_PENDING' : 'UPI_SOUNDBOX') : 'RAZORPAY_ONLINE');
+    if (isCashier) {
+      if (paymentMethod === 'CASH') {
+        finalPaymentMethod = 'CASH';
+      } else if (paymentMethod === 'COMPLIMENTARY' || Number(pricePaid) === 0) {
+        finalPaymentMethod = 'COMPLIMENTARY';
+      } else if (paymentMethod === 'UPI_SOUNDBOX' || paymentMethod === 'SOUNDBOX') {
+        finalPaymentMethod = 'UPI_SOUNDBOX';
+      }
+    }
     
     // Feature: Duplicate Pass Prevention (Permanence)
     // Ensure customers maintain a single, permanent digital card ID and force them into the automated renewal workflow.
@@ -115,6 +127,7 @@ export async function POST(req: Request) {
         usesLeft: assignedLimit,
         isPaid: isPendingRequest ? false : true, // Set to false if pending
         pricePaid: pricePaid !== undefined && pricePaid !== null ? Number(pricePaid) : (settings?.price || 449),
+        paymentMethod: finalPaymentMethod,
         cashierId: session ? session.userId : null,
         cinemaId: finalCinemaId,
         expiresAt
@@ -123,6 +136,19 @@ export async function POST(req: Request) {
         cinema: true
       }
     });
+
+    if (!isPendingRequest) {
+      await prisma.transactionHistory.create({
+        data: {
+          passId: id,
+          type: 'NEW_PASS',
+          amount: pass.pricePaid,
+          paymentMethod: finalPaymentMethod,
+          razorpayOrderId: razorpay_order_id || `CASHIER_${finalPaymentMethod}`,
+          razorpayPaymentId: razorpay_payment_id || null
+        }
+      }).catch(err => console.error('Failed to create transaction record:', err));
+    }
 
     let emailSent = false;
     let emailError = 'Unknown error';
