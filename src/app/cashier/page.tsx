@@ -66,28 +66,30 @@ export default function CashierPage() {
         if (data.role) {
           setUserRole(data.role);
           setCinemaId(data.cinemaId);
-          if (data.role === 'OWNER' && data.cinemaId) {
+          if ((data.role === 'OWNER' && data.cinemaId) || data.role === 'ADMIN') {
             // Fetch Settings
-            fetch(`/api/cinema/${data.cinemaId}/settings?t=${Date.now()}`)
-              .then(r => r.json())
-              .then(sData => {
-                if (sData.success) {
-                  setSettings({
-                    name: sData.cinema.name || 'Fusion Cinemas',
-                    price: sData.cinema.price || 449,
-                    currency: sData.cinema.currency || 'INR',
-                    customBannerUrl: sData.cinema.customBannerUrl || '',
-                    customLogoUrl: sData.cinema.customLogoUrl || '',
-                    themeColor: sData.cinema.themeColor || '#fbbf24',
-                    themeStyle: sData.cinema.themeStyle || 'DARK',
-                    whatsappNumber: sData.cinema.whatsappNumber || '',
-                    upiId: sData.cinema.upiId || '',
-                    address: sData.cinema.address || '',
-                    googleMapsUrl: sData.cinema.googleMapsUrl || '',
-                    supportEmail: sData.cinema.supportEmail || ''
-                  });
-                }
-              });
+            if (data.cinemaId) {
+              fetch(`/api/cinema/${data.cinemaId}/settings?t=${Date.now()}`)
+                .then(r => r.json())
+                .then(sData => {
+                  if (sData.success) {
+                    setSettings({
+                      name: sData.cinema.name || 'Fusion Cinemas',
+                      price: sData.cinema.price || 449,
+                      currency: sData.cinema.currency || 'INR',
+                      customBannerUrl: sData.cinema.customBannerUrl || '',
+                      customLogoUrl: sData.cinema.customLogoUrl || '',
+                      themeColor: sData.cinema.themeColor || '#fbbf24',
+                      themeStyle: sData.cinema.themeStyle || 'DARK',
+                      whatsappNumber: sData.cinema.whatsappNumber || '',
+                      upiId: sData.cinema.upiId || '',
+                      address: sData.cinema.address || '',
+                      googleMapsUrl: sData.cinema.googleMapsUrl || '',
+                      supportEmail: sData.cinema.supportEmail || ''
+                    });
+                  }
+                });
+            }
 
             // Fetch Analytics
             fetch(`/api/admin/stats?t=${Date.now()}`)
@@ -341,9 +343,9 @@ export default function CashierPage() {
         @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
       `}} />
       <div className="flex-center" style={{ justifyContent: 'space-between', marginBottom: '2rem' }}>
-        <h1 className="portal-header" style={{ marginBottom: '0' }}>{userRole === 'OWNER' ? '👑 Owner Portal' : '🧑‍💼 Cashier Portal'}</h1>
+        <h1 className="portal-header" style={{ marginBottom: '0' }}>{(userRole === 'OWNER' || userRole === 'ADMIN') ? '👑 Owner Portal' : '🧑‍💼 Cashier Portal'}</h1>
         <div className="flex-center" style={{ gap: '1rem' }}>
-          {userRole === 'OWNER' && (
+          {(userRole === 'OWNER' || userRole === 'ADMIN') && (
             <button className="portal-btn portal-btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => setShowCashierTools(!showCashierTools)}>
               {showCashierTools ? 'Hide Cashier Mode' : '🧑‍💼 Open Cashier Mode'}
             </button>
@@ -365,7 +367,7 @@ export default function CashierPage() {
       </div>
 
 
-      {userRole === 'OWNER' && stats && (
+      {(userRole === 'OWNER' || userRole === 'ADMIN') && stats && (
         <div className="portal-card animate-fade-in mb-4">
           <h3 className="mb-3" style={{ fontSize: '1.25rem', fontWeight: '600', color: '#e5e7eb' }}>Detailed Analytics</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1.5rem', marginBottom: '1rem' }}>
@@ -394,7 +396,7 @@ export default function CashierPage() {
       )}
 
       {/* PENDING PASSES SECTION */}
-      {userRole === 'OWNER' && pendingPasses.length > 0 && (
+      {(userRole === 'OWNER' || userRole === 'ADMIN') && pendingPasses.length > 0 && (
         <div className="portal-card animate-fade-in mb-4" style={{ border: '1px solid rgba(251, 191, 36, 0.3)', boxShadow: '0 0 20px rgba(251, 191, 36, 0.1)' }}>
           <h3 className="flex-center mb-3" style={{ fontSize: '1.25rem', fontWeight: '600', color: '#fbbf24', justifyContent: 'flex-start', gap: '0.5rem' }}>
             ⚠️ Pending Online Approvals
@@ -440,7 +442,7 @@ export default function CashierPage() {
         </div>
       )}
 
-      {userRole === 'OWNER' && stats && stats.recentPasses && (
+      {(userRole === 'OWNER' || userRole === 'ADMIN') && stats && stats.recentPasses && (
         <div className="portal-card animate-fade-in mb-4">
           <h3 className="mb-3" style={{ fontSize: '1.25rem', fontWeight: '600', color: '#e5e7eb' }}>VIP Pass Holders</h3>
           <div style={{ overflowX: 'auto' }}>
@@ -487,7 +489,7 @@ export default function CashierPage() {
         </div>
       )}
 
-      {userRole === 'OWNER' && (
+      {(userRole === 'OWNER' || userRole === 'ADMIN') && (
         <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem' }}>
           <h2 style={{ marginBottom: '1.5rem' }}>My Cinema Branding & Theme</h2>
           <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>Customize your specific cinema&apos;s landing page and pass price.</p>
@@ -636,8 +638,8 @@ export default function CashierPage() {
       )}
 
       {(userRole === 'CASHIER' || showCashierTools) && (
-        <div style={{ borderTop: userRole === 'OWNER' ? '1px solid rgba(255,255,255,0.1)' : 'none', paddingTop: userRole === 'OWNER' ? '2rem' : '0' }}>
-          {userRole === 'OWNER' && <h2 style={{ marginBottom: '1.5rem', color: '#9ca3af' }}>Cashier Tools (Manual Generation)</h2>}
+        <div style={{ borderTop: (userRole === 'OWNER' || userRole === 'ADMIN') ? '1px solid rgba(255,255,255,0.1)' : 'none', paddingTop: (userRole === 'OWNER' || userRole === 'ADMIN') ? '2rem' : '0' }}>
+          {(userRole === 'OWNER' || userRole === 'ADMIN') && <h2 style={{ marginBottom: '1.5rem', color: '#9ca3af' }}>Cashier Tools (Manual Generation)</h2>}
           {showScanner ? (
             <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem' }}>
               <h2 style={{ textAlign: 'center', marginBottom: '1rem' }}>Scan VIP Pass</h2>
@@ -906,7 +908,7 @@ export default function CashierPage() {
         </div>
       )}
 
-      {userRole === 'OWNER' && (
+      {(userRole === 'OWNER' || userRole === 'ADMIN') && (
         <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem' }}>
           <h2 style={{ marginBottom: '1.5rem' }}>Staff Directory</h2>
           <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>Create and manage Cashier logins for your cinema.</p>
