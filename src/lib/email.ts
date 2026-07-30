@@ -2,19 +2,19 @@ import nodemailer from 'nodemailer';
 import { prisma } from '@/lib/prisma';
 
 const getTransporter = () => {
-  const host = process.env.SMTP_HOST;
-  const port = process.env.SMTP_PORT;
+  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
+  const port = parseInt(process.env.SMTP_PORT || '465', 10);
   const user = process.env.SMTP_EMAIL;
   const pass = process.env.SMTP_PASSWORD;
 
-  if (!host || !port || !user || !pass) {
-    throw new Error('FATAL: SMTP credentials are not configured in Vercel Environment Variables! Required: SMTP_HOST, SMTP_PORT, SMTP_EMAIL, SMTP_PASSWORD');
+  if (!user || !pass) {
+    throw new Error('FATAL: SMTP_EMAIL and SMTP_PASSWORD must be set in Vercel Environment Variables.');
   }
 
   return nodemailer.createTransport({
     host,
-    port: parseInt(port, 10),
-    secure: true,
+    port,
+    secure: port === 465,
     auth: { user: user.trim(), pass: pass.trim() },
   });
 };
