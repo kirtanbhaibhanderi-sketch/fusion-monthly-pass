@@ -61,8 +61,10 @@ export default async function ScanPage({
 
   let computedExpiresAt = pass.expiresAt ? new Date(pass.expiresAt) : null;
   if (!computedExpiresAt && pass.createdAt) {
+    const sysSettings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
+    const validityDays = sysSettings?.passValidityDays ?? 30;
     computedExpiresAt = new Date(pass.createdAt);
-    computedExpiresAt.setDate(computedExpiresAt.getDate() + parseInt(process.env.NEXT_PUBLIC_PASS_VALIDITY_DAYS || '30', 10));
+    computedExpiresAt.setDate(computedExpiresAt.getDate() + validityDays);
   }
 
   const isExhausted = pass.usesLeft <= 0;

@@ -1,27 +1,26 @@
 import nodemailer from 'nodemailer';
 import { prisma } from '@/lib/prisma';
 
-export async function sendDigitalPassEmail(email: string, name: string, publicUrl: string, qrCodeUrl: string, expiresAt: Date, cinemaName: string) {
-  if (!process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
-    if (process.env.NODE_ENV === 'production') {
-      console.error("[EMAIL FAILED] SMTP_EMAIL or SMTP_PASSWORD is not configured in Vercel Environment Variables!");
-      return { success: false, error: 'SMTP credentials not configured on Vercel' };
-    }
-    console.log(`[MOCK EMAIL] To: ${email}`);
-    console.log(`[MOCK EMAIL] Subject: Your ${cinemaName} VIP Monthly Pass is Ready!`);
-    console.log(`[MOCK EMAIL] Link: ${publicUrl}`);
-    return { success: true };
+const getTransporter = () => {
+  const host = process.env.SMTP_HOST;
+  const port = process.env.SMTP_PORT;
+  const user = process.env.SMTP_EMAIL;
+  const pass = process.env.SMTP_PASSWORD;
+
+  if (!host || !port || !user || !pass) {
+    throw new Error('FATAL: SMTP credentials are not configured in Vercel Environment Variables! Required: SMTP_HOST, SMTP_PORT, SMTP_EMAIL, SMTP_PASSWORD');
   }
 
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: parseInt(process.env.SMTP_PORT || '465'),
-    secure: true, // true for 465, false for other ports
-    auth: {
-      user: process.env.SMTP_EMAIL.trim(),
-      pass: process.env.SMTP_PASSWORD.trim(),
-    },
+  return nodemailer.createTransport({
+    host,
+    port: parseInt(port, 10),
+    secure: true,
+    auth: { user: user.trim(), pass: pass.trim() },
   });
+};
+
+export async function sendDigitalPassEmail(email: string, name: string, publicUrl: string, qrCodeUrl: string, expiresAt: Date, cinemaName: string) {
+  const transporter = getTransporter();
 
   const formattedDate = new Intl.DateTimeFormat('en-IN', {
     dateStyle: 'long',
@@ -62,7 +61,7 @@ export async function sendDigitalPassEmail(email: string, name: string, publicUr
 
   try {
     const info = await transporter.sendMail({
-      from: `"${cinemaName} VIP" <${process.env.SMTP_EMAIL.trim()}>`,
+      from: `"${cinemaName} VIP" <${process.env.SMTP_EMAIL!.trim()}>`,
       to: email,
       subject: `Your ${cinemaName} VIP Monthly Pass is Ready!`,
       html: htmlContent,
@@ -76,20 +75,7 @@ export async function sendDigitalPassEmail(email: string, name: string, publicUr
 }
 
 export async function sendOtpEmail(email: string, otp: string, cinemaName: string) {
-  if (!process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
-    console.log(`[MOCK OTP EMAIL] To: ${email} | Code: ${otp}`);
-    return { success: true };
-  }
-
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: parseInt(process.env.SMTP_PORT || '465'),
-    secure: true,
-    auth: {
-      user: process.env.SMTP_EMAIL.trim(),
-      pass: process.env.SMTP_PASSWORD.trim(),
-    },
-  });
+  const transporter = getTransporter();
 
   const htmlContent = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
@@ -109,7 +95,7 @@ export async function sendOtpEmail(email: string, otp: string, cinemaName: strin
 
   try {
     await transporter.sendMail({
-      from: `"${cinemaName}" <${process.env.SMTP_EMAIL.trim()}>`,
+      from: `"${cinemaName}" <${process.env.SMTP_EMAIL!.trim()}>`,
       to: email,
       subject: `${otp} is your verification code`,
       html: htmlContent,
@@ -122,20 +108,7 @@ export async function sendOtpEmail(email: string, otp: string, cinemaName: strin
 }
 
 export async function sendPassUsageEmail(email: string, name: string, cinemaName: string, movieName: string) {
-  if (!process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
-    console.log(`[MOCK EMAIL] To: ${email} | Subject: Enjoy the movie!`);
-    return { success: true };
-  }
-
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: parseInt(process.env.SMTP_PORT || '465'),
-    secure: true,
-    auth: {
-      user: process.env.SMTP_EMAIL.trim(),
-      pass: process.env.SMTP_PASSWORD.trim(),
-    },
-  });
+  const transporter = getTransporter();
 
   const formattedTime = new Intl.DateTimeFormat('en-IN', {
     dateStyle: 'long',
@@ -200,7 +173,7 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
 
   try {
     await transporter.sendMail({
-      from: `"${cinemaName}" <${process.env.SMTP_EMAIL.trim()}>`,
+      from: `"${cinemaName}" <${process.env.SMTP_EMAIL!.trim()}>`,
       to: email,
       subject: `Enjoy your movie at ${cinemaName}! 🍿`,
       html: htmlContent,
@@ -213,20 +186,7 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
 }
 
 export async function sendRenewalPromptEmail(email: string, name: string, cinemaName: string, passId: string, publicUrl: string) {
-  if (!process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
-    console.log(`[MOCK EMAIL] To: ${email} | Subject: Time to Renew Your ${cinemaName} Pass!`);
-    return { success: true };
-  }
-
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: parseInt(process.env.SMTP_PORT || '465'),
-    secure: true,
-    auth: {
-      user: process.env.SMTP_EMAIL.trim(),
-      pass: process.env.SMTP_PASSWORD.trim(),
-    },
-  });
+  const transporter = getTransporter();
 
   const renewUrl = publicUrl;
 
@@ -261,7 +221,7 @@ export async function sendRenewalPromptEmail(email: string, name: string, cinema
 
   try {
     await transporter.sendMail({
-      from: `"${cinemaName}" <${process.env.SMTP_EMAIL.trim()}>`,
+      from: `"${cinemaName}" <${process.env.SMTP_EMAIL!.trim()}>`,
       to: email,
       subject: `Time to Renew Your ${cinemaName} Pass! ⏳`,
       html: htmlContent,

@@ -63,7 +63,8 @@ export async function POST(req: Request) {
       console.log(`Webhook: Creating pass for order ${razorpayOrderId}...`);
 
       // Create the new Pass
-      const validityDays = parseInt(process.env.NEXT_PUBLIC_PASS_VALIDITY_DAYS || '30', 10);
+      const sysSettings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
+      const validityDays = sysSettings?.passValidityDays ?? 30;
       const msOffset = validityDays * 24 * 60 * 60 * 1000;
 
       const newPass = await prisma.pass.create({

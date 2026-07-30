@@ -14,7 +14,17 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const query = searchParams.get('q');
 
-    if (!query || query.length < 3) {
+    if (!query) {
+      const recentPasses = await prisma.pass.findMany({
+        where: session.role === 'OWNER' && session.cinemaId ? { cinemaId: session.cinemaId } : {},
+        take: 20,
+        orderBy: { createdAt: 'desc' },
+        include: { cinema: { select: { name: true } } }
+      });
+      return NextResponse.json({ success: true, passes: recentPasses });
+    }
+
+    if (query.length < 3) {
       return NextResponse.json({ error: 'Search query must be at least 3 characters' }, { status: 400 });
     }
 

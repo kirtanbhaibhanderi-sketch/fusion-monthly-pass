@@ -2,9 +2,11 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
 
-const SECRET_KEY = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'fusion-cinema-super-secret-key-12345'
-);
+const getSecretKey = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('FATAL: JWT_SECRET environment variable is missing.');
+  return new TextEncoder().encode(secret);
+};
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -20,7 +22,7 @@ export async function middleware(request: NextRequest) {
     }
 
     try {
-      const { payload } = await jwtVerify(sessionCookie.value, SECRET_KEY);
+      const { payload } = await jwtVerify(sessionCookie.value, getSecretKey());
       
       // RBAC: Cashiers cannot access Admin dashboard
       if (path.startsWith('/admin') && payload.role !== 'ADMIN' && payload.role !== 'OWNER') {
@@ -38,7 +40,7 @@ export async function middleware(request: NextRequest) {
     const sessionCookie = request.cookies.get('session');
     if (sessionCookie) {
       try {
-        const { payload } = await jwtVerify(sessionCookie.value, SECRET_KEY);
+        const { payload } = await jwtVerify(sessionCookie.value, getSecretKey());
         if (payload.role === 'ADMIN') {
           return NextResponse.redirect(new URL('/admin', request.url));
         } else {

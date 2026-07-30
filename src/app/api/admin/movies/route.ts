@@ -14,7 +14,7 @@ export async function GET() {
     const movies = await prisma.movieGreeting.findMany({
       orderBy: { createdAt: 'desc' }
     });
-    return NextResponse.json(movies);
+    return NextResponse.json({ movies });
   } catch (error) {
     console.error('Error fetching movies:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       create: { movieName, message }
     });
 
-    return NextResponse.json(movie);
+    return NextResponse.json({ movie });
   } catch (error) {
     console.error('Error saving movie:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

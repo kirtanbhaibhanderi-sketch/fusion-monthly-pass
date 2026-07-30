@@ -20,7 +20,11 @@ export async function GET() {
       address: defaultCinema?.address || '',
       googleMapsUrl: defaultCinema?.googleMapsUrl || '',
       defaultCinemaId: defaultCinema?.id || null,
-      supportEmail: defaultCinema?.supportEmail || ''
+      supportEmail: defaultCinema?.supportEmail || settings?.supportEmail || '',
+      supportMessage: settings?.supportMessage || '',
+      supportPhone: settings?.supportPhone || '',
+      supportAddress: settings?.supportAddress || '',
+      passValidityDays: settings?.passValidityDays || 30
     });
   } catch (error) {
     console.error('Error fetching settings:', error);
@@ -38,7 +42,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { newPrice, newCurrency, newUpiId, whatsappNumber, cinemaName, address, supportEmail, googleMapsUrl } = body;
+    const { newPrice, newCurrency, newUpiId, whatsappNumber, cinemaName, address, supportEmail, googleMapsUrl, passValidityDays, supportMessage, supportPhone, supportAddress } = body;
 
     const settings = await prisma.systemSettings.findUnique({
       where: { id: 'global' },
@@ -51,6 +55,11 @@ export async function POST(req: Request) {
         price: newPrice !== undefined ? Number(newPrice) : settings!.price,
         currency: newCurrency || settings!.currency,
         upiId: newUpiId || settings!.upiId,
+        passValidityDays: passValidityDays !== undefined ? Number(passValidityDays) : settings!.passValidityDays,
+        supportMessage: supportMessage || settings!.supportMessage,
+        supportEmail: supportEmail || settings!.supportEmail,
+        supportPhone: supportPhone || settings!.supportPhone,
+        supportAddress: supportAddress || settings!.supportAddress,
       },
     });
 

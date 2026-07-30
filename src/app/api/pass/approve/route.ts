@@ -33,9 +33,8 @@ export async function POST(req: Request) {
     });
 
     // Send email
-    const host = req.headers.get('host') || 'localhost:3000';
-    const protocol = req.headers.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
-    const baseUrl = process.env.BASE_URL || `${protocol}://${host}`;
+    const baseUrl = process.env.BASE_URL;
+    if (!baseUrl) throw new Error('FATAL: BASE_URL environment variable is missing.');
     
     const publicUrl = `${baseUrl}/p/${updatedPass.id}`;
     

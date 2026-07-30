@@ -4,7 +4,11 @@ import { jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import crypto from 'crypto';
 
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'secret');
+const getJwtSecret = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('FATAL: JWT_SECRET is not configured in environment variables');
+  return new TextEncoder().encode(secret);
+};
 
 function hashPassword(password: string) {
   return crypto.createHash('sha256').update(password).digest('hex');
@@ -26,7 +30,7 @@ export async function POST(req: Request) {
     }
 
     try {
-      const { payload } = await jwtVerify(token, JWT_SECRET);
+      const { payload } = await jwtVerify(token, getJwtSecret());
       
       if (payload.email !== email.trim().toLowerCase()) {
         return NextResponse.json({ error: 'Invalid email for this reset session' }, { status: 400 });

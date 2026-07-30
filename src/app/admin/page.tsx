@@ -44,7 +44,11 @@ export default function AdminDashboard() {
     supportEmail: '',
     themeColor: '#fbbf24',
     themeStyle: 'DARK',
-    cinemaName: ''
+    cinemaName: '',
+    passValidityDays: 30,
+    supportMessage: '',
+    supportPhone: '',
+    supportAddress: ''
   });
 
   useEffect(() => {
@@ -107,7 +111,25 @@ export default function AdminDashboard() {
 
         const settingsRes = await fetch('/api/admin/settings');
         const settingsData = await settingsRes.json();
-        setSettings(prev => ({ ...prev, price: settingsData.price, currency: settingsData.currency, upiId: settingsData.upiId }));
+        setSettings(prev => ({ 
+          ...prev, 
+          price: settingsData.price, 
+          currency: settingsData.currency, 
+          upiId: settingsData.upiId,
+          passValidityDays: settingsData.passValidityDays || 30,
+          supportMessage: settingsData.supportMessage || '',
+          supportPhone: settingsData.supportPhone || '',
+          supportAddress: settingsData.supportAddress || '',
+          supportEmail: settingsData.supportEmail || '',
+        }));
+
+        const moviesRes = await fetch('/api/admin/movies');
+        const moviesData = await moviesRes.json();
+        if (moviesRes.ok) setMovies(moviesData.movies || []);
+
+        const searchRes = await fetch('/api/admin/search');
+        const searchData = await searchRes.json();
+        if (searchRes.ok) setSearchResults(searchData.passes || []);
       } catch (err) {
         console.error(err);
       }
@@ -126,30 +148,67 @@ export default function AdminDashboard() {
     }
   }, [success, error]);
 
+  const handleSaveMovie = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setSuccess('');
+    setError('');
+    try {
+      const res = await fetch('/api/admin/movies', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newMovie),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setMovies(prev => [data.movie, ...prev]);
+        setNewMovie({ movieName: '', message: '' });
+        setSuccess('Movie added successfully!');
+      } else {
+        const errData = await res.json();
+        setError(errData.error || 'Failed to add movie');
+      }
+    } catch (err) {
+      setError('Connection error while saving movie.');
+    }
+    setLoading(false);
+  };
+
+  const handleDeleteMovie = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this movie?')) return;
+    try {
+      const res = await fetch(`/api/admin/movies/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setMovies(prev => prev.filter(m => m.id !== id));
+        setSuccess('Movie deleted!');
+      } else {
+        setError('Failed to delete movie');
+      }
+    } catch (err) {
+      setError('Connection error while deleting movie.');
+    }
+  };
+
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!searchQuery || searchQuery.length < 3) {
-      setError('Please enter at least 3 characters to search.');
-      return;
-    }
     
     setSearching(true);
     setError('');
     
     try {
-      const res = await fetch(`/api/admin/search?q=${encodeURIComponent(searchQuery)}`);
+      const res = await fetch(`/api/admin/search${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ''}`);
       const data = await res.json();
       
       if (res.ok) {
         setSearchResults(data.passes || []);
-        if (data.passes.length === 0) {
+        if (data.passes.length === 0 && searchQuery) {
           setError('No customers found matching that query.');
         }
       } else {
-        setError(data.error || 'Failed to search customers');
+        setError(data.error || 'Failed to fetch users');
       }
     } catch (err) {
-      setError('Connection error while searching.');
+      setError('Connection error while fetching users.');
     }
     setSearching(false);
   };
@@ -200,8 +259,12 @@ export default function AdminDashboard() {
             cinemaName: settings.cinemaName,
             customLogoUrl: settings.customLogoUrl,
             customBannerUrl: settings.customBannerUrl,
-            address: settings.address,
+            passValidityDays: settings.passValidityDays,
+            supportMessage: settings.supportMessage,
+            supportPhone: settings.supportPhone,
+            supportAddress: settings.supportAddress,
             supportEmail: settings.supportEmail,
+            address: settings.address,
             googleMapsUrl: settings.googleMapsUrl,
             themeColor: settings.themeColor,
             themeStyle: settings.themeStyle
@@ -474,7 +537,7 @@ export default function AdminDashboard() {
             {activeTab === 'OVERVIEW' && (
               <div style={{ display: 'flex', gap: '1rem' }}>
                 <a href="/api/admin/export/today" download className="portal-btn portal-btn-primary" style={{ padding: '0.75rem 1.5rem', borderRadius: '8px', textDecoration: 'none', boxShadow: '0 4px 14px rgba(251, 191, 36, 0.4)' }}>
-                  📅 Today's Scans
+                  📅 Today&apos;s Scans
                 </a>
                 <a href="/api/admin/export" download className="portal-btn portal-btn-secondary" style={{ padding: '0.75rem 1.5rem', borderRadius: '8px', textDecoration: 'none' }}>
                   ⬇️ All-Time Data
@@ -849,7 +912,7 @@ export default function AdminDashboard() {
                       <div key={movie.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(15, 23, 42, 0.4)', padding: '1.25rem 1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
                         <div>
                           <h4 style={{ color: '#f8fafc', fontSize: '1.1rem', margin: '0 0 0.25rem 0', fontWeight: '600' }}>{movie.movieName}</h4>
-                          <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.9rem' }}>"{movie.message}"</p>
+                          <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.9rem' }}>&quot;{movie.message}&quot;</p>
                         </div>
                         <button onClick={() => handleDeleteMovie(movie.id)} className="portal-btn portal-btn-danger" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
                           Delete
@@ -866,10 +929,10 @@ export default function AdminDashboard() {
             <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
               <div className="admin-glass-panel">
                 <h3 style={{ fontSize: '1.2rem', fontWeight: '600', color: '#f8fafc', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  🔍 Customer Lookup
+                  🔍 Users & Customer Lookup
                 </h3>
                 <p style={{ margin: '0 0 1.5rem 0', color: '#94a3b8', fontSize: '0.95rem' }}>
-                  Verify a customer's digital pass by searching their email, phone number, or Pass ID.
+                  Verify a customer&apos;s digital pass by searching their email, phone number, or Pass ID. Or view recent users below.
                 </p>
                 
                 <form onSubmit={handleSearch} style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
@@ -958,6 +1021,12 @@ export default function AdminDashboard() {
                       </div>
 
                       <div className="admin-form-group">
+                        <label className="admin-label">Pass Validity (Days)</label>
+                        <input type="number" className="admin-input" value={settings.passValidityDays} onChange={(e) => setSettings({...settings, passValidityDays: parseInt(e.target.value, 10)})} min="1" />
+                        <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.8rem', color: '#64748b' }}>Number of days a pass is valid from creation/renewal.</p>
+                      </div>
+
+                      <div className="admin-form-group">
                         <label className="admin-label">Physical Address</label>
                         <textarea className="admin-input admin-textarea" value={settings.address} onChange={(e) => setSettings({...settings, address: e.target.value})} placeholder="Full address..." />
                       </div>
@@ -1017,6 +1086,21 @@ export default function AdminDashboard() {
                       <div className="admin-form-group">
                         <label className="admin-label">Support Email</label>
                         <input type="email" className="admin-input" value={settings.supportEmail} onChange={(e) => setSettings({...settings, supportEmail: e.target.value})} placeholder="support@..." />
+                      </div>
+
+                      <div className="admin-form-group">
+                        <label className="admin-label">Support Phone</label>
+                        <input type="text" className="admin-input" value={settings.supportPhone} onChange={(e) => setSettings({...settings, supportPhone: e.target.value})} placeholder="+91..." />
+                      </div>
+
+                      <div className="admin-form-group">
+                        <label className="admin-label">Support Message</label>
+                        <textarea className="admin-input admin-textarea" value={settings.supportMessage} onChange={(e) => setSettings({...settings, supportMessage: e.target.value})} placeholder="We're here to help..." />
+                      </div>
+
+                      <div className="admin-form-group">
+                        <label className="admin-label">Support Address</label>
+                        <textarea className="admin-input admin-textarea" value={settings.supportAddress} onChange={(e) => setSettings({...settings, supportAddress: e.target.value})} placeholder="HQ Address..." />
                       </div>
 
                     </div>

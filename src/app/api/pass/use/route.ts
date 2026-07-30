@@ -37,7 +37,8 @@ export async function POST(req: Request) {
 
     // Default to configured validity (default 30 days) from creation if the old pass didn't have expiresAt
     if (!pass.expiresAt) {
-      const validityDays = parseInt(process.env.NEXT_PUBLIC_PASS_VALIDITY_DAYS || '30', 10);
+      const sysSettings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
+      const validityDays = sysSettings?.passValidityDays ?? 30;
       const defaultExpiration = new Date(pass.createdAt);
       defaultExpiration.setDate(defaultExpiration.getDate() + validityDays);
       if (new Date() > defaultExpiration) {
@@ -91,9 +92,8 @@ export async function POST(req: Request) {
 
     // 2. If it's the last use, ALSO send the Renewal Prompt Email
     if (remainingUses === 0) {
-      const host = req.headers.get('host') || 'localhost:3000';
-      const protocol = req.headers.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
-      const baseUrl = process.env.BASE_URL || `${protocol}://${host}`;
+      const baseUrl = process.env.BASE_URL;
+      if (!baseUrl) throw new Error('FATAL: BASE_URL environment variable is missing.');
       const publicUrl = `${baseUrl}/p/${pass.id}`;
       
       const { sendRenewalPromptEmail } = await import('@/lib/email');

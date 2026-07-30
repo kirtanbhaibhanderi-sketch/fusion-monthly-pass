@@ -45,7 +45,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     // Extend expiration by configured days from either NOW (if already expired) or from the CURRENT expiration (if renewing early)
     const now = new Date();
-    const validityDays = parseInt(process.env.NEXT_PUBLIC_PASS_VALIDITY_DAYS || '30', 10);
+    const sysSettings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
+    const validityDays = sysSettings?.passValidityDays ?? 30;
     const msOffset = validityDays * 24 * 60 * 60 * 1000;
     
     let newExpiresAt = new Date(now.getTime() + msOffset);

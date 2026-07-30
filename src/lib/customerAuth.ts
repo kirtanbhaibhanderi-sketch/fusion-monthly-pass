@@ -1,9 +1,11 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 
-const SECRET_KEY = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'fusion-cinema-super-secret-key-12345'
-);
+const getSecretKey = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('FATAL: JWT_SECRET environment variable is missing.');
+  return new TextEncoder().encode(secret);
+};
 
 // Create a short-lived token for the email link (valid for 15 mins)
 export async function createMagicLinkToken(email: string) {
@@ -11,13 +13,13 @@ export async function createMagicLinkToken(email: string) {
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('15m')
-    .sign(SECRET_KEY);
+    .sign(getSecretKey());
 }
 
 // Verify the magic link token
 export async function verifyMagicLinkToken(token: string) {
   try {
-    const { payload } = await jwtVerify(token, SECRET_KEY);
+    const { payload } = await jwtVerify(token, getSecretKey());
     return payload as { email: string };
   } catch (err) {
     return null;
@@ -30,7 +32,7 @@ export async function createCustomerSession(email: string) {
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('30d')
-    .sign(SECRET_KEY);
+    .sign(getSecretKey());
 
   const cookieStore = await cookies();
   cookieStore.set('customer_session', jwt, {
@@ -50,7 +52,7 @@ export async function getCustomerSession() {
   if (!sessionCookie) return null;
 
   try {
-    const { payload } = await jwtVerify(sessionCookie.value, SECRET_KEY);
+    const { payload } = await jwtVerify(sessionCookie.value, getSecretKey());
     return payload as { email: string; role: string };
   } catch (err) {
     return null;

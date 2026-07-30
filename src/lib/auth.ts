@@ -1,16 +1,18 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 
-const SECRET_KEY = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'fusion-cinema-super-secret-key-12345'
-);
+const getSecretKey = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('FATAL: JWT_SECRET environment variable is missing.');
+  return new TextEncoder().encode(secret);
+};
 
 export async function createSession(payload: Record<string, unknown>) {
   const jwt = await new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('24h')
-    .sign(SECRET_KEY);
+    .sign(getSecretKey());
 
   const cookieStore = await cookies();
   cookieStore.set('session', jwt, {
@@ -29,7 +31,7 @@ export async function getSession() {
   if (!sessionCookie) return null;
 
   try {
-    const { payload } = await jwtVerify(sessionCookie.value, SECRET_KEY);
+    const { payload } = await jwtVerify(sessionCookie.value, getSecretKey());
     return payload as { userId: string; username: string; role: string; cinemaId?: string };
   } catch (err) {
     console.error('Session verification failed', err);

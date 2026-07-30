@@ -26,6 +26,9 @@ export default async function PublicPassPage({
     return notFound();
   }
 
+  const sysSettings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
+  const validityDays = sysSettings?.passValidityDays ?? 30;
+
   // Generate QR code URL using external API to avoid canvas/native bindings issues on Vercel
   const headersList = await headers();
   const host = headersList.get('host') || 'monthly-pass-smoky.vercel.app';
@@ -50,7 +53,11 @@ export default async function PublicPassPage({
   }
 
   // Inject generated QR code into pass object so PassViewer can use it
-  const passWithQr = { ...pass, qrCodeUrl: qrCodeDataUri };
+  const passWithQrAndSettings = {
+    ...pass,
+    qrCodeUrl: qrCodeDataUri,
+    validityDays
+  };
 
-  return <PassViewer pass={passWithQr} />;
+  return <PassViewer pass={passWithQrAndSettings} />;
 }

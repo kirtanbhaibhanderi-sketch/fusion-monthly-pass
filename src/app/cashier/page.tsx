@@ -646,7 +646,7 @@ export default function CashierPage() {
               
               <div style={{ marginTop: '2rem', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '2rem' }}>
                 <h3 style={{ textAlign: 'center', marginBottom: '1rem', fontSize: '1.1rem', color: '#e5e7eb' }}>Manual Entry Fallback</h3>
-                <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>If the QR code won't scan, manually enter the Pass ID here.</p>
+                <p style={{ textAlign: 'center', color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>If the QR code won&apos;t scan, manually enter the Pass ID here.</p>
                 <form 
                   onSubmit={(e) => {
                     e.preventDefault();

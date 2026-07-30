@@ -68,9 +68,8 @@ export async function POST(req: Request) {
     const id = uuidv4();
     
     // Dynamically get the base URL from the incoming request so the QR code works in production
-    const host = req.headers.get('host') || 'localhost:3000';
-    const protocol = req.headers.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
-    const baseUrl = process.env.BASE_URL || `${protocol}://${host}`;
+    const baseUrl = process.env.BASE_URL;
+    if (!baseUrl) throw new Error('FATAL: BASE_URL environment variable is missing.');
     const scanUrl = `${baseUrl}/scan?id=${id}`;
     
     // Determine the actual cinemaId to use. If cashier generated, use their cinema. Else use the URL one.
@@ -84,7 +83,8 @@ export async function POST(req: Request) {
 
     // Calculate expiration date based on environment configuration (default 30 days)
     const expiresAt = new Date();
-    const validityDays = parseInt(process.env.NEXT_PUBLIC_PASS_VALIDITY_DAYS || '30', 10);
+    const sysSettings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
+    const validityDays = sysSettings?.passValidityDays ?? 30;
     expiresAt.setDate(expiresAt.getDate() + validityDays);
 
     // Fetch the system settings just to be safe if pricePaid isn't sent properly

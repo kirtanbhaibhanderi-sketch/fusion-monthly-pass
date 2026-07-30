@@ -4,7 +4,11 @@ import nodemailer from 'nodemailer';
 import { SignJWT } from 'jose';
 import { cookies } from 'next/headers';
 
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'secret');
+const getJwtSecret = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('FATAL: JWT_SECRET is not configured in environment variables');
+  return new TextEncoder().encode(secret);
+};
 
 export async function POST(req: Request) {
   try {
@@ -61,7 +65,7 @@ export async function POST(req: Request) {
       .setProtectedHeader({ alg: 'HS256' })
       .setIssuedAt()
       .setExpirationTime('15m')
-      .sign(JWT_SECRET);
+      .sign(getJwtSecret());
 
     // Set cookie
     (await cookies()).set('reset_token', token, {
