@@ -3,7 +3,12 @@ import { prisma } from '@/lib/prisma';
 export const revalidate = 0;
 
 export default async function ContactPage() {
-  const sysSettings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
+  let sysSettings = null;
+  try {
+    sysSettings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
+  } catch (err) {
+    console.warn("Skipping DB fetch during build for contact page", err);
+  }
   
   const message = sysSettings?.supportMessage || "We're here to help. If you have any questions, please reach out to us.";
   const email = sysSettings?.supportEmail || 'support@fusioncinemas.com';
