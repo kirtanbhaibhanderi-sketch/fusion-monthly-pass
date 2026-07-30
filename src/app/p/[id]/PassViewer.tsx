@@ -621,7 +621,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
         ) : null}
         
         <button className="btn" onClick={handleDownload} disabled={downloading || isExpired} style={{ flex: '1 1 250px', padding: '1rem', fontSize: '1rem', background: isExpired ? '#374151' : 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)', color: isExpired ? '#9ca3af' : '#000', borderRadius: '16px', fontWeight: '800', border: 'none', boxShadow: isExpired ? 'none' : '0 4px 15px rgba(217, 119, 6, 0.4)', textTransform: 'uppercase', letterSpacing: '1px' }}>
-          {downloading ? 'Generating...' : '↓ Save Pass to Phone'}
+          {downloading ? 'Generating...' : '↓ Save Pass to Device'}
         </button>
 
         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
