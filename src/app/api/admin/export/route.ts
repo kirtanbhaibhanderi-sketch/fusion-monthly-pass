@@ -47,7 +47,7 @@ export async function GET() {
         `"${pass.name.replace(/"/g, '""')}"`, // Escape quotes
         `"${pass.phone}"`,
         `"${pass.email}"`,
-        new Date(pass.dob).toLocaleDateString(),
+        `"${new Date(pass.dob).toLocaleDateString()}"`,
         `"${pass.cinema?.name || 'N/A'}"`,
         `"${pass.cashier?.username || 'Online Checkout'}"`,
         `"${new Date(pass.createdAt).toLocaleString()}"`,
