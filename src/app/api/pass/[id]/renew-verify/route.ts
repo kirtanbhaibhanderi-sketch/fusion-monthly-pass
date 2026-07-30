@@ -4,8 +4,11 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
+import { getSession } from '@/lib/auth';
+
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const session = await getSession();
     const { id } = await params;
     const body = await req.json();
     const { 
@@ -76,6 +79,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           create: {
             type: 'RENEWAL',
             amount: pricePaid !== undefined ? Number(pricePaid) : existingPass.pricePaid,
+            cashierId: session ? session.userId : null,
+            cashierName: session ? session.username : null,
             razorpayOrderId: razorpay_order_id,
             razorpayPaymentId: razorpay_payment_id || null,
           }

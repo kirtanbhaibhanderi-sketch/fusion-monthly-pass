@@ -85,12 +85,14 @@ export async function POST(req: Request) {
     const baseUrl = process.env.BASE_URL || `${protocol}://${host}`;
     const scanUrl = `${baseUrl}/scan?id=${id}`;
     
-    // Determine the actual cinemaId to use. If cashier generated, use their cinema. Else use the URL one.
+    // Determine the actual cinemaId and cashierUsername to use.
     let finalCinemaId = cinemaId || null;
+    let cashierUsername: string | null = null;
     if (session && session.userId) {
       const user = await prisma.user.findUnique({ where: { id: session.userId } });
-      if (user && user.cinemaId) {
-        finalCinemaId = user.cinemaId;
+      if (user) {
+        if (user.cinemaId) finalCinemaId = user.cinemaId;
+        cashierUsername = user.username;
       }
     }
 
@@ -129,6 +131,7 @@ export async function POST(req: Request) {
         pricePaid: pricePaid !== undefined && pricePaid !== null ? Number(pricePaid) : (settings?.price || 449),
         paymentMethod: finalPaymentMethod,
         cashierId: session ? session.userId : null,
+        cashierName: cashierUsername,
         cinemaId: finalCinemaId,
         expiresAt
       },
@@ -145,6 +148,7 @@ export async function POST(req: Request) {
           amount: pass.pricePaid,
           paymentMethod: finalPaymentMethod,
           cashierId: session ? session.userId : null,
+          cashierName: cashierUsername,
           razorpayOrderId: razorpay_order_id || `CASHIER_${finalPaymentMethod}`,
           razorpayPaymentId: razorpay_payment_id || null
         }

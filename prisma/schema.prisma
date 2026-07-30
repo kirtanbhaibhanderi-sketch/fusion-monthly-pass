@@ -49,6 +49,7 @@ model Pass {
   pricePaid         Float      @default(0)
   paymentMethod     String?    @default("UPI_SOUNDBOX")
   cashierId         String?
+  cashierName       String?
   cinemaId          String?
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
@@ -68,6 +69,7 @@ model TransactionHistory {
   amount            Float
   paymentMethod     String?  @default("UPI_SOUNDBOX")
   cashierId         String?
+  cashierName       String?
   razorpayOrderId   String
   razorpayPaymentId String?
   createdAt         DateTime @default(now())
