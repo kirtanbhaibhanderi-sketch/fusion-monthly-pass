@@ -67,9 +67,10 @@ export async function POST(req: Request) {
 
     const id = uuidv4();
     
-    // Dynamically get the base URL from the incoming request so the QR code works in production
-    const baseUrl = process.env.BASE_URL;
-    if (!baseUrl) throw new Error('FATAL: BASE_URL environment variable is missing.');
+    // Dynamically get the base URL from the incoming request so the QR code works in production without requiring BASE_URL env var
+    const host = req.headers.get('host') || 'fusion-monthly-pass.vercel.app';
+    const protocol = req.headers.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
+    const baseUrl = process.env.BASE_URL || `${protocol}://${host}`;
     const scanUrl = `${baseUrl}/scan?id=${id}`;
     
     // Determine the actual cinemaId to use. If cashier generated, use their cinema. Else use the URL one.
@@ -96,12 +97,17 @@ export async function POST(req: Request) {
       assignedLimit = Number(customLimit);
     }
 
+    const parsedDob = new Date(dob);
+    if (isNaN(parsedDob.getTime())) {
+      return NextResponse.json({ error: 'Invalid Date of Birth format' }, { status: 400 });
+    }
+
     // Create the pass in database
     const pass = await prisma.pass.create({
       data: {
         id,
         name,
-        dob: new Date(dob),
+        dob: parsedDob,
         phone,
         email,
         qrCodeUrl: scanUrl,
@@ -144,8 +150,8 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ success: true, pass, emailSent, emailError });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error creating pass:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: error?.message || 'Internal Server Error' }, { status: 500 });
   }
 }

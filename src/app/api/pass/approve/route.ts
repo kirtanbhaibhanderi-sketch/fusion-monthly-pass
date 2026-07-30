@@ -33,8 +33,9 @@ export async function POST(req: Request) {
     });
 
     // Send email
-    const baseUrl = process.env.BASE_URL;
-    if (!baseUrl) throw new Error('FATAL: BASE_URL environment variable is missing.');
+    const host = req.headers.get('host') || 'fusion-monthly-pass.vercel.app';
+    const protocol = req.headers.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
+    const baseUrl = process.env.BASE_URL || `${protocol}://${host}`;
     
     const publicUrl = `${baseUrl}/p/${updatedPass.id}`;
     
@@ -51,8 +52,8 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ success: true, pass: updatedPass });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error approving pass:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: error?.message || 'Internal Server Error' }, { status: 500 });
   }
 }
