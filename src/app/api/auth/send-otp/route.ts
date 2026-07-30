@@ -67,6 +67,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, message: 'OTP sent successfully' });
   } catch (error: any) {
     console.error('Error in send-otp:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: `Server Error: ${error?.message || 'Unknown'}` }, { status: 500 });
   }
 }

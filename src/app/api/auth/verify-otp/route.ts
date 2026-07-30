@@ -70,6 +70,6 @@ export async function POST(req: Request) {
     });
   } catch (error: any) {
     console.error('Error in verify-otp:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: `Server Error: ${error?.message || 'Unknown'}` }, { status: 500 });
   }
 }
