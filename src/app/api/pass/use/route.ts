@@ -92,15 +92,15 @@ export async function POST(req: Request) {
 
     // 2. If it's the last use, ALSO send the Renewal Prompt Email
     if (remainingUses === 0) {
-      const baseUrl = process.env.BASE_URL;
-      if (!baseUrl) throw new Error('FATAL: BASE_URL environment variable is missing.');
-      const publicUrl = `${baseUrl}/p/${pass.id}`;
-      
-      const { sendRenewalPromptEmail } = await import('@/lib/email');
       try {
+        const requestUrl = new URL(req.url);
+        const baseUrl = process.env.BASE_URL || requestUrl.origin;
+        const publicUrl = `${baseUrl}/p/${pass.id}`;
+        
+        const { sendRenewalPromptEmail } = await import('@/lib/email');
         await sendRenewalPromptEmail(pass.email, pass.name, cinemaName, pass.id, publicUrl);
       } catch (err) {
-        console.error('Failed to send renewal prompt email:', err);
+        console.error('Failed to process renewal prompt email:', err);
       }
     }
 
