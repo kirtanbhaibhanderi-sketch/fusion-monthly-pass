@@ -30,6 +30,7 @@ export default function CashierPage() {
   const [cinemaId, setCinemaId] = useState('');
   const [auditData, setAuditData] = useState<any>(null);
   const [showDetailedAudit, setShowDetailedAudit] = useState(false);
+  const [portalTab, setPortalTab] = useState<'TOOLS' | 'AUDIT' | 'STAFF' | 'BRANDING'>('TOOLS');
   
   // Owner Settings
   const [settings, setSettings] = useState({
@@ -392,7 +393,86 @@ export default function CashierPage() {
       </div>
 
 
-      {(userRole === 'OWNER' || userRole === 'ADMIN') && stats && (
+      {/* TOP TAB NAVIGATION BAR */}
+      <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '2rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.75rem', overflowX: 'auto' }}>
+        <button 
+          onClick={() => setPortalTab('TOOLS')}
+          style={{
+            padding: '0.75rem 1.25rem',
+            borderRadius: '12px',
+            background: portalTab === 'TOOLS' ? 'rgba(251, 191, 36, 0.15)' : 'transparent',
+            color: portalTab === 'TOOLS' ? '#fbbf24' : '#94a3b8',
+            border: portalTab === 'TOOLS' ? '1px solid rgba(251, 191, 36, 0.4)' : '1px solid transparent',
+            fontWeight: 'bold',
+            fontSize: '0.95rem',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+            transition: 'all 0.2s'
+          }}
+        >
+          🎫 Pass Issue & Scanner
+        </button>
+
+        <button 
+          onClick={() => setPortalTab('AUDIT')}
+          style={{
+            padding: '0.75rem 1.25rem',
+            borderRadius: '12px',
+            background: portalTab === 'AUDIT' ? 'rgba(251, 191, 36, 0.15)' : 'transparent',
+            color: portalTab === 'AUDIT' ? '#fbbf24' : '#94a3b8',
+            border: portalTab === 'AUDIT' ? '1px solid rgba(251, 191, 36, 0.4)' : '1px solid transparent',
+            fontWeight: 'bold',
+            fontSize: '0.95rem',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+            transition: 'all 0.2s'
+          }}
+        >
+          📊 Daily Shift Audit & Ledger
+        </button>
+
+        {(userRole === 'OWNER' || userRole === 'ADMIN') && (
+          <>
+            <button 
+              onClick={() => setPortalTab('STAFF')}
+              style={{
+                padding: '0.75rem 1.25rem',
+                borderRadius: '12px',
+                background: portalTab === 'STAFF' ? 'rgba(251, 191, 36, 0.15)' : 'transparent',
+                color: portalTab === 'STAFF' ? '#fbbf24' : '#94a3b8',
+                border: portalTab === 'STAFF' ? '1px solid rgba(251, 191, 36, 0.4)' : '1px solid transparent',
+                fontWeight: 'bold',
+                fontSize: '0.95rem',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                transition: 'all 0.2s'
+              }}
+            >
+              👥 Staff Directory
+            </button>
+
+            <button 
+              onClick={() => setPortalTab('BRANDING')}
+              style={{
+                padding: '0.75rem 1.25rem',
+                borderRadius: '12px',
+                background: portalTab === 'BRANDING' ? 'rgba(251, 191, 36, 0.15)' : 'transparent',
+                color: portalTab === 'BRANDING' ? '#fbbf24' : '#94a3b8',
+                border: portalTab === 'BRANDING' ? '1px solid rgba(251, 191, 36, 0.4)' : '1px solid transparent',
+                fontWeight: 'bold',
+                fontSize: '0.95rem',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                transition: 'all 0.2s'
+              }}
+            >
+              🎨 Cinema Branding & Theme
+            </button>
+          </>
+        )}
+      </div>
+
+      {(userRole === 'OWNER' || userRole === 'ADMIN') && stats && portalTab === 'TOOLS' && (
         <div className="portal-card animate-fade-in mb-4">
           <h3 className="mb-3" style={{ fontSize: '1.25rem', fontWeight: '600', color: '#e5e7eb' }}>Detailed Analytics</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1.5rem', marginBottom: '1rem' }}>
@@ -420,8 +500,8 @@ export default function CashierPage() {
         </div>
       )}
 
-      {/* TODAY'S END-OF-DAY AUDIT & CASHIER LEDGER */}
-      {auditData && auditData.audit && (
+      {/* TODAY'S END-OF-DAY AUDIT & CASHIER LEDGER (DEDICATED TAB) */}
+      {portalTab === 'AUDIT' && auditData && auditData.audit && (
         <div className="portal-card animate-fade-in mb-4" style={{ border: '1px solid rgba(251, 191, 36, 0.2)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
             <div>
@@ -653,7 +733,7 @@ export default function CashierPage() {
         </div>
       )}
 
-      {(userRole === 'OWNER' || userRole === 'ADMIN') && (
+      {(userRole === 'OWNER' || userRole === 'ADMIN') && portalTab === 'BRANDING' && (
         <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem' }}>
           <h2 style={{ marginBottom: '1.5rem' }}>My Cinema Branding & Theme</h2>
           <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>Customize your specific cinema&apos;s landing page and pass price.</p>
@@ -801,7 +881,7 @@ export default function CashierPage() {
         </div>
       )}
 
-      {(userRole === 'CASHIER' || showCashierTools) && (
+      {(userRole === 'CASHIER' || showCashierTools) && portalTab === 'TOOLS' && (
         <div style={{ borderTop: (userRole === 'OWNER' || userRole === 'ADMIN') ? '1px solid rgba(255,255,255,0.1)' : 'none', paddingTop: (userRole === 'OWNER' || userRole === 'ADMIN') ? '2rem' : '0' }}>
           {(userRole === 'OWNER' || userRole === 'ADMIN') && <h2 style={{ marginBottom: '1.5rem', color: '#9ca3af' }}>Cashier Tools (Manual Generation)</h2>}
           {showScanner ? (
@@ -1094,7 +1174,7 @@ export default function CashierPage() {
         </div>
       )}
 
-      {(userRole === 'OWNER' || userRole === 'ADMIN') && (
+      {(userRole === 'OWNER' || userRole === 'ADMIN') && portalTab === 'STAFF' && (
         <div className="portal-card animate-fade-in" style={{ marginBottom: '2rem' }}>
           <h2 style={{ marginBottom: '1.5rem' }}>Staff Directory</h2>
           <p style={{ color: '#9ca3af', marginBottom: '1.5rem', fontSize: '0.9rem' }}>Create and manage Cashier logins for your cinema.</p>
