@@ -144,6 +144,9 @@ export async function POST(req: Request) {
       await prisma.transactionHistory.create({
         data: {
           passId: id,
+          customerName: name,
+          customerPhone: phone,
+          customerEmail: email,
           type: 'NEW_PASS',
           amount: pass.pricePaid,
           paymentMethod: finalPaymentMethod,

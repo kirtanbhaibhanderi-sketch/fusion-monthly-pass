@@ -64,7 +64,10 @@ model Pass {
 
 model TransactionHistory {
   id                String   @id @default(uuid())
-  passId            String
+  passId            String?
+  customerName      String?
+  customerPhone     String?
+  customerEmail     String?
   type              String   // e.g. "NEW_PASS", "RENEWAL"
   amount            Float
   paymentMethod     String?  @default("UPI_SOUNDBOX")
@@ -73,8 +76,8 @@ model TransactionHistory {
   razorpayOrderId   String
   razorpayPaymentId String?
   createdAt         DateTime @default(now())
-  pass              Pass     @relation(fields: [passId], references: [id], onDelete: Cascade)
-  cashier           User?    @relation("CashierTransactions", fields: [cashierId], references: [id])
+  pass              Pass?    @relation(fields: [passId], references: [id], onDelete: SetNull)
+  cashier           User?    @relation("CashierTransactions", fields: [cashierId], references: [id], onDelete: SetNull)
 }
 
 model UsageLog {

@@ -78,6 +78,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         transactions: {
           create: {
             type: 'RENEWAL',
+            customerName: existingPass.name,
+            customerPhone: existingPass.phone,
+            customerEmail: existingPass.email,
             amount: pricePaid !== undefined ? Number(pricePaid) : existingPass.pricePaid,
             cashierId: session ? session.userId : null,
             cashierName: session ? session.username : null,

@@ -877,14 +877,14 @@ export default function AdminDashboard() {
                             methodBadge = <span style={{ background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>💳 Online</span>;
                           }
 
-                          const cashierName = tx.cashier?.username || tx.pass?.cashier?.username || 'Online / Self';
+                          const cashierName = tx.cashierName || tx.cashier?.username || tx.pass?.cashier?.username || 'Online / Self';
 
                           return (
                             <tr key={tx.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', color: '#f8fafc', fontSize: '0.9rem' }}>
                               <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{new Date(tx.createdAt).toLocaleString()}</td>
                               <td style={{ padding: '1rem 0' }}>
-                                <div style={{ fontWeight: '500' }}>{tx.pass?.name || 'Unknown'}</div>
-                                <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{tx.pass?.email || ''}</div>
+                                <div style={{ fontWeight: '500' }}>{tx.customerName || tx.pass?.name || 'Deleted Pass Holder'}</div>
+                                <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{tx.customerEmail || tx.pass?.email || ''}</div>
                               </td>
                               <td style={{ padding: '1rem 0', color: '#fbbf24', fontWeight: '600' }}>
                                 👤 {cashierName}
