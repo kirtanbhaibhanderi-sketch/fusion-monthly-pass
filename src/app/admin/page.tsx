@@ -924,47 +924,67 @@ export default function AdminDashboard() {
           {activeTab === 'MOVIES' && (
             <div className="animate-fade-in flex-col" style={{ gap: '2rem' }}>
               <div className="admin-glass-panel">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-                  <div style={{ background: 'rgba(251, 191, 36, 0.2)', padding: '0.75rem', borderRadius: '12px' }}>
-                    <span style={{ fontSize: '1.5rem' }}>🎬</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                    <div style={{ background: 'rgba(251, 191, 36, 0.2)', padding: '0.75rem', borderRadius: '12px' }}>
+                      <span style={{ fontSize: '1.5rem' }}>🎬</span>
+                    </div>
+                    <div>
+                      <h2 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#f8fafc', margin: 0 }}>Movies Playing Now & Greetings</h2>
+                      <p style={{ color: '#94a3b8', margin: 0 }}>Set custom welcome messages per movie, or use title <strong>&quot;default&quot;</strong> for all other movies. Variables: <code>{"{{NAME}}"}</code>, <code>{"{{MOVIE}}"}</code>.</p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#f8fafc', margin: 0 }}>Movies Playing Now</h2>
-                    <p style={{ color: '#94a3b8', margin: 0 }}>Set custom welcome messages for the digital pass scanner based on the movie.</p>
-                  </div>
+                  <button 
+                    type="button" 
+                    onClick={() => setNewMovie({ movieName: 'default', message: 'Welcome to {{MOVIE}}, {{NAME}}! We hope you have a fantastic cinema experience.' })}
+                    className="portal-btn portal-btn-secondary"
+                    style={{ fontSize: '0.85rem', padding: '0.5rem 1rem' }}
+                  >
+                    ⭐ Set Default Greeting
+                  </button>
                 </div>
 
                 <form onSubmit={handleSaveMovie} style={{ display: 'grid', gridTemplateColumns: '1fr 2fr auto', gap: '1rem', alignItems: 'end', background: 'rgba(15, 23, 42, 0.6)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
                   <div className="input-group">
                     <label style={{ color: '#cbd5e1', fontSize: '0.9rem', marginBottom: '0.5rem', display: 'block' }}>Movie Title</label>
-                    <input type="text" placeholder="e.g. Inception" value={newMovie.movieName} onChange={e => setNewMovie({...newMovie, movieName: e.target.value})} className="modern-input" required />
+                    <input type="text" placeholder="e.g. Inception or default" value={newMovie.movieName} onChange={e => setNewMovie({...newMovie, movieName: e.target.value})} className="modern-input" required />
                   </div>
                   <div className="input-group">
                     <label style={{ color: '#cbd5e1', fontSize: '0.9rem', marginBottom: '0.5rem', display: 'block' }}>Custom Welcome Message</label>
-                    <input type="text" placeholder="e.g. Enjoy the dream within a dream!" value={newMovie.message} onChange={e => setNewMovie({...newMovie, message: e.target.value})} className="modern-input" required />
+                    <input type="text" placeholder="e.g. Welcome to {{MOVIE}}, {{NAME}}!" value={newMovie.message} onChange={e => setNewMovie({...newMovie, message: e.target.value})} className="modern-input" required />
                   </div>
                   <button type="submit" disabled={loading} className="portal-btn portal-btn-primary" style={{ padding: '0.85rem 1.5rem', borderRadius: '8px', height: 'fit-content' }}>
-                    {loading ? 'Saving...' : 'Add Movie'}
+                    {loading ? 'Saving...' : 'Save Greeting'}
                   </button>
                 </form>
 
                 <div style={{ marginTop: '2rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                   {movies.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '3rem', background: 'rgba(255,255,255,0.02)', borderRadius: '16px' }}>
-                      <p style={{ color: '#94a3b8', margin: 0 }}>No movies added yet. Add your first movie above!</p>
+                      <p style={{ color: '#94a3b8', margin: 0 }}>No movies added yet. Add your first movie or default greeting above!</p>
                     </div>
                   ) : (
-                    movies.map(movie => (
-                      <div key={movie.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(15, 23, 42, 0.4)', padding: '1.25rem 1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                        <div>
-                          <h4 style={{ color: '#f8fafc', fontSize: '1.1rem', margin: '0 0 0.25rem 0', fontWeight: '600' }}>{movie.movieName}</h4>
-                          <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.9rem' }}>&quot;{movie.message}&quot;</p>
+                    movies.map(movie => {
+                      const isDefault = movie.movieName.toLowerCase().trim() === 'default';
+                      return (
+                        <div key={movie.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: isDefault ? 'rgba(251, 191, 36, 0.08)' : 'rgba(15, 23, 42, 0.4)', padding: '1.25rem 1.5rem', borderRadius: '12px', border: isDefault ? '1px solid rgba(251, 191, 36, 0.3)' : '1px solid rgba(255,255,255,0.05)' }}>
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.25rem' }}>
+                              <h4 style={{ color: '#f8fafc', fontSize: '1.1rem', margin: 0, fontWeight: '600' }}>{movie.movieName}</h4>
+                              {isDefault && (
+                                <span style={{ fontSize: '0.7rem', fontWeight: 'bold', background: '#fbbf24', color: '#000', padding: '2px 8px', borderRadius: '999px', letterSpacing: '1px' }}>
+                                  ⭐ DEFAULT FALLBACK GREETING
+                                </span>
+                              )}
+                            </div>
+                            <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.9rem' }}>&quot;{movie.message}&quot;</p>
+                          </div>
+                          <button onClick={() => handleDeleteMovie(movie.id)} className="portal-btn portal-btn-danger" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
+                            Delete
+                          </button>
                         </div>
-                        <button onClick={() => handleDeleteMovie(movie.id)} className="portal-btn portal-btn-danger" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
-                          Delete
-                        </button>
-                      </div>
-                    ))
+                      );
+                    })
                   )}
                 </div>
               </div>

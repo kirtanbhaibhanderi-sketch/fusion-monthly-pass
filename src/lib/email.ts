@@ -113,7 +113,7 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
   }).format(new Date());
 
   // Template engine: Fetch from database
-  let templateStr = "Enjoy your movie!";
+  let templateStr = "Welcome to {{MOVIE}}, {{NAME}}! We hope you have a fantastic cinema experience.";
   try {
     const greeting = await prisma.movieGreeting.findFirst({
       where: { 
