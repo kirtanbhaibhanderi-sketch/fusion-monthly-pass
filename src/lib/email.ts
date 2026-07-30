@@ -20,8 +20,6 @@ const getTransporter = () => {
 };
 
 export async function sendDigitalPassEmail(email: string, name: string, publicUrl: string, qrCodeUrl: string, expiresAt: Date, cinemaName: string) {
-  const transporter = getTransporter();
-
   const formattedDate = new Intl.DateTimeFormat('en-IN', {
     dateStyle: 'long',
     timeStyle: 'short'
@@ -60,6 +58,7 @@ export async function sendDigitalPassEmail(email: string, name: string, publicUr
   `;
 
   try {
+    const transporter = getTransporter();
     const info = await transporter.sendMail({
       from: `"${cinemaName} VIP" <${process.env.SMTP_EMAIL!.trim()}>`,
       to: email,
@@ -75,8 +74,6 @@ export async function sendDigitalPassEmail(email: string, name: string, publicUr
 }
 
 export async function sendOtpEmail(email: string, otp: string, cinemaName: string) {
-  const transporter = getTransporter();
-
   const htmlContent = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
       <div style="background-color: #111827; padding: 2rem; text-align: center;">
@@ -94,6 +91,7 @@ export async function sendOtpEmail(email: string, otp: string, cinemaName: strin
   `;
 
   try {
+    const transporter = getTransporter();
     await transporter.sendMail({
       from: `"${cinemaName}" <${process.env.SMTP_EMAIL!.trim()}>`,
       to: email,
@@ -108,8 +106,6 @@ export async function sendOtpEmail(email: string, otp: string, cinemaName: strin
 }
 
 export async function sendPassUsageEmail(email: string, name: string, cinemaName: string, movieName: string) {
-  const transporter = getTransporter();
-
   const formattedTime = new Intl.DateTimeFormat('en-IN', {
     dateStyle: 'long',
     timeStyle: 'short',
@@ -172,6 +168,7 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
   `;
 
   try {
+    const transporter = getTransporter();
     await transporter.sendMail({
       from: `"${cinemaName}" <${process.env.SMTP_EMAIL!.trim()}>`,
       to: email,
@@ -186,8 +183,6 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
 }
 
 export async function sendRenewalPromptEmail(email: string, name: string, cinemaName: string, passId: string, publicUrl: string) {
-  const transporter = getTransporter();
-
   const renewUrl = publicUrl;
 
   const htmlContent = `
@@ -220,6 +215,7 @@ export async function sendRenewalPromptEmail(email: string, name: string, cinema
   `;
 
   try {
+    const transporter = getTransporter();
     await transporter.sendMail({
       from: `"${cinemaName}" <${process.env.SMTP_EMAIL!.trim()}>`,
       to: email,
