@@ -40,6 +40,35 @@ export async function POST(req: Request) {
   }
 }
 
+export async function PUT(req: Request) {
+  try {
+    const session = await getSession();
+    if (!session || (session.role !== 'ADMIN' && session.role !== 'OWNER')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id, name } = await req.json();
+
+    if (!id || !name || !name.trim()) {
+      return NextResponse.json({ error: 'Cinema ID and name are required' }, { status: 400 });
+    }
+
+    if (session.role === 'OWNER' && session.cinemaId !== id) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    const updatedCinema = await prisma.cinema.update({
+      where: { id },
+      data: { name: name.trim() }
+    });
+
+    return NextResponse.json({ success: true, cinema: updatedCinema });
+  } catch (error) {
+    console.error('Error renaming cinema:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}
+
 export async function DELETE(req: Request) {
   try {
     const session = await getSession();

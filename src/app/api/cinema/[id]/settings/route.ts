@@ -28,20 +28,22 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ error: 'Forbidden. You can only edit your own cinema.' }, { status: 403 });
     }
 
-    const { name, price, currency, whatsappNumber, upiId, address, googleMapsUrl, supportEmail } = await req.json();
+    const { name, price, currency, whatsappNumber, upiId, address, googleMapsUrl, supportEmail, customBannerUrl, customLogoUrl } = await req.json();
 
     const dataToUpdate: any = {
-      price: price !== undefined ? parseFloat(price) : null,
+      price: price !== undefined && price !== null ? parseFloat(price) : null,
       currency: currency || null,
       whatsappNumber: whatsappNumber || null,
       upiId: upiId || null,
       address: address || null,
       googleMapsUrl: googleMapsUrl || null,
       supportEmail: supportEmail || null,
+      customBannerUrl: customBannerUrl || null,
+      customLogoUrl: customLogoUrl || null,
     };
 
-    if (name) {
-      dataToUpdate.name = name;
+    if (name && name.trim()) {
+      dataToUpdate.name = name.trim();
     }
 
     const updatedCinema = await prisma.cinema.update({

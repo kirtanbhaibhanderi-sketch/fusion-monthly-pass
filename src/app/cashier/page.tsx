@@ -308,6 +308,16 @@ export default function CashierPage() {
       const data = await res.json();
       if (res.ok) {
         setSettingsSuccess('Cinema settings updated successfully!');
+        if (data.cinema) {
+          setSettings(prev => ({
+            ...prev,
+            name: data.cinema.name || prev.name,
+            price: data.cinema.price !== null && data.cinema.price !== undefined ? data.cinema.price : prev.price,
+            currency: data.cinema.currency || prev.currency,
+            customBannerUrl: data.cinema.customBannerUrl || '',
+            customLogoUrl: data.cinema.customLogoUrl || '',
+          }));
+        }
       } else {
         setSettingsError(data.error || 'Failed to update settings');
       }

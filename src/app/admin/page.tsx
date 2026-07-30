@@ -384,6 +384,35 @@ export default function AdminDashboard() {
     setLoading(false);
   };
 
+  const [editingCinemaId, setEditingCinemaId] = useState<string | null>(null);
+  const [editingCinemaName, setEditingCinemaName] = useState('');
+
+  const handleRenameCinema = async (id: string) => {
+    if (!editingCinemaName.trim()) return;
+    setLoading(true);
+    setSuccess('');
+    setError('');
+    try {
+      const res = await fetch('/api/admin/cinemas', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, name: editingCinemaName.trim() })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setCinemas(cinemas.map(c => c.id === id ? { ...c, name: data.cinema.name } : c));
+        setEditingCinemaId(null);
+        setEditingCinemaName('');
+        setSuccess('Cinema name updated successfully!');
+      } else {
+        setError(data.error || 'Failed to update cinema name');
+      }
+    } catch {
+      setError('Connection error');
+    }
+    setLoading(false);
+  };
+
   const handleAddCinema = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCinemaName) {
@@ -1012,7 +1041,32 @@ export default function AdminDashboard() {
                     ) : (
                       cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).map(cinema => (
                         <div key={cinema.id} style={{ padding: '1.5rem', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                          <div style={{ fontSize: '1.1rem', fontWeight: '600', color: '#f8fafc' }}>{cinema.name}</div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                            {editingCinemaId === cinema.id ? (
+                              <div style={{ display: 'flex', gap: '0.5rem', flex: 1, maxWidth: '500px' }}>
+                                <input 
+                                  type="text" 
+                                  value={editingCinemaName} 
+                                  onChange={e => setEditingCinemaName(e.target.value)} 
+                                  className="ux-input" 
+                                  style={{ flex: 1, padding: '0.5rem 1rem', borderRadius: '8px', background: 'rgba(0,0,0,0.4)', color: 'white', border: '1px solid #fbbf24' }} 
+                                />
+                                <button className="portal-btn portal-btn-success" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }} onClick={() => handleRenameCinema(cinema.id)}>Save</button>
+                                <button className="portal-btn portal-btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }} onClick={() => setEditingCinemaId(null)}>Cancel</button>
+                              </div>
+                            ) : (
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#f8fafc' }}>{cinema.name}</div>
+                                <button 
+                                  className="portal-btn portal-btn-secondary" 
+                                  style={{ padding: '0.3rem 0.75rem', fontSize: '0.75rem' }} 
+                                  onClick={() => { setEditingCinemaId(cinema.id); setEditingCinemaName(cinema.name); }}
+                                >
+                                  ✏️ Rename
+                                </button>
+                              </div>
+                            )}
+                          </div>
                           <div style={{ display: 'flex', gap: '0.5rem' }}>
                             <button className="portal-btn portal-btn-secondary" style={{ flex: 1, padding: '0.75rem', fontSize: '0.8rem', background: 'rgba(255,255,255,0.05)' }} onClick={() => handleCopyLink(cinema.id)}>
                               📋 Copy Checkout Link
