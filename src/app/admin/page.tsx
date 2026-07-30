@@ -175,18 +175,30 @@ export default function AdminDashboard() {
   };
 
   const handleDeleteMovie = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this movie?')) return;
+    if (!window.confirm('Are you sure you want to delete this movie greeting?')) return;
+    setLoading(true);
+    setError('');
+    setSuccess('');
     try {
-      const res = await fetch(`/api/admin/movies/${id}`, { method: 'DELETE' });
+      let res = await fetch(`/api/admin/movies/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        res = await fetch('/api/admin/movies', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        });
+      }
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        setMovies(prev => prev.filter(m => m.id !== id));
-        setSuccess('Movie deleted!');
+        setMovies(prev => prev.filter(m => m.id !== id && m.movieName !== id));
+        setSuccess('Movie deleted successfully!');
       } else {
-        setError('Failed to delete movie');
+        setError(data.error || 'Failed to delete movie greeting');
       }
     } catch (err) {
       setError('Connection error while deleting movie.');
     }
+    setLoading(false);
   };
 
   const handleSearch = async (e: React.FormEvent) => {

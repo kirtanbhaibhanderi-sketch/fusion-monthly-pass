@@ -47,3 +47,34 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    const session = await getSession();
+    if (!session || (session.role !== 'ADMIN' && session.role !== 'OWNER')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const { id, movieName } = body;
+    const target = id || movieName;
+
+    if (!target) {
+      return NextResponse.json({ error: 'Movie ID or name is required' }, { status: 400 });
+    }
+
+    await prisma.movieGreeting.deleteMany({
+      where: {
+        OR: [
+          { id: target },
+          { movieName: target }
+        ]
+      }
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    console.error('Error deleting movie:', error);
+    return NextResponse.json({ error: error?.message || 'Internal Server Error' }, { status: 500 });
+  }
+}
