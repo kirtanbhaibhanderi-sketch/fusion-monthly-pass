@@ -1,11 +1,17 @@
 export async function GET() { 
   return Response.json({ 
-    hasSmtpEmail: !!process.env.SMTP_EMAIL, 
-    hasSmtpPass: !!process.env.SMTP_PASSWORD, 
-    emailTrimmed: (process.env.SMTP_EMAIL || '').trim(), 
-    hasRazorpayKey: !!process.env.RAZORPAY_KEY_ID,
-    hasRazorpaySecret: !!process.env.RAZORPAY_KEY_SECRET,
-    hasWebhookSecret: !!process.env.RAZORPAY_WEBHOOK_SECRET,
-    hasDatabaseUrl: !!process.env.DATABASE_URL
+    smtp: {
+      hasHost: !!process.env.SMTP_HOST,
+      hostValue: process.env.SMTP_HOST || 'NOT SET',
+      hasPort: !!process.env.SMTP_PORT,
+      portValue: process.env.SMTP_PORT || 'NOT SET',
+      hasEmail: !!process.env.SMTP_EMAIL,
+      emailPreview: process.env.SMTP_EMAIL ? process.env.SMTP_EMAIL.substring(0, 5) + '...' : 'NOT SET',
+      hasPassword: !!process.env.SMTP_PASSWORD,
+    },
+    other: {
+      hasRazorpayKey: !!process.env.RAZORPAY_KEY_ID,
+      hasDatabaseUrl: !!process.env.DATABASE_URL,
+    }
   }); 
 }
