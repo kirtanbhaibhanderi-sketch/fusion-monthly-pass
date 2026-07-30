@@ -102,12 +102,25 @@ export async function POST(req: Request) {
     const validityDays = sysSettings?.passValidityDays ?? 30;
     expiresAt.setDate(expiresAt.getDate() + validityDays);
 
-    // Fetch the system settings just to be safe if pricePaid isn't sent properly
-    const settings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
+    // Fetch Cinema or Global Settings for fallback price
+    let targetPrice = 449;
+    if (finalCinemaId) {
+      const cinema = await prisma.cinema.findUnique({ where: { id: finalCinemaId }, select: { price: true } });
+      if (cinema && cinema.price !== null && cinema.price !== undefined) {
+        targetPrice = cinema.price;
+      }
+    } else {
+      const sysSettings = await prisma.systemSettings.findUnique({ where: { id: 'global' } });
+      if (sysSettings && sysSettings.price !== null && sysSettings.price !== undefined) {
+        targetPrice = sysSettings.price;
+      }
+    }
+
+    const calculatedPricePaid = paymentMethod === 'COMPLIMENTARY' ? 0 : (pricePaid !== undefined && pricePaid !== null ? Number(pricePaid) : targetPrice);
 
     // Determine the totalLimit
     let assignedLimit = 4;
-    if (isCashier && Number(pricePaid) === 0 && customLimit) {
+    if (isCashier && calculatedPricePaid === 0 && customLimit) {
       assignedLimit = Number(customLimit);
     }
 
@@ -128,7 +141,7 @@ export async function POST(req: Request) {
         totalLimit: assignedLimit,
         usesLeft: assignedLimit,
         isPaid: isPendingRequest ? false : true, // Set to false if pending
-        pricePaid: pricePaid !== undefined && pricePaid !== null ? Number(pricePaid) : (settings?.price || 449),
+        pricePaid: calculatedPricePaid,
         paymentMethod: finalPaymentMethod,
         cashierId: session ? session.userId : null,
         cashierName: cashierUsername,
@@ -148,7 +161,7 @@ export async function POST(req: Request) {
           customerPhone: phone,
           customerEmail: email,
           type: 'NEW_PASS',
-          amount: pass.pricePaid,
+          amount: calculatedPricePaid,
           paymentMethod: finalPaymentMethod,
           cashierId: session ? session.userId : null,
           cashierName: cashierUsername,

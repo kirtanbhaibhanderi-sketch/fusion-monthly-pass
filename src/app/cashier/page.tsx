@@ -72,30 +72,31 @@ export default function CashierPage() {
           setCinemaId(data.cinemaId);
           // Auto-open cashier tools for ADMIN so they see scanner/generator immediately
           if (data.role === 'ADMIN') setShowCashierTools(true);
+          // Fetch Cinema Settings for all logged in roles (Cashier, Owner, Admin)
+          if (data.cinemaId) {
+            fetch(`/api/cinema/${data.cinemaId}/settings?t=${Date.now()}`)
+              .then(r => r.json())
+              .then(sData => {
+                if (sData.success) {
+                  setSettings({
+                    name: sData.cinema.name || 'Fusion Cinemas',
+                    price: sData.cinema.price !== undefined && sData.cinema.price !== null ? sData.cinema.price : 449,
+                    currency: sData.cinema.currency || 'INR',
+                    customBannerUrl: sData.cinema.customBannerUrl || '',
+                    customLogoUrl: sData.cinema.customLogoUrl || '',
+                    themeColor: sData.cinema.themeColor || '#fbbf24',
+                    themeStyle: sData.cinema.themeStyle || 'DARK',
+                    whatsappNumber: sData.cinema.whatsappNumber || '',
+                    upiId: sData.cinema.upiId || '',
+                    address: sData.cinema.address || '',
+                    googleMapsUrl: sData.cinema.googleMapsUrl || '',
+                    supportEmail: sData.cinema.supportEmail || ''
+                  });
+                }
+              });
+          }
+
           if ((data.role === 'OWNER' && data.cinemaId) || data.role === 'ADMIN') {
-            // Fetch Settings
-            if (data.cinemaId) {
-              fetch(`/api/cinema/${data.cinemaId}/settings?t=${Date.now()}`)
-                .then(r => r.json())
-                .then(sData => {
-                  if (sData.success) {
-                    setSettings({
-                      name: sData.cinema.name || 'Fusion Cinemas',
-                      price: sData.cinema.price || 449,
-                      currency: sData.cinema.currency || 'INR',
-                      customBannerUrl: sData.cinema.customBannerUrl || '',
-                      customLogoUrl: sData.cinema.customLogoUrl || '',
-                      themeColor: sData.cinema.themeColor || '#fbbf24',
-                      themeStyle: sData.cinema.themeStyle || 'DARK',
-                      whatsappNumber: sData.cinema.whatsappNumber || '',
-                      upiId: sData.cinema.upiId || '',
-                      address: sData.cinema.address || '',
-                      googleMapsUrl: sData.cinema.googleMapsUrl || '',
-                      supportEmail: sData.cinema.supportEmail || ''
-                    });
-                  }
-                });
-            }
 
             // Fetch Analytics
             fetch(`/api/admin/stats?t=${Date.now()}`)
