@@ -46,12 +46,14 @@ export default function AdminDashboard() {
     address: '',
     googleMapsUrl: '',
     supportEmail: '',
+    supportEmail2: '',
     themeColor: '#fbbf24',
     themeStyle: 'DARK',
     cinemaName: '',
     passValidityDays: 30,
     supportMessage: '',
     supportPhone: '',
+    supportPhone2: '',
     supportAddress: ''
   });
 
@@ -93,6 +95,8 @@ export default function AdminDashboard() {
                    address: cinemaSettingsData.cinema.address || '',
                    googleMapsUrl: cinemaSettingsData.cinema.googleMapsUrl || '',
                    supportEmail: cinemaSettingsData.cinema.supportEmail || '',
+                   supportEmail2: cinemaSettingsData.cinema.supportEmail2 || '',
+                   supportPhone2: cinemaSettingsData.cinema.supportPhone2 || '',
                    themeColor: cinemaSettingsData.cinema.themeColor || '#fbbf24',
                    themeStyle: cinemaSettingsData.cinema.themeStyle || 'DARK',
                    upiId: cinemaSettingsData.cinema.upiId || prev.upiId,
@@ -123,8 +127,10 @@ export default function AdminDashboard() {
           passValidityDays: settingsData.passValidityDays || 30,
           supportMessage: settingsData.supportMessage || '',
           supportPhone: settingsData.supportPhone || '',
+          supportPhone2: settingsData.supportPhone2 || '',
           supportAddress: settingsData.supportAddress || '',
           supportEmail: settingsData.supportEmail || '',
+          supportEmail2: settingsData.supportEmail2 || '',
         }));
 
         const moviesRes = await fetch('/api/admin/movies');
@@ -450,6 +456,8 @@ export default function AdminDashboard() {
             address: settings.address,
             googleMapsUrl: settings.googleMapsUrl,
             supportEmail: settings.supportEmail,
+            supportEmail2: settings.supportEmail2,
+            supportPhone2: settings.supportPhone2,
             themeColor: settings.themeColor,
             themeStyle: settings.themeStyle,
             upiId: settings.upiId,
@@ -478,8 +486,10 @@ export default function AdminDashboard() {
             passValidityDays: settings.passValidityDays,
             supportMessage: settings.supportMessage,
             supportPhone: settings.supportPhone,
+            supportPhone2: settings.supportPhone2,
             supportAddress: settings.supportAddress,
             supportEmail: settings.supportEmail,
+            supportEmail2: settings.supportEmail2,
             address: settings.address,
             googleMapsUrl: settings.googleMapsUrl,
             themeColor: settings.themeColor,
@@ -1589,13 +1599,23 @@ export default function AdminDashboard() {
                       </div>
                       
                       <div className="admin-form-group">
-                        <label className="admin-label">Support Email</label>
-                        <input type="email" className="admin-input" value={settings.supportEmail} onChange={(e) => setSettings({...settings, supportEmail: e.target.value})} placeholder="support@..." />
+                        <label className="admin-label">Primary Support Email</label>
+                        <input type="email" className="admin-input" value={settings.supportEmail} onChange={(e) => setSettings({...settings, supportEmail: e.target.value})} placeholder="support@fusioncinemas.com" />
                       </div>
 
                       <div className="admin-form-group">
-                        <label className="admin-label">Support Phone</label>
-                        <input type="text" className="admin-input" value={settings.supportPhone} onChange={(e) => setSettings({...settings, supportPhone: e.target.value})} placeholder="+91..." />
+                        <label className="admin-label">Secondary Support Email (Optional)</label>
+                        <input type="email" className="admin-input" value={settings.supportEmail2} onChange={(e) => setSettings({...settings, supportEmail2: e.target.value})} placeholder="info@fusioncinemas.com" />
+                      </div>
+
+                      <div className="admin-form-group">
+                        <label className="admin-label">Primary Support Phone</label>
+                        <input type="text" className="admin-input" value={settings.supportPhone} onChange={(e) => setSettings({...settings, supportPhone: e.target.value})} placeholder="+91 9876543210" />
+                      </div>
+
+                      <div className="admin-form-group">
+                        <label className="admin-label">Secondary Support Phone (Optional)</label>
+                        <input type="text" className="admin-input" value={settings.supportPhone2} onChange={(e) => setSettings({...settings, supportPhone2: e.target.value})} placeholder="+91 9876543211" />
                       </div>
 
                       <div className="admin-form-group">

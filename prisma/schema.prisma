@@ -17,8 +17,12 @@ model Cinema {
   whatsappNumber  String?
   address         String?
   supportEmail    String?
+  supportEmail2   String?
+  supportPhone2   String?
   upiId           String?
   googleMapsUrl   String?
+  customBannerUrl String?
+  customLogoUrl   String?
   passes          Pass[]
   users           User[]
 }
@@ -90,7 +94,7 @@ model UsageLog {
 }
 
 model SystemSettings {
-  id        String   @id @default("global")
+  id               String   @id @default("global")
   price            Float    @default(449)
   currency         String   @default("INR")
   upiId            String   @default("samparkpandya@okaxis")
@@ -98,7 +102,9 @@ model SystemSettings {
   passValidityDays Int      @default(30)
   supportMessage   String   @default("We're here to help. If you have any questions, please reach out to us.")
   supportEmail     String?
+  supportEmail2    String?
   supportPhone     String?
+  supportPhone2    String?
   supportAddress   String?
   updatedAt        DateTime @updatedAt
 }

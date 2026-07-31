@@ -21,8 +21,10 @@ export async function GET() {
       googleMapsUrl: defaultCinema?.googleMapsUrl || '',
       defaultCinemaId: defaultCinema?.id || null,
       supportEmail: defaultCinema?.supportEmail || settings?.supportEmail || '',
+      supportEmail2: defaultCinema?.supportEmail2 || settings?.supportEmail2 || '',
       supportMessage: settings?.supportMessage || '',
       supportPhone: settings?.supportPhone || '',
+      supportPhone2: defaultCinema?.supportPhone2 || settings?.supportPhone2 || '',
       supportAddress: settings?.supportAddress || '',
       passValidityDays: settings?.passValidityDays || 30
     });
@@ -42,7 +44,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { newPrice, newCurrency, newUpiId, whatsappNumber, cinemaName, address, supportEmail, googleMapsUrl, passValidityDays, supportMessage, supportPhone, supportAddress } = body;
+    const { newPrice, newCurrency, newUpiId, whatsappNumber, cinemaName, address, supportEmail, supportEmail2, googleMapsUrl, passValidityDays, supportMessage, supportPhone, supportPhone2, supportAddress } = body;
 
     const settings = await prisma.systemSettings.findUnique({
       where: { id: 'global' },
@@ -56,10 +58,12 @@ export async function POST(req: Request) {
         currency: newCurrency || settings!.currency,
         upiId: newUpiId || settings!.upiId,
         passValidityDays: passValidityDays !== undefined ? Number(passValidityDays) : settings!.passValidityDays,
-        supportMessage: supportMessage || settings!.supportMessage,
-        supportEmail: supportEmail || settings!.supportEmail,
-        supportPhone: supportPhone || settings!.supportPhone,
-        supportAddress: supportAddress || settings!.supportAddress,
+        supportMessage: supportMessage !== undefined ? supportMessage : settings!.supportMessage,
+        supportEmail: supportEmail !== undefined ? supportEmail : settings!.supportEmail,
+        supportEmail2: supportEmail2 !== undefined ? supportEmail2 : settings!.supportEmail2,
+        supportPhone: supportPhone !== undefined ? supportPhone : settings!.supportPhone,
+        supportPhone2: supportPhone2 !== undefined ? supportPhone2 : settings!.supportPhone2,
+        supportAddress: supportAddress !== undefined ? supportAddress : settings!.supportAddress,
       },
     });
 
@@ -73,6 +77,8 @@ export async function POST(req: Request) {
           name: cinemaName || defaultCinema.name,
           address: address !== undefined ? address : defaultCinema.address,
           supportEmail: supportEmail !== undefined ? supportEmail : defaultCinema.supportEmail,
+          supportEmail2: supportEmail2 !== undefined ? supportEmail2 : defaultCinema.supportEmail2,
+          supportPhone2: supportPhone2 !== undefined ? supportPhone2 : defaultCinema.supportPhone2,
           googleMapsUrl: googleMapsUrl !== undefined ? googleMapsUrl : defaultCinema.googleMapsUrl,
           price: newPrice !== undefined ? Number(newPrice) : defaultCinema.price,
           currency: newCurrency || defaultCinema.currency,
