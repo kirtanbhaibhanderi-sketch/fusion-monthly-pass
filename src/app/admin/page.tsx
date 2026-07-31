@@ -281,6 +281,60 @@ export default function AdminDashboard() {
     });
   };
 
+  const exportTodayScansPDF = async () => {
+    try {
+      setLoading(true);
+      const todayStr = new Date().toISOString().split('T')[0];
+      const todayScans = recentScans.filter(scan => {
+        const scanDate = new Date(scan.usedAt).toISOString().split('T')[0];
+        return scanDate === todayStr;
+      });
+
+      const listToExport = todayScans.length > 0 ? todayScans : recentScans;
+      if (listToExport.length === 0) {
+        alert("No scan records available for today.");
+        setLoading(false);
+        return;
+      }
+
+      const headers = ['Time', 'Customer Name', 'Location', 'Movie Scanned', 'Tickets Left'];
+      const rows = listToExport.map((scan: any) => {
+        const d = new Date(scan.usedAt);
+        const timeStr = !isNaN(d.getTime()) 
+          ? d.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true }) 
+          : 'N/A';
+
+        return [
+          timeStr,
+          scan.pass?.name || 'Unknown',
+          scan.pass?.cinema?.name || 'Online / Global',
+          scan.movieName || 'Movie Entry',
+          scan.pass?.usesLeft !== undefined ? scan.pass.usesLeft : 'N/A'
+        ];
+      });
+
+      const dateDisplay = new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+      generatePdfReport({
+        title: "Today's Admissions & Scan Log",
+        subtitle: `Total Scans Processed: ${listToExport.length}`,
+        dateStr: dateDisplay,
+        cinemaName: settings.cinemaName || 'Fusion Cinemas',
+        summaryCards: [
+          { label: "🎟️ Scans Today", value: listToExport.length, subtext: "Admissions Granted", color: "#10b981" },
+          { label: "📍 Active Location", value: settings.cinemaName || 'All Cinema Branches', color: "#fbbf24" }
+        ],
+        headers,
+        rows
+      });
+    } catch (err) {
+      console.error(err);
+      alert("Failed to generate PDF for today's scans.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Clear toasts after 4 seconds
   useEffect(() => {
     if (success || error) {
@@ -752,19 +806,26 @@ export default function AdminDashboard() {
               </p>
             </div>
             {activeTab === 'OVERVIEW' && (
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <button 
+                  onClick={exportTodayScansPDF} 
+                  className="portal-btn portal-btn-primary" 
+                  style={{ padding: '0.65rem 1.1rem', borderRadius: '8px', fontSize: '0.85rem' }}
+                >
+                  📄 Today&apos;s Scans (PDF)
+                </button>
+                <a href="/api/admin/export/today" download className="portal-btn portal-btn-secondary" style={{ padding: '0.65rem 1.1rem', borderRadius: '8px', fontSize: '0.85rem', textDecoration: 'none' }}>
+                  📊 Today&apos;s Scans (Excel)
+                </a>
                 <button 
                   onClick={exportAllPassesPDF} 
                   className="portal-btn portal-btn-secondary" 
-                  style={{ padding: '0.75rem 1.25rem', borderRadius: '8px', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.3)' }}
+                  style={{ padding: '0.65rem 1.1rem', borderRadius: '8px', fontSize: '0.85rem', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.3)' }}
                 >
-                  📄 Export PDF Report
+                  📄 All Passes (PDF)
                 </button>
-                <a href="/api/admin/export/today" download className="portal-btn portal-btn-primary" style={{ padding: '0.75rem 1.25rem', borderRadius: '8px', textDecoration: 'none', boxShadow: '0 4px 14px rgba(251, 191, 36, 0.4)' }}>
-                  📅 Today&apos;s Scans (Excel)
-                </a>
-                <a href="/api/admin/export" download className="portal-btn portal-btn-secondary" style={{ padding: '0.75rem 1.25rem', borderRadius: '8px', textDecoration: 'none' }}>
-                  ⬇️ All-Time Data (Excel)
+                <a href="/api/admin/export" download className="portal-btn portal-btn-secondary" style={{ padding: '0.65rem 1.1rem', borderRadius: '8px', fontSize: '0.85rem', textDecoration: 'none' }}>
+                  📊 All-Time Data (Excel)
                 </a>
               </div>
             )}
