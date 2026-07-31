@@ -43,16 +43,32 @@ export async function GET() {
     // Create CSV rows
     const rows = passes.map(pass => {
       const formattedPhone = pass.phone ? `="` + pass.phone.trim() + `"` : '""';
+      
+      const dobDate = pass.dob ? new Date(pass.dob) : null;
+      const dobStr = dobDate && !isNaN(dobDate.getTime()) 
+        ? `${String(dobDate.getDate()).padStart(2, '0')}/${String(dobDate.getMonth() + 1).padStart(2, '0')}/${dobDate.getFullYear()}`
+        : 'N/A';
+
+      const createdDate = pass.createdAt ? new Date(pass.createdAt) : null;
+      const createdStr = createdDate && !isNaN(createdDate.getTime()) 
+        ? `${String(createdDate.getDate()).padStart(2, '0')}/${String(createdDate.getMonth() + 1).padStart(2, '0')}/${createdDate.getFullYear()}`
+        : 'N/A';
+
+      const expiresDate = pass.expiresAt ? new Date(pass.expiresAt) : null;
+      const expiresStr = expiresDate && !isNaN(expiresDate.getTime()) 
+        ? `${String(expiresDate.getDate()).padStart(2, '0')}/${String(expiresDate.getMonth() + 1).padStart(2, '0')}/${expiresDate.getFullYear()}`
+        : 'N/A';
+
       return [
         pass.id,
         `"${pass.name.replace(/"/g, '""')}"`, // Escape quotes
         formattedPhone,
         `"${pass.email}"`,
-        `"${new Date(pass.dob).toLocaleDateString()}"`,
+        `"${dobStr}"`,
         `"${pass.cinema?.name || 'N/A'}"`,
         `"${pass.cashier?.username || 'Online Checkout'}"`,
-        `"${new Date(pass.createdAt).toLocaleString()}"`,
-        pass.expiresAt ? `"${new Date(pass.expiresAt).toLocaleDateString()}"` : '"N/A"',
+        `"${createdStr}"`,
+        `"${expiresStr}"`,
         pass.totalLimit,
         pass.usesLeft,
         `"${pass.isPaid ? 'Yes' : 'No'}"`,

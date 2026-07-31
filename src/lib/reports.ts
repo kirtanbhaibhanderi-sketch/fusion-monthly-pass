@@ -20,6 +20,36 @@ export interface PdfReportOptions {
 }
 
 /**
+ * Format any Date input into a 100% consistent DD/MM/YYYY string
+ */
+export function formatDateUniform(dateInput: any): string {
+  if (!dateInput) return 'N/A';
+  const d = new Date(dateInput);
+  if (isNaN(d.getTime())) return String(dateInput);
+  
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const year = d.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+
+/**
+ * Format any Date input into a 100% consistent DD/MM/YYYY, hh:mm AM/PM string
+ */
+export function formatDateTimeUniform(dateInput: any): string {
+  if (!dateInput) return 'N/A';
+  const d = new Date(dateInput);
+  if (isNaN(d.getTime())) return String(dateInput);
+  
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const year = d.getFullYear();
+  
+  const timeStr = d.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
+  return `${day}/${month}/${year}, ${timeStr}`;
+}
+
+/**
  * Format phone number or numerical string as Excel formula literal `="9876543210"`
  * to prevent Microsoft Excel/Google Sheets from converting numbers into scientific notation.
  */

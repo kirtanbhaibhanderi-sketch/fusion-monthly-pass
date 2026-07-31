@@ -165,9 +165,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
       ctx.font = '700 24px sans-serif';
       ctx.fillText('VALID THRU', 80, 580);
       
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '600 45px sans-serif';
-      const validText = expiresAt ? expiresAt.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'N/A';
+      const validText = expiresAt ? `${String(expiresAt.getDate()).padStart(2, '0')}/${String(expiresAt.getMonth() + 1).padStart(2, '0')}/${expiresAt.getFullYear()}` : 'N/A';
       ctx.fillText(validText, 80, 620);
 
       // Vertical Divider
@@ -558,7 +556,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                   <div className="passviewer-style-32">
                     <span className="passviewer-style-33">VALID THRU</span>
                     <span className="passviewer-style-34">
-                      {expiresAt ? expiresAt.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'N/A'}
+                      {expiresAt ? `${String(expiresAt.getDate()).padStart(2, '0')}/${String(expiresAt.getMonth() + 1).padStart(2, '0')}/${expiresAt.getFullYear()}` : 'N/A'}
                     </span>
                   </div>
 
@@ -571,12 +569,16 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
                       <span className="passviewer-style-38">No activity recorded</span>
                     ) : (
                       <div className="passviewer-style-39">
-                        {currentPass.usageLogs.slice(0, 2).map((log: any) => (
-                          <div key={log.id} className="passviewer-style-40">
-                            <span>{log.movieName || 'Movie Scan'}</span>
-                            <span className="passviewer-style-41">{new Date(log.usedAt).toLocaleDateString()}</span>
-                          </div>
-                        ))}
+                        {currentPass.usageLogs.slice(0, 2).map((log: any) => {
+                          const logD = new Date(log.usedAt);
+                          const logStr = !isNaN(logD.getTime()) ? `${String(logD.getDate()).padStart(2, '0')}/${String(logD.getMonth() + 1).padStart(2, '0')}/${logD.getFullYear()}` : 'N/A';
+                          return (
+                            <div key={log.id} className="passviewer-style-40">
+                              <span>{log.movieName || 'Movie Scan'}</span>
+                              <span className="passviewer-style-41">{logStr}</span>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
