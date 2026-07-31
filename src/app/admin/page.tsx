@@ -1075,13 +1075,13 @@ export default function AdminDashboard() {
                       ) : (
                         transactions.map((tx: any) => {
                           const method = (tx.paymentMethod || tx.pass?.paymentMethod || '').toUpperCase();
-                          let methodBadge = <span style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#34d399', padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>🔊 Soundbox</span>;
+                          let methodBadge = <span style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#34d399', padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>🔊 UPI Soundbox</span>;
                           if (method === 'CASH') {
                             methodBadge = <span style={{ background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>💵 Cash</span>;
                           } else if (method === 'COMPLIMENTARY' || tx.amount === 0) {
                             methodBadge = <span style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa', padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>🎁 Free</span>;
-                          } else if (method.includes('ONLINE') || method.includes('RAZORPAY')) {
-                            methodBadge = <span style={{ background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>💳 Online</span>;
+                          } else if (method === 'RAZORPAY' || method.includes('ONLINE') || method.includes('RAZORPAY') || tx.razorpayOrderId) {
+                            methodBadge = <span style={{ background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc', padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>💳 Razorpay Online</span>;
                           }
 
                           const cashierName = tx.cashierName || tx.cashier?.username || tx.pass?.cashier?.username || 'Online / Self';

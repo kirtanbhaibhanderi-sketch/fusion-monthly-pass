@@ -76,7 +76,7 @@ export async function GET() {
         cashCount++;
       } else if (method === 'COMPLIMENTARY' || amount === 0) {
         compCount++;
-      } else if (method === 'RAZORPAY_ONLINE' || method === 'ONLINE') {
+      } else if (method === 'RAZORPAY' || method === 'RAZORPAY_ONLINE' || method === 'ONLINE' || pass.razorpayOrderId) {
         onlineTotal += amount;
         onlineCount++;
       } else {

@@ -82,6 +82,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
             customerPhone: existingPass.phone,
             customerEmail: existingPass.email,
             amount: pricePaid !== undefined ? Number(pricePaid) : existingPass.pricePaid,
+            paymentMethod: 'RAZORPAY',
             cashierId: session ? session.userId : null,
             cashierName: session ? session.username : null,
             razorpayOrderId: razorpay_order_id,

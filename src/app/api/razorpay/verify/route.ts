@@ -79,6 +79,7 @@ export async function POST(req: Request) {
         email,
         isPaid: true,
         pricePaid: finalPricePaid,
+        paymentMethod: 'RAZORPAY',
         cinemaId: cinemaId || null,
         razorpayOrderId: razorpay_order_id,
         razorpayPaymentId: razorpay_payment_id,
@@ -89,6 +90,10 @@ export async function POST(req: Request) {
           create: {
             type: 'NEW_PASS',
             amount: finalPricePaid,
+            paymentMethod: 'RAZORPAY',
+            customerName: name,
+            customerPhone: phone,
+            customerEmail: email,
             razorpayOrderId: razorpay_order_id,
             razorpayPaymentId: razorpay_payment_id || null,
           }

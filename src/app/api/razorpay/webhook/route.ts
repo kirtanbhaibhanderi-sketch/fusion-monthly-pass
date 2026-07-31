@@ -75,6 +75,7 @@ export async function POST(req: Request) {
           email: notes.email,
           isPaid: true,
           pricePaid: Number(order.amount) / 100, // Amount is in paise, convert to INR
+          paymentMethod: 'RAZORPAY',
           cinemaId: notes.cinemaId || null,
           razorpayOrderId: razorpayOrderId,
           razorpayPaymentId: razorpayPaymentId,
@@ -85,6 +86,10 @@ export async function POST(req: Request) {
             create: {
               type: 'NEW_PASS',
               amount: Number(order.amount) / 100,
+              paymentMethod: 'RAZORPAY',
+              customerName: notes.name,
+              customerPhone: notes.phone,
+              customerEmail: notes.email,
               razorpayOrderId: razorpayOrderId,
               razorpayPaymentId: razorpayPaymentId,
             }
