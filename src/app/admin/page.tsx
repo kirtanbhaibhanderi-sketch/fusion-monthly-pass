@@ -253,6 +253,34 @@ export default function AdminDashboard() {
     });
   };
 
+  const exportAllPassesPDF = () => {
+    if (!recentPasses || recentPasses.length === 0) {
+      alert('No pass records available to generate PDF.');
+      return;
+    }
+    const headers = ['Customer Name', 'Phone', 'Location', 'Created Date', 'Uses Left', 'Paid'];
+    const rows = recentPasses.map((p: any) => {
+      const d = p.createdAt ? new Date(p.createdAt) : null;
+      const dStr = d && !isNaN(d.getTime()) ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` : 'N/A';
+      return [
+        p.name,
+        p.phone,
+        p.cinema?.name || 'Global',
+        dStr,
+        `${p.usesLeft} / ${p.totalLimit}`,
+        `₹${p.pricePaid}`
+      ];
+    });
+    generatePdfReport({
+      title: "All-Time VIP Pass Holders Report",
+      subtitle: `Total Registered Pass Holders: ${recentPasses.length}`,
+      dateStr: new Date().toLocaleDateString('en-IN'),
+      cinemaName: settings.cinemaName || 'Fusion Cinemas',
+      headers,
+      rows
+    });
+  };
+
   // Clear toasts after 4 seconds
   useEffect(() => {
     if (success || error) {
@@ -724,12 +752,19 @@ export default function AdminDashboard() {
               </p>
             </div>
             {activeTab === 'OVERVIEW' && (
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <a href="/api/admin/export/today" download className="portal-btn portal-btn-primary" style={{ padding: '0.75rem 1.5rem', borderRadius: '8px', textDecoration: 'none', boxShadow: '0 4px 14px rgba(251, 191, 36, 0.4)' }}>
-                  📅 Today&apos;s Scans
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <button 
+                  onClick={exportAllPassesPDF} 
+                  className="portal-btn portal-btn-secondary" 
+                  style={{ padding: '0.75rem 1.25rem', borderRadius: '8px', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.3)' }}
+                >
+                  📄 Export PDF Report
+                </button>
+                <a href="/api/admin/export/today" download className="portal-btn portal-btn-primary" style={{ padding: '0.75rem 1.25rem', borderRadius: '8px', textDecoration: 'none', boxShadow: '0 4px 14px rgba(251, 191, 36, 0.4)' }}>
+                  📅 Today&apos;s Scans (Excel)
                 </a>
-                <a href="/api/admin/export" download className="portal-btn portal-btn-secondary" style={{ padding: '0.75rem 1.5rem', borderRadius: '8px', textDecoration: 'none' }}>
-                  ⬇️ All-Time Data
+                <a href="/api/admin/export" download className="portal-btn portal-btn-secondary" style={{ padding: '0.75rem 1.25rem', borderRadius: '8px', textDecoration: 'none' }}>
+                  ⬇️ All-Time Data (Excel)
                 </a>
               </div>
             )}

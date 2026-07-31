@@ -393,6 +393,41 @@ export default function CashierPage() {
               {showScanner ? 'Close Scanner' : '📷 Scan VIP Card'}
             </button>
           )}
+          <button 
+            className="portal-btn portal-btn-secondary" 
+            style={{ padding: '0.5rem 1rem', fontSize: '0.9rem', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.3)' }} 
+            onClick={() => {
+              if (!auditData || !auditData.passes || auditData.passes.length === 0) {
+                alert('No audit data available for today to generate PDF report.');
+                return;
+              }
+              const headers = ['Time', 'Customer Name', 'Phone', 'Issued By', 'Payment Method', 'Amount'];
+              const rows = auditData.passes.map((p: any) => [
+                new Date(p.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+                p.name,
+                p.phone,
+                p.cashier?.username || 'Self / System',
+                p.paymentMethod || 'UPI_SOUNDBOX',
+                `₹${p.pricePaid}`
+              ]);
+              generatePdfReport({
+                title: "Daily Shift Audit & Cashier Ledger",
+                subtitle: `Shift Date: ${auditData.audit.date}`,
+                dateStr: auditData.audit.date,
+                cinemaName: settings.name || 'Fusion Cinemas',
+                summaryCards: [
+                  { label: "🔊 UPI / Soundbox", value: `₹${auditData.audit.upiTotal.toLocaleString()}`, subtext: `${auditData.audit.upiCount} Pass(es)`, color: "#10b981" },
+                  { label: "💵 Cash Received", value: `₹${auditData.audit.cashTotal.toLocaleString()}`, subtext: `${auditData.audit.cashCount} Pass(es)`, color: "#d97706" },
+                  { label: "🎁 Free Complimentary", value: auditData.audit.compCount, subtext: "Complimentary Passes", color: "#2563eb" },
+                  { label: "💰 Grand Collection", value: `₹${auditData.audit.grandTotal.toLocaleString()}`, subtext: `${auditData.audit.grandCount} Total Issues`, color: "#7c3aed" },
+                ],
+                headers,
+                rows
+              });
+            }}
+          >
+            📄 PDF Report
+          </button>
           {userRole === 'ADMIN' && (
             <button className="portal-btn portal-btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }} onClick={() => window.location.href = '/admin'}>
               ⚙️ Admin Dashboard
