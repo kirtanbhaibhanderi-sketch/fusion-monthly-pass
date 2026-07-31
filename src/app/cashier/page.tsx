@@ -616,8 +616,9 @@ export default function CashierPage() {
                     summaryCards: [
                       { label: "🔊 UPI / Soundbox", value: `₹${auditData.audit.upiTotal.toLocaleString()}`, subtext: `${auditData.audit.upiCount} Pass(es)`, color: "#10b981" },
                       { label: "💵 Cash Received", value: `₹${auditData.audit.cashTotal.toLocaleString()}`, subtext: `${auditData.audit.cashCount} Pass(es)`, color: "#d97706" },
+                      { label: "💳 Razorpay Online", value: `₹${(auditData.audit.onlineTotal || 0).toLocaleString()}`, subtext: `${auditData.audit.onlineCount || 0} Pass(es)`, color: "#a855f7" },
                       { label: "🎁 Free Complimentary", value: auditData.audit.compCount, subtext: "Complimentary Passes", color: "#2563eb" },
-                      { label: "💰 Grand Collection", value: `₹${auditData.audit.grandTotal.toLocaleString()}`, subtext: `${auditData.audit.grandCount} Total Issues`, color: "#7c3aed" },
+                      { label: "💰 Grand Collection", value: `₹${auditData.audit.grandTotal.toLocaleString()}`, subtext: `${auditData.audit.grandCount} Total Issues`, color: "#ec4899" },
                     ],
                     headers,
                     rows
@@ -631,27 +632,33 @@ export default function CashierPage() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '1rem', marginBottom: showDetailedAudit ? '1.5rem' : '0' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem', marginBottom: showDetailedAudit ? '1.5rem' : '0' }}>
             <div style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', padding: '1rem', borderRadius: '12px' }}>
-              <div style={{ fontSize: '0.8rem', color: '#34d399', fontWeight: 'bold' }}>🔊 TODAY&apos;S UPI / SOUNDBOX</div>
+              <div style={{ fontSize: '0.75rem', color: '#34d399', fontWeight: 'bold' }}>🔊 UPI SOUNDBOX</div>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{auditData.audit.upiTotal.toLocaleString()}</div>
               <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.upiCount} Pass(es)</div>
             </div>
 
             <div style={{ background: 'rgba(251, 191, 36, 0.1)', border: '1px solid rgba(251, 191, 36, 0.3)', padding: '1rem', borderRadius: '12px' }}>
-              <div style={{ fontSize: '0.8rem', color: '#fbbf24', fontWeight: 'bold' }}>💵 TODAY&apos;S CASH RECEIVED</div>
+              <div style={{ fontSize: '0.75rem', color: '#fbbf24', fontWeight: 'bold' }}>💵 CASH RECEIVED</div>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{auditData.audit.cashTotal.toLocaleString()}</div>
               <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.cashCount} Pass(es)</div>
             </div>
 
+            <div style={{ background: 'rgba(168, 85, 247, 0.1)', border: '1px solid rgba(168, 85, 247, 0.3)', padding: '1rem', borderRadius: '12px' }}>
+              <div style={{ fontSize: '0.75rem', color: '#c084fc', fontWeight: 'bold' }}>💳 RAZORPAY ONLINE</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{(auditData.audit.onlineTotal || 0).toLocaleString()}</div>
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.onlineCount || 0} Pass(es)</div>
+            </div>
+
             <div style={{ background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.3)', padding: '1rem', borderRadius: '12px' }}>
-              <div style={{ fontSize: '0.8rem', color: '#60a5fa', fontWeight: 'bold' }}>🎁 COMPLIMENTARY PASSES</div>
+              <div style={{ fontSize: '0.75rem', color: '#60a5fa', fontWeight: 'bold' }}>🎁 COMPLIMENTARY</div>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>{auditData.audit.compCount}</div>
               <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.2rem' }}>Issued Free</div>
             </div>
 
-            <div style={{ background: 'rgba(168, 85, 247, 0.1)', border: '1px solid rgba(168, 85, 247, 0.3)', padding: '1rem', borderRadius: '12px' }}>
-              <div style={{ fontSize: '0.8rem', color: '#c084fc', fontWeight: 'bold' }}>💰 TOTAL COLLECTED TODAY</div>
+            <div style={{ background: 'rgba(236, 72, 153, 0.1)', border: '1px solid rgba(236, 72, 153, 0.3)', padding: '1rem', borderRadius: '12px' }}>
+              <div style={{ fontSize: '0.75rem', color: '#f472b6', fontWeight: 'bold' }}>💰 TOTAL COLLECTED</div>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{auditData.audit.grandTotal.toLocaleString()}</div>
               <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.grandCount} Total Issue(s)</div>
             </div>

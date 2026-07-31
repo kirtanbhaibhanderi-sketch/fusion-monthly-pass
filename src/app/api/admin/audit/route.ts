@@ -80,7 +80,7 @@ export async function GET() {
         onlineTotal += amount;
         onlineCount++;
       } else {
-        // Default / Soundbox / UPI
+        // Cashier Desk UPI / Soundbox
         upiTotal += amount;
         upiCount++;
       }

@@ -939,9 +939,9 @@ export default function AdminDashboard() {
 
                 {auditData && auditData.audit ? (
                   <>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
                       <div style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', padding: '1.25rem', borderRadius: '16px' }}>
-                        <div style={{ fontSize: '0.8rem', color: '#34d399', fontWeight: 'bold' }}>🔊 UPI / SOUNDBOX</div>
+                        <div style={{ fontSize: '0.8rem', color: '#34d399', fontWeight: 'bold' }}>🔊 UPI SOUNDBOX</div>
                         <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{auditData.audit.upiTotal.toLocaleString()}</div>
                         <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.upiCount} Pass(es)</div>
                       </div>
@@ -952,14 +952,20 @@ export default function AdminDashboard() {
                         <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.cashCount} Pass(es)</div>
                       </div>
 
+                      <div style={{ background: 'rgba(168, 85, 247, 0.1)', border: '1px solid rgba(168, 85, 247, 0.3)', padding: '1.25rem', borderRadius: '16px' }}>
+                        <div style={{ fontSize: '0.8rem', color: '#c084fc', fontWeight: 'bold' }}>💳 RAZORPAY ONLINE</div>
+                        <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{(auditData.audit.onlineTotal || 0).toLocaleString()}</div>
+                        <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.onlineCount || 0} Pass(es)</div>
+                      </div>
+
                       <div style={{ background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.3)', padding: '1.25rem', borderRadius: '16px' }}>
                         <div style={{ fontSize: '0.8rem', color: '#60a5fa', fontWeight: 'bold' }}>🎁 COMPLIMENTARY</div>
                         <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>{auditData.audit.compCount}</div>
                         <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.2rem' }}>Free Issues</div>
                       </div>
 
-                      <div style={{ background: 'rgba(168, 85, 247, 0.1)', border: '1px solid rgba(168, 85, 247, 0.3)', padding: '1.25rem', borderRadius: '16px' }}>
-                        <div style={{ fontSize: '0.8rem', color: '#c084fc', fontWeight: 'bold' }}>💰 TOTAL COLLECTED</div>
+                      <div style={{ background: 'rgba(236, 72, 153, 0.1)', border: '1px solid rgba(236, 72, 153, 0.3)', padding: '1.25rem', borderRadius: '16px' }}>
+                        <div style={{ fontSize: '0.8rem', color: '#f472b6', fontWeight: 'bold' }}>💰 TOTAL COLLECTED</div>
                         <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#ffffff', marginTop: '0.25rem' }}>₹{auditData.audit.grandTotal.toLocaleString()}</div>
                         <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.2rem' }}>{auditData.audit.grandCount} Total Issue(s)</div>
                       </div>
