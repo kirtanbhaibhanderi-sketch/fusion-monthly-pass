@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import { downloadExcelCsv, generatePdfReport } from '@/lib/reports';
 
 const Scanner = dynamic(() => import('./Scanner'), { ssr: false });
 
@@ -532,35 +533,65 @@ export default function CashierPage() {
               >
                 {showDetailedAudit ? 'Hide Details' : '📋 Detailed Shift Breakdown'}
               </button>
+              
               <button 
                 onClick={() => {
                   if (!auditData || !auditData.passes || auditData.passes.length === 0) {
                     alert('No data available for today to export.');
                     return;
                   }
-                  const headers = ['Time', 'Customer Name', 'Phone', 'Email', 'Cashier', 'Payment Method', 'Amount Paid'];
+                  const headers = ['Time', 'Customer Name', 'Phone', 'Email', 'Cashier', 'Payment Method', 'Amount Paid (₹)'];
                   const rows = auditData.passes.map((p: any) => [
-                    new Date(p.createdAt).toLocaleTimeString('en-IN'),
-                    `"${p.name.replace(/"/g, '""')}"`,
-                    `"${p.phone}"`,
-                    `"${p.email}"`,
-                    `"${p.cashier?.username || 'System'}"`,
-                    `"${p.paymentMethod || 'UPI_SOUNDBOX'}"`,
+                    new Date(p.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+                    p.name,
+                    p.phone,
+                    p.email,
+                    p.cashier?.username || 'Self / System',
+                    p.paymentMethod || 'UPI_SOUNDBOX',
                     p.pricePaid
                   ]);
-                  const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e: any) => e.join(','))].join('\n');
-                  const encodedUri = encodeURI(csvContent);
-                  const link = document.createElement('a');
-                  link.setAttribute('href', encodedUri);
-                  link.setAttribute('download', `Daily_Shift_Audit_${auditData.audit.date.replace(/\//g, '-')}.csv`);
-                  document.body.appendChild(link);
-                  link.click();
-                  document.body.removeChild(link);
+                  downloadExcelCsv(`Daily_Shift_Audit_${auditData.audit.date.replace(/\//g, '-')}`, headers, rows);
                 }} 
                 className="portal-btn portal-btn-primary" 
                 style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}
               >
-                📥 Export Shift CSV
+                📊 Export Excel / CSV
+              </button>
+
+              <button 
+                onClick={() => {
+                  if (!auditData || !auditData.passes || auditData.passes.length === 0) {
+                    alert('No data available for today to generate PDF.');
+                    return;
+                  }
+                  const headers = ['Time', 'Customer Name', 'Phone', 'Issued By', 'Payment Method', 'Amount'];
+                  const rows = auditData.passes.map((p: any) => [
+                    new Date(p.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+                    p.name,
+                    p.phone,
+                    p.cashier?.username || 'Self / System',
+                    p.paymentMethod || 'UPI_SOUNDBOX',
+                    `₹${p.pricePaid}`
+                  ]);
+                  generatePdfReport({
+                    title: "Daily Shift Audit & Cashier Ledger",
+                    subtitle: `Shift Date: ${auditData.audit.date}`,
+                    dateStr: auditData.audit.date,
+                    cinemaName: settings.name || 'Fusion Cinemas',
+                    summaryCards: [
+                      { label: "🔊 UPI / Soundbox", value: `₹${auditData.audit.upiTotal.toLocaleString()}`, subtext: `${auditData.audit.upiCount} Pass(es)`, color: "#10b981" },
+                      { label: "💵 Cash Received", value: `₹${auditData.audit.cashTotal.toLocaleString()}`, subtext: `${auditData.audit.cashCount} Pass(es)`, color: "#d97706" },
+                      { label: "🎁 Free Complimentary", value: auditData.audit.compCount, subtext: "Complimentary Passes", color: "#2563eb" },
+                      { label: "💰 Grand Collection", value: `₹${auditData.audit.grandTotal.toLocaleString()}`, subtext: `${auditData.audit.grandCount} Total Issues`, color: "#7c3aed" },
+                    ],
+                    headers,
+                    rows
+                  });
+                }} 
+                className="portal-btn portal-btn-secondary" 
+                style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.3)' }}
+              >
+                📄 Export PDF Report
               </button>
             </div>
           </div>

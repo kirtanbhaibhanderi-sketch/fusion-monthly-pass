@@ -42,10 +42,11 @@ export async function GET() {
 
     // Create CSV rows
     const rows = passes.map(pass => {
+      const formattedPhone = pass.phone ? `="` + pass.phone.trim() + `"` : '""';
       return [
         pass.id,
         `"${pass.name.replace(/"/g, '""')}"`, // Escape quotes
-        `"${pass.phone}"`,
+        formattedPhone,
         `"${pass.email}"`,
         `"${new Date(pass.dob).toLocaleDateString()}"`,
         `"${pass.cinema?.name || 'N/A'}"`,

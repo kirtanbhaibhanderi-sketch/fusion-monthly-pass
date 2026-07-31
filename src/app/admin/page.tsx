@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { downloadExcelCsv, generatePdfReport } from '@/lib/reports';
 
 export default function AdminDashboard() {
   const [loading, setLoading] = useState(false);
@@ -163,24 +164,93 @@ export default function AdminDashboard() {
       alert('No data available for today to export.');
       return;
     }
-    const headers = ['Date', 'Customer Name', 'Phone', 'Email', 'Cashier', 'Payment Method', 'Amount Paid'];
+    const headers = ['Time', 'Customer Name', 'Phone', 'Email', 'Cashier', 'Payment Method', 'Amount Paid (₹)'];
     const rows = auditData.passes.map((p: any) => [
-      new Date(p.createdAt).toLocaleTimeString('en-IN'),
-      `"${p.name.replace(/"/g, '""')}"`,
-      `"${p.phone}"`,
-      `"${p.email}"`,
-      `"${p.cashier?.username || 'System'}"`,
-      `"${p.paymentMethod || 'UPI_SOUNDBOX'}"`,
+      new Date(p.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+      p.name,
+      p.phone,
+      p.email,
+      p.cashier?.username || 'Self / System',
+      p.paymentMethod || 'UPI_SOUNDBOX',
       p.pricePaid
     ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e: any) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `Daily_Audit_${auditData.audit.date.replace(/\//g, '-')}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    downloadExcelCsv(`Daily_Audit_${auditData.audit.date.replace(/\//g, '-')}`, headers, rows);
+  };
+
+  const exportAuditPDF = () => {
+    if (!auditData || !auditData.passes || auditData.passes.length === 0) {
+      alert('No data available for today to generate PDF.');
+      return;
+    }
+    const headers = ['Time', 'Customer Name', 'Phone', 'Issued By', 'Payment Method', 'Amount'];
+    const rows = auditData.passes.map((p: any) => [
+      new Date(p.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+      p.name,
+      p.phone,
+      p.cashier?.username || 'Self / System',
+      p.paymentMethod || 'UPI_SOUNDBOX',
+      `₹${p.pricePaid}`
+    ]);
+    generatePdfReport({
+      title: "Daily Shift Audit & Cashier Ledger",
+      subtitle: `Shift Date: ${auditData.audit.date}`,
+      dateStr: auditData.audit.date,
+      cinemaName: settings.cinemaName || 'Fusion Cinemas',
+      summaryCards: [
+        { label: "🔊 UPI / Soundbox", value: `₹${auditData.audit.upiTotal.toLocaleString()}`, subtext: `${auditData.audit.upiCount} Pass(es)`, color: "#10b981" },
+        { label: "💵 Cash Received", value: `₹${auditData.audit.cashTotal.toLocaleString()}`, subtext: `${auditData.audit.cashCount} Pass(es)`, color: "#d97706" },
+        { label: "🎁 Free Complimentary", value: auditData.audit.compCount, subtext: "Complimentary Passes", color: "#2563eb" },
+        { label: "💰 Grand Collection", value: `₹${auditData.audit.grandTotal.toLocaleString()}`, subtext: `${auditData.audit.grandCount} Total Issues`, color: "#7c3aed" },
+      ],
+      headers,
+      rows
+    });
+  };
+
+  const exportTransactionsCSV = () => {
+    if (!transactions || transactions.length === 0) {
+      alert('No transaction records available to export.');
+      return;
+    }
+    const headers = ['Date', 'Customer Name', 'Email', 'Phone', 'Issued By / Cashier', 'Payment Method', 'Type', 'Amount Paid (₹)', 'Transaction ID', 'Cinema'];
+    const rows = transactions.map((tx: any) => [
+      new Date(tx.createdAt).toLocaleString('en-IN'),
+      tx.customerName || tx.pass?.name || 'Unknown',
+      tx.customerEmail || tx.pass?.email || 'N/A',
+      tx.customerPhone || tx.pass?.phone || 'N/A',
+      tx.cashierName || tx.cashier?.username || tx.pass?.cashier?.username || 'Online / Self',
+      tx.paymentMethod || tx.pass?.paymentMethod || 'UPI_SOUNDBOX',
+      tx.type || 'NEW_PASS',
+      tx.amount,
+      tx.razorpayPaymentId || tx.razorpayOrderId || 'N/A',
+      tx.pass?.cinema?.name || 'Online'
+    ]);
+    downloadExcelCsv(`Financial_Transactions_Ledger_${new Date().toISOString().split('T')[0]}`, headers, rows);
+  };
+
+  const exportTransactionsPDF = () => {
+    if (!transactions || transactions.length === 0) {
+      alert('No transaction records available to generate PDF.');
+      return;
+    }
+    const headers = ['Date', 'Customer Name', 'Phone', 'Cashier', 'Method', 'Type', 'Amount'];
+    const rows = transactions.map((tx: any) => [
+      new Date(tx.createdAt).toLocaleDateString('en-IN'),
+      tx.customerName || tx.pass?.name || 'Unknown',
+      tx.customerPhone || tx.pass?.phone || 'N/A',
+      tx.cashierName || tx.cashier?.username || tx.pass?.cashier?.username || 'Online / Self',
+      tx.paymentMethod || tx.pass?.paymentMethod || 'UPI_SOUNDBOX',
+      tx.type === 'NEW_PASS' ? 'NEW' : 'RENEW',
+      `₹${tx.amount}`
+    ]);
+    generatePdfReport({
+      title: "Financial Transaction Ledger",
+      subtitle: `Total Recorded Transactions: ${transactions.length}`,
+      dateStr: new Date().toLocaleDateString('en-IN'),
+      cinemaName: settings.cinemaName || 'Fusion Cinemas',
+      headers,
+      rows
+    });
   };
 
   // Clear toasts after 4 seconds
@@ -758,12 +828,15 @@ export default function AdminDashboard() {
                       Daily cashier shift reconciliation & payment method audit ({auditData?.audit?.date || 'Today'}).
                     </p>
                   </div>
-                  <div style={{ display: 'flex', gap: '1rem' }}>
-                    <button onClick={fetchAuditData} className="portal-btn portal-btn-secondary" style={{ padding: '0.6rem 1.2rem', fontSize: '0.85rem' }}>
-                      🔄 Refresh Audit
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <button onClick={fetchAuditData} className="portal-btn portal-btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
+                      🔄 Refresh
                     </button>
-                    <button onClick={exportAuditCSV} className="portal-btn portal-btn-primary" style={{ padding: '0.6rem 1.2rem', fontSize: '0.85rem' }}>
-                      📥 Export Audit (CSV)
+                    <button onClick={exportAuditCSV} className="portal-btn portal-btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
+                      📊 Export Excel / CSV
+                    </button>
+                    <button onClick={exportAuditPDF} className="portal-btn portal-btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.3)' }}>
+                      📄 Export PDF Report
                     </button>
                   </div>
                 </div>
@@ -829,23 +902,21 @@ export default function AdminDashboard() {
 
                               return (
                                 <tr key={p.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                                  <td style={{ padding: '1rem', color: '#94a3b8', fontSize: '0.85rem' }}>
+                                  <td style={{ padding: '1rem', color: '#cbd5e1' }}>
                                     {new Date(p.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                                   </td>
                                   <td style={{ padding: '1rem', fontWeight: '600', color: '#f8fafc' }}>
                                     {p.name}
                                   </td>
-                                  <td style={{ padding: '1rem', color: '#94a3b8', fontSize: '0.85rem' }}>
+                                  <td style={{ padding: '1rem', color: '#9ca3af', fontSize: '0.85rem' }}>
                                     <div>{p.phone}</div>
-                                    <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{p.email}</div>
+                                    <div style={{ fontSize: '0.75rem', opacity: 0.7 }}>{p.email}</div>
                                   </td>
-                                  <td style={{ padding: '1rem', color: '#cbd5e1', fontSize: '0.9rem' }}>
-                                    👤 {p.cashier?.username || 'Online / Admin'}
-                                  </td>
+                                  <td style={{ padding: '1rem', color: '#cbd5e1', fontSize: '0.85rem' }}>👤 {p.cashier?.username || 'Self / Admin'}</td>
                                   <td style={{ padding: '1rem' }}>
                                     {methodBadge}
                                   </td>
-                                  <td style={{ padding: '1rem', textAlign: 'right', fontWeight: 'bold', color: p.pricePaid > 0 ? '#10b981' : '#94a3b8' }}>
+                                  <td style={{ padding: '1rem', textAlign: 'right', fontWeight: 'bold', color: p.pricePaid > 0 ? '#10b981' : '#9ca3af' }}>
                                     {settings.currency === 'INR' ? '₹' : '$'}{p.pricePaid}
                                   </td>
                                 </tr>
@@ -869,9 +940,20 @@ export default function AdminDashboard() {
           {activeTab === 'TRANSACTIONS' && (
             <div className="animate-fade-in flex-col" style={{ gap: '2rem' }}>
               <div className="admin-glass-panel">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                  <h3 className="section-title" style={{ margin: 0 }}>Transaction Ledger</h3>
-                  <div style={{ fontSize: '0.9rem', color: '#94a3b8' }}>{transactions.length} records found</div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+                  <div>
+                    <h3 className="section-title" style={{ margin: 0 }}>Transaction Ledger</h3>
+                    <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '0.2rem' }}>{transactions.length} records found</div>
+                  </div>
+                  
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <button onClick={exportTransactionsCSV} className="portal-btn portal-btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
+                      📊 Export Excel / CSV
+                    </button>
+                    <button onClick={exportTransactionsPDF} className="portal-btn portal-btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.3)' }}>
+                      📄 Export PDF Report
+                    </button>
+                  </div>
                 </div>
                 
                 <div style={{ overflowX: 'auto' }}>
