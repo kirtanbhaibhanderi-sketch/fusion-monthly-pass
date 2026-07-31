@@ -58,11 +58,10 @@ export async function POST(req: Request) {
       const todayIST = new Date().toLocaleDateString("en-IN", { timeZone: 'Asia/Kolkata' });
       
       if (lastUsedDateIST === todayIST) {
-        // TEMPORARILY DISABLED FOR TESTING: 
-        // return NextResponse.json(
-        //   { error: 'This pass has already been used today. Please try again tomorrow.' }, 
-        //   { status: 400 }
-        // );
+        return NextResponse.json(
+          { error: 'This pass has already been used today (1 ticket per day limit). Please try again tomorrow.' }, 
+          { status: 400 }
+        );
       }
     }
     await prisma.$transaction([
