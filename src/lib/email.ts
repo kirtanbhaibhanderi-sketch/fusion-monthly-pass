@@ -105,7 +105,7 @@ export async function sendOtpEmail(email: string, otp: string, cinemaName: strin
   }
 }
 
-export async function sendPassUsageEmail(email: string, name: string, cinemaName: string, movieName: string) {
+export async function sendPassUsageEmail(email: string, name: string, cinemaName: string, movieName: string, showTime?: string, seatNumber?: string) {
   const formattedTime = new Intl.DateTimeFormat('en-IN', {
     dateStyle: 'long',
     timeStyle: 'short',
@@ -159,6 +159,13 @@ export async function sendPassUsageEmail(email: string, name: string, cinemaName
         <p style="color: #4b5563; font-size: 16px; line-height: 1.6; margin-top: 0;">
           ${parsedGreeting}
         </p>
+
+        ${(showTime || seatNumber) ? `
+          <div style="background-color: #f3f4f6; padding: 1rem 1.5rem; borderRadius: 8px; margin-top: 1.5rem;">
+            ${showTime ? `<p style="margin: 4px 0; color: #111827;"><strong>Show Time:</strong> ${showTime}</p>` : ''}
+            ${seatNumber ? `<p style="margin: 4px 0; color: #111827;"><strong>Seat Assigned:</strong> ${seatNumber}</p>` : ''}
+          </div>
+        ` : ''}
         
         <p style="color: #6b7280; font-size: 14px; margin-top: 2rem; text-align: center;">
           - The ${cinemaName} Team

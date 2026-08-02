@@ -145,7 +145,7 @@ export default async function ScanPage({
                   <div className="scan-style-15">
                     <div className="scan-style-16">
                       <span className="scan-style-17">{log.movieName || 'Movie Entry'}</span>
-                      <span className="scan-style-18">{log.showTime || 'N/A'}</span>
+                      <span className="scan-style-18">{log.showTime || 'N/A'} {log.seatNumber ? `• Seat: ${log.seatNumber}` : ''}</span>
                     </div>
                     <div className="scan-style-19">{new Date(log.usedAt).toLocaleString()}</div>
                   </div>

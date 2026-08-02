@@ -85,12 +85,13 @@ model TransactionHistory {
 }
 
 model UsageLog {
-  id        String   @id @default(uuid())
-  passId    String
-  usedAt    DateTime @default(now())
-  movieName String?
-  showTime  String?
-  pass      Pass     @relation(fields: [passId], references: [id])
+  id         String   @id @default(uuid())
+  passId     String
+  usedAt     DateTime @default(now())
+  movieName  String?
+  showTime   String?
+  seatNumber String?
+  pass       Pass     @relation(fields: [passId], references: [id])
 }
 
 model SystemSettings {

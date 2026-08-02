@@ -303,7 +303,7 @@ export default function AdminDashboard() {
         return;
       }
 
-      const headers = ['Time', 'Customer Name', 'Location', 'Movie Scanned', 'Tickets Left'];
+      const headers = ['Time', 'Customer Name', 'Location', 'Movie Scanned', 'Seat', 'Tickets Left'];
       const rows = listToExport.map((scan: any) => {
         const d = new Date(scan.usedAt);
         const timeStr = !isNaN(d.getTime()) 
@@ -315,6 +315,7 @@ export default function AdminDashboard() {
           scan.pass?.name || 'Unknown',
           scan.pass?.cinema?.name || 'Online / Global',
           scan.movieName || 'Movie Entry',
+          scan.seatNumber || 'N/A',
           scan.pass?.usesLeft !== undefined ? scan.pass.usesLeft : 'N/A'
         ];
       });
@@ -1160,7 +1161,8 @@ export default function AdminDashboard() {
                       <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
                         <th style={{ padding: '1rem 0' }}>Date & Time</th>
                         <th style={{ padding: '1rem 0' }}>Customer</th>
-                        <th style={{ padding: '1rem 0' }}>Movie</th>
+                        <th style={{ padding: '1rem 0' }}>Movie & Show Time</th>
+                        <th style={{ padding: '1rem 0' }}>Seat Assigned</th>
                         <th style={{ padding: '1rem 0' }}>Cinema</th>
                         <th style={{ padding: '1rem 0' }}>Uses Left</th>
                       </tr>
@@ -1168,7 +1170,7 @@ export default function AdminDashboard() {
                     <tbody>
                       {recentScans.length === 0 ? (
                         <tr>
-                          <td colSpan={5} style={{ padding: '2rem 0', textAlign: 'center', color: '#64748b' }}>No scans recorded yet.</td>
+                          <td colSpan={6} style={{ padding: '2rem 0', textAlign: 'center', color: '#64748b' }}>No scans recorded yet.</td>
                         </tr>
                       ) : (
                         recentScans.map((scan: any) => (
@@ -1178,7 +1180,10 @@ export default function AdminDashboard() {
                               <div style={{ fontWeight: '500' }}>{scan.pass?.name || 'Unknown VIP'}</div>
                             </td>
                             <td style={{ padding: '1rem 0', color: '#60a5fa', fontWeight: '500' }}>
-                              {scan.movieName || 'General Entry'}
+                              {scan.movieName || 'General Entry'} {scan.showTime ? `(${scan.showTime})` : ''}
+                            </td>
+                            <td style={{ padding: '1rem 0', color: '#fbbf24', fontWeight: '600' }}>
+                              {scan.seatNumber ? scan.seatNumber : 'N/A'}
                             </td>
                             <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{scan.pass?.cinema?.name || 'Global System'}</td>
                             <td style={{ padding: '1rem 0' }}>

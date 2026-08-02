@@ -11,6 +11,7 @@ export default function ScanAction({ passId, usesLeft, availableMovies = [] }: {
   // Default to the first available movie if there are any
   const [movieName, setMovieName] = useState(availableMovies.length > 0 ? availableMovies[0] : '');
   const [showTime, setShowTime] = useState('');
+  const [seatNumber, setSeatNumber] = useState('');
   
   const router = useRouter();
 
@@ -26,7 +27,7 @@ export default function ScanAction({ passId, usesLeft, availableMovies = [] }: {
       const res = await fetch('/api/pass/use', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passId, movieName, showTime })
+        body: JSON.stringify({ passId, movieName, showTime, seatNumber: seatNumber.trim() || undefined })
       });
       const data = await res.json();
       
@@ -86,6 +87,17 @@ export default function ScanAction({ passId, usesLeft, availableMovies = [] }: {
           type="time" 
           value={showTime}
           onChange={(e) => setShowTime(e.target.value)}
+          className="portal-input w-full"
+        />
+      </div>
+
+      <div className="text-left">
+        <label className="mb-0-5rem text-muted scanaction-style-5">Seat Number (Optional)</label>
+        <input 
+          type="text" 
+          value={seatNumber}
+          onChange={(e) => setSeatNumber(e.target.value)}
+          placeholder="e.g. A-12, Box 3"
           className="portal-input w-full"
         />
       </div>
