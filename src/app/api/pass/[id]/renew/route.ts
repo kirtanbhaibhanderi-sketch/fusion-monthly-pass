@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import Razorpay from 'razorpay';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '@/lib/prisma';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -39,12 +37,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const key_id = process.env.RAZORPAY_KEY_ID;
     const key_secret = process.env.RAZORPAY_KEY_SECRET;
 
+    const amountInPaise = Math.round(amount * 100);
+
     if (!key_id || !key_secret) {
       // Mock mode
       console.log('WARNING: Razorpay keys not found in .env. Returning mock order for renewal.');
       return NextResponse.json({
         id: 'order_mock_' + Math.random().toString(36).substring(7),
-        amount: amount * 100,
+        amount: amountInPaise,
         currency,
         status: 'created',
       });
@@ -56,7 +56,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     });
 
     const options = {
-      amount: amount * 100,
+      amount: amountInPaise,
       currency,
       receipt: 'renew_' + pass.id.substring(0, 10) + '_' + Math.random().toString(36).substring(7),
       payment_capture: 1, // Auto capture

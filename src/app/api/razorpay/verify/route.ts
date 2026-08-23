@@ -1,10 +1,8 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 import { sendDigitalPassEmail } from '@/lib/email';
 import Razorpay from 'razorpay';
-
-const prisma = new PrismaClient();
 
 export async function POST(req: Request) {
   try {

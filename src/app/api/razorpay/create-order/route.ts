@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import Razorpay from 'razorpay';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '@/lib/prisma';
 
 export async function POST(req: Request) {
   try {
@@ -32,12 +30,14 @@ export async function POST(req: Request) {
     const key_id = process.env.RAZORPAY_KEY_ID;
     const key_secret = process.env.RAZORPAY_KEY_SECRET;
 
+    const amountInPaise = Math.round(amount * 100);
+
     if (!key_id || !key_secret) {
       // Mock mode for when API keys are not yet approved by Razorpay
       console.log('WARNING: Razorpay keys not found in .env. Returning mock order.');
       return NextResponse.json({
         id: 'order_mock_' + Math.random().toString(36).substring(7),
-        amount: amount * 100,
+        amount: amountInPaise,
         currency,
         status: 'created',
       });
@@ -48,9 +48,9 @@ export async function POST(req: Request) {
       key_secret,
     });
 
-    // Razorpay amount is in smallest currency unit (paise)
+    // Razorpay amount is in smallest currency unit (paise - must be an integer)
     const options = {
-      amount: amount * 100,
+      amount: amountInPaise,
       currency,
       receipt: 'receipt_' + Math.random().toString(36).substring(7),
       payment_capture: 1, // Auto capture
@@ -68,6 +68,6 @@ export async function POST(req: Request) {
     return NextResponse.json(order);
   } catch (error: any) {
     console.error('Razorpay Create Order Error:', error);
-    return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: error?.error?.description || error.message || 'Internal Server Error' }, { status: 500 });
   }
 }
