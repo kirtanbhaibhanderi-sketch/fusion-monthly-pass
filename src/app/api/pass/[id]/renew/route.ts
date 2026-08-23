@@ -37,7 +37,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const key_id = process.env.RAZORPAY_KEY_ID;
     const key_secret = process.env.RAZORPAY_KEY_SECRET;
 
-    const amountInPaise = Math.round(amount * 100);
+    // IMPORTANT: Razorpay requires a minimum transaction amount of 100 paise (₹1.00) in India.
+    const amountInPaise = Math.max(100, Math.round(amount * 100));
 
     if (!key_id || !key_secret) {
       // Mock mode

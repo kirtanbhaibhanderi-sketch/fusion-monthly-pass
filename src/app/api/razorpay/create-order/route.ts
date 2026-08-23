@@ -30,7 +30,8 @@ export async function POST(req: Request) {
     const key_id = process.env.RAZORPAY_KEY_ID;
     const key_secret = process.env.RAZORPAY_KEY_SECRET;
 
-    const amountInPaise = Math.round(amount * 100);
+    // IMPORTANT: Razorpay requires a minimum transaction amount of 100 paise (₹1.00) in India.
+    const amountInPaise = Math.max(100, Math.round(amount * 100));
 
     if (!key_id || !key_secret) {
       // Mock mode for when API keys are not yet approved by Razorpay
@@ -68,6 +69,7 @@ export async function POST(req: Request) {
     return NextResponse.json(order);
   } catch (error: any) {
     console.error('Razorpay Create Order Error:', error);
-    return NextResponse.json({ error: error?.error?.description || error.message || 'Internal Server Error' }, { status: 500 });
+    const errorMessage = error?.error?.description || error?.message || 'Failed to initialize payment';
+    return NextResponse.json({ error: errorMessage }, { status: 400 });
   }
 }
