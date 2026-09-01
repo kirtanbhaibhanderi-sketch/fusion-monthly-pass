@@ -22,7 +22,7 @@ export async function GET() {
     }
 
     const staff = await prisma.user.findMany({
-      where: isOwner ? { role: 'CASHIER', cinemaId: cinemaId } : { role: { in: ['CASHIER', 'OWNER'] } },
+      where: isOwner ? { role: 'CASHIER', cinemaId: cinemaId } : {},
       include: { cinema: true },
       orderBy: { createdAt: 'desc' }
     });
@@ -46,8 +46,8 @@ export async function POST(req: Request) {
 
     const { username, password, email, cinemaId, role } = await req.json();
 
-    if (!username || !password || !email || !cinemaId) {
-      return NextResponse.json({ error: 'Username, password, email, and cinema assignment are required' }, { status: 400 });
+    if (!username || !password || !email) {
+      return NextResponse.json({ error: 'Username, password, and email are required' }, { status: 400 });
     }
 
     // Owner restrictions
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'You can only add staff to your own cinema' }, { status: 403 });
     }
     
-    const assignedRole = (isOwner || !role) ? 'CASHIER' : role;
+    const assignedRole = isOwner ? 'CASHIER' : (role || 'CASHIER');
     if (isOwner && assignedRole !== 'CASHIER') {
       return NextResponse.json({ error: 'Owners can only create cashiers' }, { status: 403 });
     }
