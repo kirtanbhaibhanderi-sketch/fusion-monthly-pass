@@ -74,7 +74,10 @@ export async function GET() {
       include: {
         pass: {
           select: {
+            id: true,
             name: true,
+            phone: true,
+            email: true,
             usesLeft: true,
             cinema: { select: { name: true } }
           }

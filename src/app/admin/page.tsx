@@ -303,7 +303,7 @@ export default function AdminDashboard() {
         return;
       }
 
-      const headers = ['Time', 'Customer Name', 'Location', 'Movie Scanned', 'Seat', 'Tickets Left'];
+      const headers = ['Time', 'Customer Name', 'Customer Pass ID', 'Location', 'Movie Scanned', 'Seat', 'Tickets Left'];
       const rows = listToExport.map((scan: any) => {
         const d = new Date(scan.usedAt);
         const timeStr = !isNaN(d.getTime()) 
@@ -313,6 +313,7 @@ export default function AdminDashboard() {
         return [
           timeStr,
           scan.pass?.name || 'Unknown',
+          scan.passId || scan.pass?.id || 'N/A',
           scan.pass?.cinema?.name || 'Online / Global',
           scan.movieName || 'Movie Entry',
           scan.seatNumber || 'N/A',
@@ -1160,7 +1161,7 @@ export default function AdminDashboard() {
                     <thead>
                       <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
                         <th style={{ padding: '1rem 0' }}>Date & Time</th>
-                        <th style={{ padding: '1rem 0' }}>Customer</th>
+                        <th style={{ padding: '1rem 0' }}>Customer Details & Pass ID</th>
                         <th style={{ padding: '1rem 0' }}>Movie & Show Time</th>
                         <th style={{ padding: '1rem 0' }}>Seat Assigned</th>
                         <th style={{ padding: '1rem 0' }}>Cinema</th>
@@ -1177,7 +1178,15 @@ export default function AdminDashboard() {
                           <tr key={scan.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', color: '#f8fafc', fontSize: '0.9rem' }}>
                             <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{new Date(scan.usedAt).toLocaleString()}</td>
                             <td style={{ padding: '1rem 0' }}>
-                              <div style={{ fontWeight: '500' }}>{scan.pass?.name || 'Unknown VIP'}</div>
+                              <div style={{ fontWeight: '600', color: '#f8fafc' }}>{scan.pass?.name || 'Unknown VIP'}</div>
+                              <div style={{ fontSize: '0.75rem', fontFamily: 'monospace', color: '#fbbf24', marginTop: '0.2rem' }}>
+                                🆔 Pass ID: {scan.passId || scan.pass?.id || 'N/A'}
+                              </div>
+                              {(scan.pass?.phone || scan.pass?.email) && (
+                                <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.1rem' }}>
+                                  📞 {scan.pass?.phone || ''} {scan.pass?.email ? `| 📧 ${scan.pass.email}` : ''}
+                                </div>
+                              )}
                             </td>
                             <td style={{ padding: '1rem 0', color: '#60a5fa', fontWeight: '500' }}>
                               {scan.movieName || 'General Entry'} {scan.showTime ? `(${scan.showTime})` : ''}
