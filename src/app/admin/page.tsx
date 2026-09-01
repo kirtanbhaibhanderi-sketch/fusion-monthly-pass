@@ -27,6 +27,12 @@ export default function AdminDashboard() {
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
   
+  // Date Range Filtering for Transactions & Scans
+  const [txStartDate, setTxStartDate] = useState('');
+  const [txEndDate, setTxEndDate] = useState('');
+  const [scanStartDate, setScanStartDate] = useState('');
+  const [scanEndDate, setScanEndDate] = useState('');
+
   // Movies & Greetings
   const [movies, setMovies] = useState<any[]>([]);
   const [newMovie, setNewMovie] = useState({ movieName: '', message: '' });
@@ -55,6 +61,22 @@ export default function AdminDashboard() {
     supportPhone: '',
     supportPhone2: '',
     supportAddress: ''
+  });
+
+  const filteredTransactions = transactions.filter((tx: any) => {
+    if (!tx.createdAt) return true;
+    const dateStr = new Date(tx.createdAt).toISOString().split('T')[0];
+    if (txStartDate && dateStr < txStartDate) return false;
+    if (txEndDate && dateStr > txEndDate) return false;
+    return true;
+  });
+
+  const filteredScans = recentScans.filter((scan: any) => {
+    if (!scan.usedAt) return true;
+    const dateStr = new Date(scan.usedAt).toISOString().split('T')[0];
+    if (scanStartDate && dateStr < scanStartDate) return false;
+    if (scanEndDate && dateStr > scanEndDate) return false;
+    return true;
   });
 
   useEffect(() => {
@@ -214,12 +236,12 @@ export default function AdminDashboard() {
   };
 
   const exportTransactionsCSV = () => {
-    if (!transactions || transactions.length === 0) {
-      alert('No transaction records available to export.');
+    if (!filteredTransactions || filteredTransactions.length === 0) {
+      alert('No transaction records available for the selected date filter to export.');
       return;
     }
     const headers = ['Date', 'Customer Name', 'Email', 'Phone', 'Issued By / Cashier', 'Payment Method', 'Type', 'Amount Paid (₹)', 'Transaction ID', 'Cinema'];
-    const rows = transactions.map((tx: any) => [
+    const rows = filteredTransactions.map((tx: any) => [
       new Date(tx.createdAt).toLocaleString('en-IN'),
       tx.customerName || tx.pass?.name || 'Unknown',
       tx.customerEmail || tx.pass?.email || 'N/A',
@@ -235,12 +257,12 @@ export default function AdminDashboard() {
   };
 
   const exportTransactionsPDF = () => {
-    if (!transactions || transactions.length === 0) {
-      alert('No transaction records available to generate PDF.');
+    if (!filteredTransactions || filteredTransactions.length === 0) {
+      alert('No transaction records available for the selected date filter to generate PDF.');
       return;
     }
     const headers = ['Date', 'Customer Name', 'Phone', 'Cashier', 'Method', 'Type', 'Amount'];
-    const rows = transactions.map((tx: any) => [
+    const rows = filteredTransactions.map((tx: any) => [
       new Date(tx.createdAt).toLocaleDateString('en-IN'),
       tx.customerName || tx.pass?.name || 'Unknown',
       tx.customerPhone || tx.pass?.phone || 'N/A',
@@ -251,12 +273,32 @@ export default function AdminDashboard() {
     ]);
     generatePdfReport({
       title: "Financial Transaction Ledger",
-      subtitle: `Total Recorded Transactions: ${transactions.length}`,
-      dateStr: new Date().toLocaleDateString('en-IN'),
+      subtitle: `Filtered Date Range Transactions: ${filteredTransactions.length}`,
+      dateStr: (txStartDate || txEndDate) ? `${txStartDate || 'Start'} to ${txEndDate || 'Present'}` : new Date().toLocaleDateString('en-IN'),
       cinemaName: settings.cinemaName || 'Fusion Cinemas',
       headers,
       rows
     });
+  };
+
+  const exportScansCSV = () => {
+    if (!filteredScans || filteredScans.length === 0) {
+      alert('No scan records available for the selected date filter to export.');
+      return;
+    }
+    const headers = ['Date & Time', 'Customer Name', 'Customer Pass ID', 'Phone', 'Email', 'Movie & Show Time', 'Seat Assigned', 'Cinema', 'Tickets Left'];
+    const rows = filteredScans.map((scan: any) => [
+      new Date(scan.usedAt).toLocaleString('en-IN'),
+      scan.pass?.name || 'Unknown',
+      scan.passId || scan.pass?.id || 'N/A',
+      scan.pass?.phone || 'N/A',
+      scan.pass?.email || 'N/A',
+      `${scan.movieName || 'General Entry'} ${scan.showTime ? '(' + scan.showTime + ')' : ''}`.trim(),
+      scan.seatNumber || 'N/A',
+      scan.pass?.cinema?.name || 'Global System',
+      scan.pass?.usesLeft !== undefined ? scan.pass.usesLeft : 'N/A'
+    ]);
+    downloadExcelCsv(`Scan_History_Log_${new Date().toISOString().split('T')[0]}`, headers, rows);
   };
 
   const exportAllPassesPDF = () => {
@@ -290,15 +332,9 @@ export default function AdminDashboard() {
   const exportTodayScansPDF = async () => {
     try {
       setLoading(true);
-      const todayStr = new Date().toISOString().split('T')[0];
-      const todayScans = recentScans.filter(scan => {
-        const scanDate = new Date(scan.usedAt).toISOString().split('T')[0];
-        return scanDate === todayStr;
-      });
-
-      const listToExport = todayScans.length > 0 ? todayScans : recentScans;
+      const listToExport = filteredScans.length > 0 ? filteredScans : recentScans;
       if (listToExport.length === 0) {
-        alert("No scan records available for today.");
+        alert("No scan records available for the selected filter.");
         setLoading(false);
         return;
       }
@@ -321,10 +357,10 @@ export default function AdminDashboard() {
         ];
       });
 
-      const dateDisplay = new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });
+      const dateDisplay = (scanStartDate || scanEndDate) ? `${scanStartDate || 'Start'} to ${scanEndDate || 'Present'}` : new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });
 
       generatePdfReport({
-        title: "Today's Admissions & Scan Log",
+        title: "Scan History & Admissions Log",
         subtitle: `Total Scans Processed: ${listToExport.length}`,
         dateStr: dateDisplay,
         cinemaName: settings.cinemaName || 'Fusion Cinemas',
@@ -1057,7 +1093,7 @@ export default function AdminDashboard() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
                   <div>
                     <h3 className="section-title" style={{ margin: 0 }}>Transaction Ledger</h3>
-                    <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '0.2rem' }}>{transactions.length} records found</div>
+                    <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '0.2rem' }}>{filteredTransactions.length} of {transactions.length} records found</div>
                   </div>
                   
                   <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -1067,6 +1103,36 @@ export default function AdminDashboard() {
                     <button onClick={exportTransactionsPDF} className="portal-btn portal-btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.3)' }}>
                       📄 Export PDF Report
                     </button>
+                  </div>
+                </div>
+
+                {/* Custom Date Range Filter for Transactions */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', background: 'rgba(0,0,0,0.3)', padding: '1rem 1.25rem', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', marginBottom: '1.5rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: 'bold' }}>📅 From:</span>
+                    <input 
+                      type="date" 
+                      value={txStartDate} 
+                      onChange={e => setTxStartDate(e.target.value)} 
+                      style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', color: '#f8fafc', padding: '0.4rem 0.75rem', borderRadius: '8px', fontSize: '0.85rem', outline: 'none' }}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: 'bold' }}>📅 To:</span>
+                    <input 
+                      type="date" 
+                      value={txEndDate} 
+                      onChange={e => setTxEndDate(e.target.value)} 
+                      style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', color: '#f8fafc', padding: '0.4rem 0.75rem', borderRadius: '8px', fontSize: '0.85rem', outline: 'none' }}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                    <button onClick={() => { const today = new Date().toISOString().split('T')[0]; setTxStartDate(today); setTxEndDate(today); }} style={{ padding: '0.4rem 0.75rem', fontSize: '0.75rem', borderRadius: '6px', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.3)', cursor: 'pointer', fontWeight: 'bold' }}>Today</button>
+                    <button onClick={() => { const y = new Date(); y.setDate(y.getDate() - 1); const yStr = y.toISOString().split('T')[0]; setTxStartDate(yStr); setTxEndDate(yStr); }} style={{ padding: '0.4rem 0.75rem', fontSize: '0.75rem', borderRadius: '6px', background: 'rgba(255, 255, 255, 0.08)', color: '#cbd5e1', border: '1px solid rgba(255, 255, 255, 0.15)', cursor: 'pointer' }}>Yesterday</button>
+                    <button onClick={() => { const now = new Date(); const startOfMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`; setTxStartDate(startOfMonth); setTxEndDate(now.toISOString().split('T')[0]); }} style={{ padding: '0.4rem 0.75rem', fontSize: '0.75rem', borderRadius: '6px', background: 'rgba(255, 255, 255, 0.08)', color: '#cbd5e1', border: '1px solid rgba(255, 255, 255, 0.15)', cursor: 'pointer' }}>This Month</button>
+                    {(txStartDate || txEndDate) && (
+                      <button onClick={() => { setTxStartDate(''); setTxEndDate(''); }} style={{ padding: '0.4rem 0.75rem', fontSize: '0.75rem', borderRadius: '6px', background: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)', cursor: 'pointer' }}>Clear Filter</button>
+                    )}
                   </div>
                 </div>
                 
@@ -1086,12 +1152,12 @@ export default function AdminDashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {transactions.length === 0 ? (
+                      {filteredTransactions.length === 0 ? (
                         <tr>
-                          <td colSpan={9} style={{ padding: '2rem 0', textAlign: 'center', color: '#64748b' }}>No transactions recorded yet.</td>
+                          <td colSpan={9} style={{ padding: '2rem 0', textAlign: 'center', color: '#64748b' }}>No transactions match the selected filter.</td>
                         </tr>
                       ) : (
-                        transactions.map((tx: any) => {
+                        filteredTransactions.map((tx: any) => {
                           const method = (tx.paymentMethod || tx.pass?.paymentMethod || '').toUpperCase();
                           let methodBadge = <span style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#34d399', padding: '3px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold' }}>🔊 UPI Soundbox</span>;
                           if (method === 'CASH') {
@@ -1151,9 +1217,50 @@ export default function AdminDashboard() {
           {activeTab === 'SCANS' && (
             <div className="animate-fade-in flex-col" style={{ gap: '2rem' }}>
               <div className="admin-glass-panel">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                  <h3 className="section-title" style={{ margin: 0 }}>Scan History & Usage Log</h3>
-                  <div style={{ fontSize: '0.9rem', color: '#94a3b8' }}>{recentScans.length} scans found</div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+                  <div>
+                    <h3 className="section-title" style={{ margin: 0 }}>Scan History & Usage Log</h3>
+                    <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '0.2rem' }}>{filteredScans.length} of {recentScans.length} scans found</div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <button onClick={exportScansCSV} className="portal-btn portal-btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
+                      📊 Export Excel / CSV
+                    </button>
+                    <button onClick={exportTodayScansPDF} className="portal-btn portal-btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.3)' }}>
+                      📄 Export PDF Report
+                    </button>
+                  </div>
+                </div>
+
+                {/* Custom Date Range Filter for Scan History */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', background: 'rgba(0,0,0,0.3)', padding: '1rem 1.25rem', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', marginBottom: '1.5rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: 'bold' }}>📅 From:</span>
+                    <input 
+                      type="date" 
+                      value={scanStartDate} 
+                      onChange={e => setScanStartDate(e.target.value)} 
+                      style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', color: '#f8fafc', padding: '0.4rem 0.75rem', borderRadius: '8px', fontSize: '0.85rem', outline: 'none' }}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: 'bold' }}>📅 To:</span>
+                    <input 
+                      type="date" 
+                      value={scanEndDate} 
+                      onChange={e => setScanEndDate(e.target.value)} 
+                      style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', color: '#f8fafc', padding: '0.4rem 0.75rem', borderRadius: '8px', fontSize: '0.85rem', outline: 'none' }}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                    <button onClick={() => { const today = new Date().toISOString().split('T')[0]; setScanStartDate(today); setScanEndDate(today); }} style={{ padding: '0.4rem 0.75rem', fontSize: '0.75rem', borderRadius: '6px', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.3)', cursor: 'pointer', fontWeight: 'bold' }}>Today</button>
+                    <button onClick={() => { const y = new Date(); y.setDate(y.getDate() - 1); const yStr = y.toISOString().split('T')[0]; setScanStartDate(yStr); setScanEndDate(yStr); }} style={{ padding: '0.4rem 0.75rem', fontSize: '0.75rem', borderRadius: '6px', background: 'rgba(255, 255, 255, 0.08)', color: '#cbd5e1', border: '1px solid rgba(255, 255, 255, 0.15)', cursor: 'pointer' }}>Yesterday</button>
+                    <button onClick={() => { const now = new Date(); const startOfMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`; setScanStartDate(startOfMonth); setScanEndDate(now.toISOString().split('T')[0]); }} style={{ padding: '0.4rem 0.75rem', fontSize: '0.75rem', borderRadius: '6px', background: 'rgba(255, 255, 255, 0.08)', color: '#cbd5e1', border: '1px solid rgba(255, 255, 255, 0.15)', cursor: 'pointer' }}>This Month</button>
+                    {(scanStartDate || scanEndDate) && (
+                      <button onClick={() => { setScanStartDate(''); setScanEndDate(''); }} style={{ padding: '0.4rem 0.75rem', fontSize: '0.75rem', borderRadius: '6px', background: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)', cursor: 'pointer' }}>Clear Filter</button>
+                    )}
+                  </div>
                 </div>
                 
                 <div style={{ overflowX: 'auto' }}>
@@ -1169,12 +1276,12 @@ export default function AdminDashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {recentScans.length === 0 ? (
+                      {filteredScans.length === 0 ? (
                         <tr>
-                          <td colSpan={6} style={{ padding: '2rem 0', textAlign: 'center', color: '#64748b' }}>No scans recorded yet.</td>
+                          <td colSpan={6} style={{ padding: '2rem 0', textAlign: 'center', color: '#64748b' }}>No scans match the selected filter.</td>
                         </tr>
                       ) : (
-                        recentScans.map((scan: any) => (
+                        filteredScans.map((scan: any) => (
                           <tr key={scan.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', color: '#f8fafc', fontSize: '0.9rem' }}>
                             <td style={{ padding: '1rem 0', color: '#cbd5e1' }}>{new Date(scan.usedAt).toLocaleString()}</td>
                             <td style={{ padding: '1rem 0' }}>
