@@ -1327,8 +1327,8 @@ export default function AdminDashboard() {
                           style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
                         >
                           <option value="CASHIER" style={{ backgroundColor: '#0f172a', color: '#ffffff' }}>🎫 Cashier Account</option>
-                          {userRole === 'ADMIN' && <option value="OWNER" style={{ backgroundColor: '#0f172a', color: '#ffffff' }}>👑 Cinema Owner Account</option>}
-                          {userRole === 'ADMIN' && <option value="ADMIN" style={{ backgroundColor: '#0f172a', color: '#ffffff' }}>🔑 Full Administrator Account (Co-Admin)</option>}
+                          <option value="OWNER" style={{ backgroundColor: '#0f172a', color: '#ffffff' }}>👑 Cinema Owner Account</option>
+                          <option value="ADMIN" style={{ backgroundColor: '#0f172a', color: '#ffffff' }}>🔑 Full Administrator Account (Co-Admin)</option>
                         </select>
                         <select 
                           className="ux-input"
