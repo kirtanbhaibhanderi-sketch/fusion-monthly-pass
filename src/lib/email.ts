@@ -235,3 +235,60 @@ export async function sendRenewalPromptEmail(email: string, name: string, cinema
     return { success: false, error: error.message };
   }
 }
+
+export async function sendBackupEmail(targetEmail: string, backupData: any, filename: string) {
+  const formattedDate = new Intl.DateTimeFormat('en-IN', {
+    dateStyle: 'full',
+    timeStyle: 'medium',
+    timeZone: 'Asia/Kolkata'
+  }).format(new Date());
+
+  const htmlContent = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+      <div style="background-color: #0f172a; padding: 2rem; text-align: center;">
+        <h1 style="color: #fbbf24; margin: 0; font-size: 24px;">🛡️ DISASTER BACKUP PACKAGE</h1>
+        <p style="color: #94a3b8; margin-top: 8px;">Fusion Cinemas System & Database Backup</p>
+      </div>
+      
+      <div style="padding: 2rem; background-color: #ffffff;">
+        <h2 style="color: #0f172a; margin-top: 0;">Automated System & Database Snapshot 📦</h2>
+        <p style="color: #4b5563; font-size: 15px; line-height: 1.6;">
+          Your complete automated disaster recovery backup has been generated. The attached file contains 100% of your database records, staff accounts, passes, usage scan logs, and transaction history.
+        </p>
+
+        <div style="background-color: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0; margin: 1.5rem 0;">
+          <p style="margin: 4px 0; color: #0f172a; font-size: 14px;"><strong>Backup Date (IST):</strong> ${formattedDate}</p>
+          <p style="margin: 4px 0; color: #0f172a; font-size: 14px;"><strong>Attachment:</strong> <code>${filename}</code></p>
+          <p style="margin: 4px 0; color: #0f172a; font-size: 14px;"><strong>Pass Cards Count:</strong> ${backupData?.tables?.passes?.length || 0}</p>
+          <p style="margin: 4px 0; color: #0f172a; font-size: 14px;"><strong>Scans Count:</strong> ${backupData?.tables?.usageLogs?.length || 0}</p>
+          <p style="margin: 4px 0; color: #0f172a; font-size: 14px;"><strong>Transactions Count:</strong> ${backupData?.tables?.transactions?.length || 0}</p>
+        </div>
+
+        <p style="color: #64748b; font-size: 13px; line-height: 1.5;">
+          💡 <strong>Disaster Recovery Info:</strong> Keep this file safe. In case of any database or server crash, you can run <code>node restore-disaster-backup.js ${filename}</code> on your project folder to restore 100% of your platform instantly.
+        </p>
+      </div>
+    </div>
+  `;
+
+  try {
+    const transporter = getTransporter();
+    await transporter.sendMail({
+      from: `"Fusion Cinemas Backup System" <${process.env.SMTP_EMAIL!.trim()}>`,
+      to: targetEmail,
+      subject: `🛡️ [Backup System] Full Database Snapshot - ${filename}`,
+      html: htmlContent,
+      attachments: [
+        {
+          filename: filename,
+          content: JSON.stringify(backupData, null, 2),
+          contentType: 'application/json'
+        }
+      ]
+    });
+    return { success: true };
+  } catch (error: any) {
+    console.error("Failed to send disaster backup email:", error);
+    return { success: false, error: error.message || 'SMTP Email Failure' };
+  }
+}

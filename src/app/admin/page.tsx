@@ -1771,6 +1771,56 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
+                  {/* DISASTER BACKUP & RECOVERY PANEL */}
+                  <div style={{ marginTop: '3rem', paddingTop: '2rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
+                      <div style={{ background: 'rgba(251, 191, 36, 0.2)', padding: '0.75rem', borderRadius: '12px' }}>
+                        <span style={{ fontSize: '1.5rem' }}>🛡️</span>
+                      </div>
+                      <div>
+                        <h3 style={{ fontSize: '1.4rem', fontWeight: '700', color: '#f8fafc', margin: 0 }}>Disaster Backup & System Recovery</h3>
+                        <p style={{ color: '#94a3b8', margin: '4px 0 0 0', fontSize: '0.9rem' }}>Generates a 100% full snapshot package of all customer passes, scan logs, transaction ledgers, staff accounts, and settings.</p>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', background: 'rgba(0,0,0,0.3)', padding: '1.5rem', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                      <a 
+                        href="/api/admin/backup" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="portal-btn portal-btn-primary" 
+                        style={{ padding: '0.85rem 1.5rem', fontSize: '0.9rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+                      >
+                        📥 Download Instant Backup (.json)
+                      </a>
+
+                      <button 
+                        type="button" 
+                        onClick={async () => {
+                          setLoading(true);
+                          setSuccess('');
+                          setError('');
+                          try {
+                            const res = await fetch('/api/admin/backup?send_email=true');
+                            const data = await res.json();
+                            if (res.ok) {
+                              setSuccess(data.message || 'Disaster backup snapshot successfully emailed!');
+                            } else {
+                              setError(data.error || 'Failed to email disaster backup.');
+                            }
+                          } catch (err: any) {
+                            setError('Connection error while sending backup email.');
+                          }
+                          setLoading(false);
+                        }}
+                        className="portal-btn portal-btn-secondary" 
+                        style={{ padding: '0.85rem 1.5rem', fontSize: '0.9rem', background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.3)', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+                      >
+                        📧 Send Backup Snapshot to My Email
+                      </button>
+                    </div>
+                  </div>
+
                   <div style={{ marginTop: '3rem', paddingTop: '2rem', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'flex-end' }}>
                     <button type="submit" style={{ padding: '1rem 3rem', background: '#fbbf24', color: '#000', borderRadius: '12px', fontWeight: 'bold', fontSize: '1.1rem', border: 'none', cursor: 'pointer', boxShadow: '0 4px 20px rgba(251, 191, 36, 0.4)', transition: 'all 0.2s', opacity: loading ? 0.7 : 1 }} disabled={loading}>
                       {loading ? 'Saving Configuration...' : 'Save All Settings'}
