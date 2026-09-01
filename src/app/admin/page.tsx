@@ -1326,8 +1326,9 @@ export default function AdminDashboard() {
                           onChange={(e) => setNewStaff({...newStaff, role: e.target.value})}
                           style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
                         >
-                          <option value="CASHIER">Cashier</option>
-                          {userRole === 'ADMIN' && <option value="OWNER">Owner</option>}
+                          <option value="CASHIER" style={{ backgroundColor: '#0f172a', color: '#ffffff' }}>🎫 Cashier Account</option>
+                          {userRole === 'ADMIN' && <option value="OWNER" style={{ backgroundColor: '#0f172a', color: '#ffffff' }}>👑 Cinema Owner Account</option>}
+                          {userRole === 'ADMIN' && <option value="ADMIN" style={{ backgroundColor: '#0f172a', color: '#ffffff' }}>🔑 Full Administrator Account (Co-Admin)</option>}
                         </select>
                         <select 
                           className="ux-input"
@@ -1336,7 +1337,7 @@ export default function AdminDashboard() {
                           style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', outline: 'none' }}
                           disabled={userRole === 'OWNER'}
                         >
-                          {cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                          {cinemas.filter(c => userRole === 'ADMIN' || c.id === userCinemaId).map(c => <option key={c.id} value={c.id} style={{ backgroundColor: '#0f172a', color: '#ffffff' }}>{c.name}</option>)}
                         </select>
                       </div>
                     </div>
@@ -1349,23 +1350,41 @@ export default function AdminDashboard() {
                     {staff.length === 0 ? (
                       <div style={{ color: '#64748b', padding: '2rem', textAlign: 'center', background: 'rgba(255,255,255,0.02)', borderRadius: '16px' }}>No staff created yet.</div>
                     ) : (
-                      staff.map((member: any) => (
-                        <div key={member.id} style={{ padding: '1rem 1.5rem', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <div>
-                            <div style={{ fontWeight: '600', color: '#f8fafc', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                              {member.username} 
-                              <span style={{fontSize: '0.65rem', background: member.role === 'OWNER' ? 'rgba(59, 130, 246, 0.2)' : 'rgba(16, 185, 129, 0.2)', color: member.role === 'OWNER' ? '#60a5fa' : '#34d399', padding: '4px 8px', borderRadius: '999px', letterSpacing: '1px'}}>{member.role}</span>
+                      staff.map((member: any) => {
+                        let roleBg = 'rgba(16, 185, 129, 0.2)';
+                        let roleColor = '#34d399';
+                        let roleLabel = '🎫 CASHIER';
+
+                        if (member.role === 'ADMIN') {
+                          roleBg = 'rgba(168, 85, 247, 0.2)';
+                          roleColor = '#c084fc';
+                          roleLabel = '🔑 ADMIN';
+                        } else if (member.role === 'OWNER') {
+                          roleBg = 'rgba(59, 130, 246, 0.2)';
+                          roleColor = '#60a5fa';
+                          roleLabel = '👑 OWNER';
+                        }
+
+                        return (
+                          <div key={member.id} style={{ padding: '1rem 1.5rem', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div>
+                              <div style={{ fontWeight: '600', color: '#f8fafc', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                                {member.username} 
+                                <span style={{ fontSize: '0.65rem', fontWeight: 'bold', background: roleBg, color: roleColor, padding: '4px 8px', borderRadius: '999px', letterSpacing: '1px' }}>
+                                  {roleLabel}
+                                </span>
+                              </div>
+                              <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.4rem' }}>📍 {member.cinema?.name || 'All Branches / Global'}</div>
+                              {member.email && <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.2rem' }}>📧 {member.email}</div>}
                             </div>
-                            <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.4rem' }}>📍 {member.cinema?.name || 'Unassigned'}</div>
-                            {member.email && <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.2rem' }}>📧 {member.email}</div>}
-                          </div>
                           <div>
                             <button onClick={() => handleDeleteStaff(member.id)} style={{ background: 'transparent', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '1.2rem', opacity: 0.7, transition: 'all 0.2s' }} onMouseEnter={e => e.currentTarget.style.opacity = '1'} onMouseLeave={e => e.currentTarget.style.opacity = '0.7'} title="Delete Staff Account">
                               🗑️
                             </button>
                           </div>
                         </div>
-                      ))
+                      );
+                    })
                     )}
                   </div>
                 </div>
