@@ -50,23 +50,23 @@ export function formatDateTimeUniform(dateInput: any): string {
 }
 
 /**
- * Format phone number or numerical string as Excel formula literal `="9876543210"`
- * to prevent Microsoft Excel/Google Sheets from converting numbers into scientific notation.
+ * Format any cell value cleanly for CSV export without `=` or formula syntax artifacts
  */
 export function formatExcelText(val: any): string {
-  if (val === null || val === undefined) return '""';
+  if (val === null || val === undefined) return '';
   const str = String(val).trim();
-  if (/^[+0-9\s-]{6,}$/.test(str)) {
-    return `="` + str + `"`;
+  // Wrap in standard double quotes only if string contains commas, quotes, or newlines
+  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+    return `"${str.replace(/"/g, '""')}"`;
   }
-  return `"${str.replace(/"/g, '""')}"`;
+  return str;
 }
 
 /**
  * Download formatted Excel / CSV file
  */
 export function downloadExcelCsv(filename: string, headers: string[], rows: any[][]) {
-  const csvHeaders = headers.join(',');
+  const csvHeaders = headers.map(h => formatExcelText(h)).join(',');
   const csvRows = rows.map(row => 
     row.map(cell => formatExcelText(cell)).join(',')
   );

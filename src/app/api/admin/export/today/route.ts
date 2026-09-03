@@ -54,13 +54,23 @@ export async function GET() {
     // Map Scans to CSV rows
     const scanRows = scans.map(scan => {
       const istTime = new Date(scan.usedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true });
-      const formattedPhone = scan.pass?.phone ? `="` + scan.pass.phone.trim() + `"` : '""';
+      const formattedPhone = scan.pass?.phone ? scan.pass.phone.trim() : '';
+
+      const escapeCsv = (str: any) => {
+        if (str === null || str === undefined) return '';
+        const s = String(str).trim();
+        if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      };
+
       return [
-        `"${istTime}"`,
-        `"${scan.pass?.name?.replace(/"/g, '""') || 'Unknown'}"`,
-        formattedPhone,
-        `"${scan.pass?.cinema?.name || 'Online / Global'}"`,
-        `"${scan.movieName?.replace(/"/g, '""') || 'Movie Entry'}"`,
+        escapeCsv(istTime),
+        escapeCsv(scan.pass?.name || 'Unknown'),
+        escapeCsv(formattedPhone),
+        escapeCsv(scan.pass?.cinema?.name || 'Online / Global'),
+        escapeCsv(scan.movieName || 'Movie Entry'),
         scan.pass?.usesLeft || 0
       ].join(',');
     });

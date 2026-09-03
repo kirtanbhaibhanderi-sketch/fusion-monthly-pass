@@ -42,7 +42,7 @@ export async function GET() {
 
     // Create CSV rows
     const rows = passes.map(pass => {
-      const formattedPhone = pass.phone ? `="` + pass.phone.trim() + `"` : '""';
+      const formattedPhone = pass.phone ? pass.phone.trim() : '';
       
       const dobDate = pass.dob ? new Date(pass.dob) : null;
       const dobStr = dobDate && !isNaN(dobDate.getTime()) 
@@ -59,22 +59,31 @@ export async function GET() {
         ? `${String(expiresDate.getDate()).padStart(2, '0')}/${String(expiresDate.getMonth() + 1).padStart(2, '0')}/${expiresDate.getFullYear()}`
         : 'N/A';
 
+      const escapeCsv = (str: any) => {
+        if (str === null || str === undefined) return '';
+        const s = String(str).trim();
+        if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      };
+
       return [
-        pass.id,
-        `"${pass.name.replace(/"/g, '""')}"`, // Escape quotes
-        formattedPhone,
-        `"${pass.email}"`,
-        `"${dobStr}"`,
-        `"${pass.cinema?.name || 'N/A'}"`,
-        `"${pass.cashier?.username || 'Online Checkout'}"`,
-        `"${createdStr}"`,
-        `"${expiresStr}"`,
+        escapeCsv(pass.id),
+        escapeCsv(pass.name),
+        escapeCsv(formattedPhone),
+        escapeCsv(pass.email),
+        escapeCsv(dobStr),
+        escapeCsv(pass.cinema?.name || 'N/A'),
+        escapeCsv(pass.cashier?.username || 'Online Checkout'),
+        escapeCsv(createdStr),
+        escapeCsv(expiresStr),
         pass.totalLimit,
         pass.usesLeft,
-        `"${pass.isPaid ? 'Yes' : 'No'}"`,
+        escapeCsv(pass.isPaid ? 'Yes' : 'No'),
         pass.pricePaid,
-        `"${pass.razorpayOrderId || 'N/A'}"`,
-        `"${pass.razorpayPaymentId || 'N/A'}"`
+        escapeCsv(pass.razorpayOrderId || 'N/A'),
+        escapeCsv(pass.razorpayPaymentId || 'N/A')
       ].join(',');
     });
 
