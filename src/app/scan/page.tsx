@@ -70,6 +70,16 @@ export default async function ScanPage({
   const isExhausted = pass.usesLeft <= 0;
   const isCurrentlyExpired = computedExpiresAt ? new Date() > computedExpiresAt : false;
 
+  // Check if pass was already used today in IST (India Standard Time)
+  const recentUsage = pass.usageLogs && pass.usageLogs.length > 0
+    ? [...pass.usageLogs].sort((a: any, b: any) => new Date(b.usedAt).getTime() - new Date(a.usedAt).getTime())[0]
+    : null;
+
+  const usedToday = recentUsage ? (
+    new Date(recentUsage.usedAt).toLocaleDateString("en-IN", { timeZone: 'Asia/Kolkata' }) ===
+    new Date().toLocaleDateString("en-IN", { timeZone: 'Asia/Kolkata' })
+  ) : false;
+
   // Fetch available movie greetings to populate the dropdown
   const greetings = await prisma.movieGreeting.findMany({
     select: { movieName: true },
@@ -122,6 +132,13 @@ export default async function ScanPage({
               <ScanFeedback isValid={false} message="Uses Exhausted" />
               <div className="scan-style-8">
                 Pass limit exhausted. Cannot mark as used.
+              </div>
+            </>
+          ) : usedToday ? (
+            <>
+              <ScanFeedback isValid={false} message="Used Today" />
+              <div style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#f87171', border: '1px solid rgba(239, 68, 68, 0.3)', padding: '1.25rem 1.5rem', borderRadius: '14px', textAlign: 'center', fontWeight: 'bold', fontSize: '1rem', lineHeight: '1.5' }}>
+                🛑 DAILY LIMIT REACHED: This pass has already been used today (1 ticket per day limit). Please try again tomorrow!
               </div>
             </>
           ) : (

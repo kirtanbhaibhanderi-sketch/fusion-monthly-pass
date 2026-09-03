@@ -597,7 +597,7 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
               <div className="passviewer-style-44">
                 <span className="passviewer-style-45">TERMS & CONDITIONS</span>
                 <ul className="passviewer-style-46">
-                  <li><strong className="passviewer-style-47">1.</strong> One booking per screening.</li>
+                  <li><strong className="passviewer-style-47">1.</strong> Maximum 1 ticket redemption per calendar day.</li>
                   <li><strong className="passviewer-style-48">2.</strong> Non-transferable and non-refundable.</li>
                   <li><strong className="passviewer-style-49">3.</strong> Fusion Cinemas reserves the right to revoke misuse without refund.</li>
                   <li><strong className="passviewer-style-50">4.</strong> Unused movie credits expire at month-end and do not roll over.</li>
