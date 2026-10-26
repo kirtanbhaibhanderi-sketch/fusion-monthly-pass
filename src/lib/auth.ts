@@ -2,7 +2,8 @@ import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 
 const getSecretKey = () => {
-  const secret = process.env.JWT_SECRET || 'fusion_secret_key_default_123';
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('FATAL: JWT_SECRET environment variable is missing.');
   return new TextEncoder().encode(secret);
 };
 

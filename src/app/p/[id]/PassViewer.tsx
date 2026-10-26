@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 
 
 export default function PassViewer({ pass }: { pass: Record<string, any> }) {
@@ -30,27 +30,36 @@ export default function PassViewer({ pass }: { pass: Record<string, any> }) {
   const needsRenewal = isExpired || currentPass.usesLeft <= 0;
 
   // Silently re-fetch the latest pass data from the server
-  const fetchLivePass = async () => {
+  const fetchLivePass = useCallback(async () => {
     try {
       const res = await fetch(`/api/pass/${pass.id}/live`);
       if (res.ok) {
         const data = await res.json();
         if (data.pass) setLivePass({ ...data.pass, validityDays: pass.validityDays });
       }
-    } catch (e) {
-      // Silently ignore network errors — don't disrupt the user
+    } catch {
+      // Silently ignore network errors
     }
-  };
+  }, [pass.id, pass.validityDays]);
 
-  // Re-fetch when tab becomes visible again (handles the stale-data-on-second-phone scenario)
+  // Re-fetch when tab becomes visible again or on mount
   useEffect(() => {
-    const onVisible = () => { if (document.visibilityState === 'visible') fetchLivePass(); };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        fetchLivePass();
+      }
+    };
+
     document.addEventListener('visibilitychange', onVisible);
-    // Also fetch once on mount so data is always fresh
-    fetchLivePass();
-    return () => document.removeEventListener('visibilitychange', onVisible);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const timer = setTimeout(() => {
+      fetchLivePass();
+    }, 0);
+
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [fetchLivePass]);
 
   const handleResendEmail = async () => {
     try {

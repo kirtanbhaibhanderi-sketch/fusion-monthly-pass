@@ -1,21 +1,16 @@
-cmd.exe /c "echo y | npx vercel env rm NEXT_PUBLIC_RAZORPAY_KEY_ID development"
-cmd.exe /c "echo y | npx vercel env rm NEXT_PUBLIC_RAZORPAY_KEY_ID preview"
-cmd.exe /c "echo y | npx vercel env rm NEXT_PUBLIC_RAZORPAY_KEY_ID production"
-cmd.exe /c "echo y | npx vercel env rm RAZORPAY_KEY_ID development"
-cmd.exe /c "echo y | npx vercel env rm RAZORPAY_KEY_ID preview"
-cmd.exe /c "echo y | npx vercel env rm RAZORPAY_KEY_ID production"
-cmd.exe /c "echo y | npx vercel env rm RAZORPAY_KEY_SECRET development"
-cmd.exe /c "echo y | npx vercel env rm RAZORPAY_KEY_SECRET preview"
-cmd.exe /c "echo y | npx vercel env rm RAZORPAY_KEY_SECRET production"
+@echo off
+REM ========================================================
+REM Vercel Environment Configuration Script Template
+REM Usage: Run this script with your secrets provided securely
+REM DO NOT commit production API secrets or database URLs here.
+REM ========================================================
 
-cmd.exe /c "echo rzp_live_T7phesQmfw0GmR | npx vercel env add NEXT_PUBLIC_RAZORPAY_KEY_ID development"
-cmd.exe /c "echo rzp_live_T7phesQmfw0GmR | npx vercel env add NEXT_PUBLIC_RAZORPAY_KEY_ID preview"
-cmd.exe /c "echo rzp_live_T7phesQmfw0GmR | npx vercel env add NEXT_PUBLIC_RAZORPAY_KEY_ID production"
+echo Setting up Vercel Environment Variables...
 
-cmd.exe /c "echo rzp_live_T7phesQmfw0GmR | npx vercel env add RAZORPAY_KEY_ID development"
-cmd.exe /c "echo rzp_live_T7phesQmfw0GmR | npx vercel env add RAZORPAY_KEY_ID preview"
-cmd.exe /c "echo rzp_live_T7phesQmfw0GmR | npx vercel env add RAZORPAY_KEY_ID production"
+REM Example of setting variables via Vercel CLI:
+REM echo %NEXT_PUBLIC_RAZORPAY_KEY_ID% | npx vercel env add NEXT_PUBLIC_RAZORPAY_KEY_ID production
+REM echo %RAZORPAY_KEY_ID% | npx vercel env add RAZORPAY_KEY_ID production
+REM echo %RAZORPAY_KEY_SECRET% | npx vercel env add RAZORPAY_KEY_SECRET production
 
-cmd.exe /c "echo 3NMkCyPY5hBSOHYMhiCeYM66 | npx vercel env add RAZORPAY_KEY_SECRET development"
-cmd.exe /c "echo 3NMkCyPY5hBSOHYMhiCeYM66 | npx vercel env add RAZORPAY_KEY_SECRET preview"
-cmd.exe /c "echo 3NMkCyPY5hBSOHYMhiCeYM66 | npx vercel env add RAZORPAY_KEY_SECRET production"
+echo Please use the Vercel Dashboard or 'npx vercel env add' interactively.
+pause

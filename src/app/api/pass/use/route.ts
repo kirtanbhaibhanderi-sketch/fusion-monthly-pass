@@ -64,10 +64,13 @@ export async function POST(req: Request) {
         );
       }
     }
-    await prisma.$transaction([
+    const [updatedPass] = await prisma.$transaction([
       prisma.pass.update({
-        where: { id: passId },
-        data: { usesLeft: pass.usesLeft - 1 }
+        where: { 
+          id: passId,
+          usesLeft: { gt: 0 }
+        },
+        data: { usesLeft: { decrement: 1 } }
       }),
       prisma.usageLog.create({
         data: { 
@@ -81,7 +84,7 @@ export async function POST(req: Request) {
 
     // Send the usage email in the background
     const cinemaName = pass.cinema?.name || 'Fusion Cinemas';
-    const remainingUses = pass.usesLeft - 1;
+    const remainingUses = updatedPass.usesLeft;
     
     // 1. ALWAYS send the regular Usage Email (Greeting)
     try {

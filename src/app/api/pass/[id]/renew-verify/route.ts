@@ -20,8 +20,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     const key_secret = process.env.RAZORPAY_KEY_SECRET;
 
-    // Verify signature if keys are present and it's not a mock order
-    if (key_secret && !razorpay_order_id.startsWith('order_mock_')) {
+    // Verify signature
+    const isMockOrder = razorpay_order_id && razorpay_order_id.startsWith('order_mock_');
+    if (isMockOrder) {
+      if (process.env.NODE_ENV === 'production') {
+        return NextResponse.json({ error: 'Mock renewals are strictly forbidden in production.' }, { status: 403 });
+      }
+    } else {
+      if (!key_secret) {
+        return NextResponse.json({ error: 'Server misconfiguration: Payment keys missing' }, { status: 500 });
+      }
       const bodyString = razorpay_order_id + "|" + razorpay_payment_id;
       const expectedSignature = crypto
         .createHmac('sha256', key_secret)
@@ -31,10 +39,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (expectedSignature !== razorpay_signature) {
         return NextResponse.json({ error: 'Invalid Payment Signature' }, { status: 400 });
       }
-    } else if (key_secret && razorpay_order_id.startsWith('order_mock_')) {
-        // Mock testing
-    } else if (!key_secret && !razorpay_order_id.startsWith('order_mock_')) {
-      return NextResponse.json({ error: 'Server misconfiguration: Keys missing' }, { status: 500 });
     }
 
     // Check if pass exists

@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+import { getSession } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
+  const session = await getSession();
+  if (!session || (session.role !== 'ADMIN' && session.role !== 'OWNER')) {
+    return NextResponse.json({ error: 'Unauthorized: Admin access required' }, { status: 401 });
+  }
+
   const url = new URL(req.url);
   const email = url.searchParams.get('email');
 
