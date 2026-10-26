@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { getSession } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,31 +11,41 @@ export async function GET() {
     });
     const defaultCinema = await prisma.cinema.findFirst();
 
-    // We omit adminPin for the public GET route since the checkout page needs price/currency/upiId
-    return NextResponse.json({
-      price: defaultCinema?.price || settings?.price || 449,
-      currency: defaultCinema?.currency || settings?.currency || 'INR',
-      upiId: defaultCinema?.upiId || settings?.upiId || 'samparkpandya@okaxis',
-      whatsappNumber: defaultCinema?.whatsappNumber || '',
-      cinemaName: defaultCinema?.name || 'Fusion Cinemas',
-      address: defaultCinema?.address || '',
-      googleMapsUrl: defaultCinema?.googleMapsUrl || '',
-      defaultCinemaId: defaultCinema?.id || null,
-      supportEmail: defaultCinema?.supportEmail || settings?.supportEmail || '',
-      supportEmail2: defaultCinema?.supportEmail2 || settings?.supportEmail2 || '',
-      supportMessage: settings?.supportMessage || '',
-      supportPhone: settings?.supportPhone || '',
-      supportPhone2: defaultCinema?.supportPhone2 || settings?.supportPhone2 || '',
-      supportAddress: settings?.supportAddress || '',
-      passValidityDays: settings?.passValidityDays || 30
-    });
+    // Public fields only – safe to expose to checkout page & anonymous visitors
+    const publicData = {
+      price: defaultCinema?.price ?? settings?.price ?? 449,
+      currency: defaultCinema?.currency ?? settings?.currency ?? 'INR',
+      upiId: defaultCinema?.upiId ?? settings?.upiId ?? '',
+      whatsappNumber: defaultCinema?.whatsappNumber ?? '',
+      cinemaName: defaultCinema?.name ?? 'Fusion Cinemas',
+      address: defaultCinema?.address ?? '',
+      googleMapsUrl: defaultCinema?.googleMapsUrl ?? '',
+      defaultCinemaId: defaultCinema?.id ?? null,
+      passValidityDays: settings?.passValidityDays ?? 30,
+    };
+
+    // Admin/Owner-only extended fields – never expose to anonymous callers
+    const session = await getSession();
+    const isPrivileged = session && (session.role === 'ADMIN' || session.role === 'OWNER');
+
+    if (isPrivileged) {
+      return NextResponse.json({
+        ...publicData,
+        supportEmail: defaultCinema?.supportEmail ?? settings?.supportEmail ?? '',
+        supportEmail2: defaultCinema?.supportEmail2 ?? settings?.supportEmail2 ?? '',
+        supportMessage: settings?.supportMessage ?? '',
+        supportPhone: settings?.supportPhone ?? '',
+        supportPhone2: defaultCinema?.supportPhone2 ?? settings?.supportPhone2 ?? '',
+        supportAddress: settings?.supportAddress ?? '',
+      });
+    }
+
+    return NextResponse.json(publicData);
   } catch (error) {
     console.error('Error fetching settings:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
-
-import { getSession } from '@/lib/auth';
 
 export async function POST(req: Request) {
   try {
